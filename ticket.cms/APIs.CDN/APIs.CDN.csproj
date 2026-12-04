@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>9f487266-b561-4cdc-a507-90fb6042a1d1</UserSecretsId>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<Configurations>Debug;Release;Alpha;BlueGreen;Aspire</Configurations>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning" Version="5.1.0" />
+		<PackageReference Include="Microsoft.Playwright" Version="1.55.0" />
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
+		<PackageReference Include="Minio" Version="6.0.5" />
+		<PackageReference Include="StackExchange.Redis" Version="2.8.24" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AspireApp\AspireApp.ServiceDefaults\AspireApp.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\Service.CDN\Service.CDN.csproj" />
+		<ProjectReference Include="..\Lib.Redis\Lib.Redis.csproj" />
+		<ProjectReference Include="..\Lib.Utils\Lib.Utils.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="$(OutputPath)\.playwright\**" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+</Project>

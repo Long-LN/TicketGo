@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="img_error">
+<circle id="Ellipse" cx="40" cy="40" r="40" fill="#C92820" fill-opacity="0.2"/>
+<circle id="Ellipse_2" cx="40" cy="40" r="34" fill="#C92820"/>
+<g id="ic_error">
+<path id="Icon" d="M48 32L32 48M48 48L32 32" stroke="white" stroke-width="5" stroke-linecap="round"/>
+</g>
+</g>
+</svg>

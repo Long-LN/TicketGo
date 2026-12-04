@@ -1,0 +1,23 @@
+module.exports = async function ({ send, evaluate, waitFor, check, report, run, showId }) {
+    if (!Number.isSafeInteger(showId) || showId <= 0) throw new Error('Owned show ID required');
+    await send('Page.navigate', { url: 'http://localhost:5610/Show/ShowManager' });
+    await waitFor("typeof GetList==='function' && !!document.querySelector('#txtSearch')", 'Show list unavailable');
+    await evaluate(`(() => { $('#txtSearch').val(${JSON.stringify(run)}); GetList(1); })()`);
+    await waitFor(`!!document.querySelector('[data-id-show="${showId}"]')`, 'Owned show unavailable');
+    check(await evaluate(`document.querySelector('[data-id-show="${showId}"]').closest('tr').querySelector('.show-list-name').textContent===${JSON.stringify(run)}`), 'Owned show identity verified before browser write');
+    await evaluate(`void document.querySelector('[data-id-show="${showId}"]').closest('tr').querySelector('.cms-action-edit').click()`);
+    await waitFor(`$('#showModal').hasClass('show') && $('#showModal').data('bs.modal')?._isTransitioning===false && Number($('#showForm #ShowID').val())===${showId} && !!$('#showForm').data('validator')`, 'Show editor unavailable');
+    await evaluate(`(() => { $('#showForm #ShowName').val(${JSON.stringify(run + '-browser')}); $('#showForm').trigger('submit'); $('#showForm').trigger('submit'); })()`);
+    await waitFor(`!$('#showModal').hasClass('show') && $('.modal-backdrop').length===0 && !document.body.classList.contains('modal-open') && document.querySelector('[data-id-show="${showId}"]').closest('tr').textContent.includes(${JSON.stringify(run + '-browser')})`, 'Show save did not complete');
+    check(report.writes['/Show/UpdateShow'] === 1, 'Repeated Save sends one real show edit');
+    await evaluate(`void $('[data-id-show="${showId}"]').val('READY').trigger('change')`);
+    await waitFor("Swal.isVisible() && !!document.querySelector('.swal2-confirm') && document.querySelector('.swal2-confirm').offsetParent!==null", 'Status confirmation unavailable');
+    await evaluate("void document.querySelector('.swal2-confirm').click()");
+    await waitFor(`document.querySelector('[data-id-show="${showId}"]')?.dataset.currentStatus==='READY'`, 'Status did not change to READY');
+    check(report.writes['/Show/ChangeStatus'] === 1, 'Real status confirmation transitions DRAFT to READY');
+    await send('Page.reload', { ignoreCache: true });
+    await waitFor("typeof GetList==='function' && !!document.querySelector('#txtSearch')", 'Show reload unavailable');
+    await evaluate(`(() => { $('#txtSearch').val(${JSON.stringify(run)}); GetList(1); })()`);
+    await waitFor(`document.querySelector('[data-id-show="${showId}"]')?.dataset.currentStatus==='READY'`, 'Reload lost READY status');
+    check(await evaluate(`document.querySelector('[data-id-show="${showId}"]').closest('tr').querySelector('.show-list-name').textContent===${JSON.stringify(run + '-browser')}`), 'Fresh page preserves show name and status');
+};

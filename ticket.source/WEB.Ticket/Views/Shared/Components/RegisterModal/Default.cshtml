@@ -1,0 +1,146 @@
+@{
+    var verificationResult = TempData["EmailVerificationResult"]?.ToString();
+    var verificationMessage = TempData["EmailVerificationMessage"]?.ToString();
+}
+<div id="sonRegisterOverlay" class="son-register-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Đăng ký tài khoản"
+     data-verification-result="@verificationResult" data-verification-message="@verificationMessage">
+    <div class="son-register-modal">
+        <img class="son-register-brush" src="~/images/home/login-brush.png" alt="" aria-hidden="true" />
+        <button type="button" class="son-register-close" data-register-close aria-label="Đóng cửa sổ">
+            <img src="~/images/home/login-close.svg" width="48" height="48" alt="" />
+        </button>
+
+        <div class="son-register-content">
+            <div id="sonRegisterAlert" class="son-register-alert" role="alert" hidden></div>
+
+            <form class="son-register-step" data-register-step="phone" novalidate>
+                <header class="son-register-heading">
+                    <p class="son-register-eyebrow">CHÀO MỪNG ĐẾN VỚI Ticket</p>
+                    <h2 id="sonRegisterTitle">ĐĂNG KÝ</h2>
+                    <p class="son-register-intro">Nhập số điện thoại để nhận mã xác thực OTP qua Zalo</p>
+                </header>
+                <div class="son-register-field">
+                    <label for="sonRegisterPhone">Số điện thoại (Zalo) <span>*</span></label>
+                    <input id="sonRegisterPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="Nhập số điện thoại" />
+                    <small class="son-register-error" data-error-for="phone"></small>
+                </div>
+                <button class="son-register-primary" type="submit">TIẾP TỤC</button>
+                <p class="son-register-login-prompt"><span>Đã có tài khoản?</span> <a href="~/dang-nhap" data-register-to-login>Đăng nhập ngay</a></p>
+            </form>
+
+            <form class="son-register-step" data-register-step="otp" novalidate hidden>
+                <header class="son-register-heading">
+                    <p class="son-register-eyebrow">CHÀO MỪNG ĐẾN VỚI Ticket</p>
+                    <h2>NHẬP OTP</h2>
+                    <p class="son-register-intro">Vui lòng nhập mã xác thực OTP đã gửi về Zalo của bạn <strong id="sonRegisterPhoneDisplay"></strong></p>
+                </header>
+                <label class="son-register-otp-label" for="sonRegisterOtp0">Nhập mã xác thực <span>*</span></label>
+                <div class="son-register-otp-inputs" data-otp-inputs aria-label="Mã OTP gồm 6 chữ số">
+                    <input id="sonRegisterOtp0" aria-label="Chữ số OTP thứ 1" inputmode="numeric" maxlength="1" autocomplete="one-time-code" />
+                    <input aria-label="Chữ số OTP thứ 2" inputmode="numeric" maxlength="1" />
+                    <input aria-label="Chữ số OTP thứ 3" inputmode="numeric" maxlength="1" />
+                    <input aria-label="Chữ số OTP thứ 4" inputmode="numeric" maxlength="1" />
+                    <input aria-label="Chữ số OTP thứ 5" inputmode="numeric" maxlength="1" />
+                    <input aria-label="Chữ số OTP thứ 6" inputmode="numeric" maxlength="1" />
+                </div>
+                <small class="son-register-error son-register-error--center" data-error-for="otp"></small>
+                <p class="son-register-countdown">Còn <span id="sonRegisterOtpSeconds">59</span> s <button type="button" id="sonRegisterResendOtp" hidden>Gửi lại mã OTP</button></p>
+                <button class="son-register-primary" type="submit">XÁC NHẬN</button>
+            </form>
+
+            <form class="son-register-step" data-register-step="password" novalidate hidden>
+                <header class="son-register-heading">
+                    <p class="son-register-eyebrow">CHÀO MỪNG ĐẾN VỚI Ticket</p>
+                    <h2>TẠO MẬT KHẨU</h2>
+                </header>
+                <div class="son-register-field">
+                    <label for="sonRegisterPassword">Mật khẩu <span>*</span></label>
+                    <div class="son-register-password-wrap">
+                        <input id="sonRegisterPassword" type="password" autocomplete="new-password" placeholder="Nhập mật khẩu" />
+                        <button type="button" data-register-toggle-password aria-label="Hiện/ẩn mật khẩu" aria-pressed="false">
+                            <picture><source media="(max-width: 800px)" srcset="~/images/home/mobile-login-eye.svg" /><img src="~/images/home/login-eye.svg" width="24" height="24" alt="" /></picture>
+                        </button>
+                    </div>
+                    <small class="son-register-password-hint" id="sonRegisterPasswordHint"><span>Tối thiểu 6 ký tự <span class="son-register-password-length" id="sonRegisterPasswordLength">(0/6)</span></span></small>
+                    <small class="son-register-error" data-error-for="password"></small>
+                </div>
+                <div class="son-register-field">
+                    <label for="sonRegisterConfirmPassword">Nhập lại mật khẩu <span>*</span></label>
+                    <div class="son-register-password-wrap">
+                        <input id="sonRegisterConfirmPassword" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
+                        <button type="button" data-register-toggle-password aria-label="Hiện/ẩn mật khẩu" aria-pressed="false">
+                            <picture><source media="(max-width: 800px)" srcset="~/images/home/mobile-login-eye.svg" /><img src="~/images/home/login-eye.svg" width="24" height="24" alt="" /></picture>
+                        </button>
+                    </div>
+                    <small class="son-register-error" data-error-for="confirmPassword"></small>
+                </div>
+                <div class="son-register-actions">
+                    <button class="son-register-secondary" type="button" data-register-back="otp">QUAY LẠI</button>
+                    <button class="son-register-primary" type="submit">TIẾP TỤC</button>
+                </div>
+            </form>
+
+            <form class="son-register-step" data-register-step="details" novalidate hidden>
+                <header class="son-register-heading">
+                    <p class="son-register-eyebrow">CHÀO MỪNG ĐẾN VỚI Ticket</p>
+                    <h2>THÔNG TIN ĐĂNG KÝ</h2>
+                </header>
+                <div class="son-register-field">
+                    <label for="sonRegisterName">Họ và tên <span>*</span></label>
+                    <input id="sonRegisterName" type="text" autocomplete="name" placeholder="Nhập họ và tên" />
+                    <small class="son-register-error" data-error-for="name"></small>
+                </div>
+                <div class="son-register-field">
+                    <label for="sonRegisterEmail">Email <span>*</span></label>
+                    <input id="sonRegisterEmail" type="email" autocomplete="email" placeholder="Nhập email" />
+                    <small class="son-register-error" data-error-for="email"></small>
+                </div>
+                <div class="son-register-two-columns">
+                    <div class="son-register-field">
+                        <label for="sonRegisterDob">Ngày sinh <span>*</span></label>
+                        <div class="son-register-icon-field son-register-date-field">
+                            <input id="sonRegisterDob" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <span class="son-register-date-placeholder" aria-hidden="true">Chọn ngày</span>
+                            <picture class="son-register-field-icon"><source media="(max-width: 800px)" srcset="~/images/home/mobile-register-calendar.svg" /><img src="~/images/home/register-calendar.svg" width="20" height="20" alt="" /></picture>
+                        </div>
+                        <small class="son-register-error" data-error-for="dob"></small>
+                    </div>
+                    <div class="son-register-field">
+                        <label for="sonRegisterGender">Giới tính <span>*</span></label>
+                        <div class="son-register-icon-field">
+                            <select id="sonRegisterGender"><option value="">Chọn giới tính</option><option value="1">Nam</option><option value="2">Nữ</option><option value="3">Khác</option></select>
+                            <picture class="son-register-field-icon"><source media="(max-width: 800px)" srcset="~/images/internal-careers/mobile-select-chevron.svg" /><img src="~/images/home/register-chevron.svg" width="20" height="20" alt="" /></picture>
+                        </div>
+                        <small class="son-register-error" data-error-for="gender"></small>
+                    </div>
+                </div>
+                <div class="son-register-terms">
+                    <input id="sonRegisterTerms" type="checkbox" />
+                    <label for="sonRegisterTerms">Tôi đã đọc và đồng ý tất cả <a href="~/chinh-sach" target="_blank" rel="noopener">Chính sách &amp; Điều khoản</a></label>
+                </div>
+                <small class="son-register-error" data-error-for="terms"></small>
+                <div class="son-register-actions">
+                    <button class="son-register-secondary" type="button" data-register-back="password">QUAY LẠI</button>
+                    <button class="son-register-primary" type="submit">TIẾP TỤC</button>
+                </div>
+            </form>
+
+            <section class="son-register-step" data-register-step="email" hidden>
+                <header class="son-register-heading">
+                    <h2>XÁC NHẬN EMAIL</h2>
+                    <p class="son-register-intro">Chúng tôi đã gửi link xác nhận đến email của bạn. Vui lòng kiểm tra hộp thư và thực hiện theo hướng dẫn để kích hoạt tài khoản.</p>
+                </header>
+                <div class="son-register-email-note"><img src="~/images/home/register-email-alert.svg" alt="" /><span><strong>Lưu ý:</strong> Nếu không tìm thấy email trong Hộp thư đến, bạn vui lòng kiểm tra thêm tại thư mục Spam (Thư rác).</span></div>
+                <p class="son-register-email-resend"><span>Còn <span id="sonRegisterEmailSeconds">59</span> s</span><span class="son-register-divider" aria-hidden="true"><img class="son-register-mobile-divider" src="~/images/home/mobile-register-email-divider.svg" width="18" height="1" alt="" /></span><button type="button" id="sonRegisterResendEmail" disabled>Gửi lại mã Email</button></p>
+                <button class="son-register-primary" type="button" data-register-to-login>ĐĂNG NHẬP</button>
+            </section>
+
+            <section class="son-register-step son-register-success" data-register-step="success" hidden>
+                <img src="~/images/home/register-success.svg" width="80" height="80" alt="" />
+                <h2>ĐĂNG KÝ TÀI KHOẢN <br /><span>THÀNH CÔNG</span></h2>
+                <button class="son-register-primary" type="button" data-register-to-login>ĐĂNG NHẬP</button>
+            </section>
+            @await Html.PartialAsync("~/Views/Home/VerifyEmail.cshtml")
+        </div>
+    </div>
+</div>

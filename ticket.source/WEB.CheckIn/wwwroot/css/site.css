@@ -1,0 +1,238 @@
+body {
+  font-family: 'Afacad', sans-serif;
+}
+
+.checkin-brand { padding: 14px 16px 0; }
+.checkin-brand img { display: block; width: 140px; height: auto; filter: brightness(0) invert(.95); }
+
+:root {
+  --checkin-background: #2c2c2c;
+  --checkin-surface: #434343;
+  --checkin-primary: #e03c31;
+  --checkin-accent: #f59e0b;
+  --checkin-header: #f26810;
+  --checkin-muted-surface: #5c5c5c;
+  --checkin-success: #7a9c59;
+  --checkin-text: #ffffff;
+  --checkin-text-muted: rgba(255, 255, 255, 0.5);
+  --checkin-text-disabled: rgba(255, 255, 255, 0.3);
+}
+
+html,
+body {
+  background-color: var(--checkin-background);
+  color: var(--checkin-text);
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.checkin-app-shell {
+  background-color: var(--checkin-background);
+}
+
+.lh1-1 {
+  line-height: 1.1;
+}
+
+.bg-orange,
+.checkin-schedule-header {
+  background-color: var(--checkin-header) !important;
+}
+
+.checkin-primary-button {
+  background-color: var(--checkin-primary) !important;
+  color: var(--checkin-text) !important;
+}
+
+.checkin-primary-button:hover {
+  background-color: #c9342b !important;
+}
+
+.checkin-muted-text {
+  color: var(--checkin-text-muted) !important;
+}
+
+.field-validation-error {
+  color: #ff8a80 !important;
+}
+
+.input-validation-error {
+  border-color: var(--checkin-primary) !important;
+}
+
+.validation-summary-errors ul {
+  margin: 0;
+  padding: 0;
+}
+
+.validation-summary-errors li {
+  list-style: none;
+}
+
+.box-account-header {
+  background-color: var(--checkin-surface);
+  color: var(--checkin-text);
+  padding: 12px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.box-account-header .text-muted {
+  color: var(--checkin-text-muted) !important;
+}
+
+.main-container {
+  background-color: var(--checkin-background);
+  min-height: calc(100vh - 61px);
+  padding: 24px 24px 96px;
+}
+
+.main-container h2 {
+  color: var(--checkin-text);
+  margin-bottom: 30px;
+}
+
+.schedule-card {
+  background-color: var(--checkin-surface);
+  border-radius: 12px;
+  box-shadow: none;
+  color: inherit;
+  display: flex;
+  margin-bottom: 15px;
+  overflow: hidden;
+  padding: 5px;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.schedule-card:active {
+  transform: scale(0.98);
+}
+
+.time-box {
+  align-items: center;
+  border-radius: 8px;
+  color: var(--checkin-text);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  justify-content: center;
+  padding: 15px 10px;
+  text-align: center;
+  width: 100px;
+}
+
+.time-box .date-label {
+  color: var(--checkin-text-muted);
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.time-box .time-value {
+  color: var(--checkin-text);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.schedule-card.status-ready {
+  border: 1px solid var(--checkin-primary);
+}
+
+.schedule-card.status-ready .time-box {
+  background-color: rgba(224, 60, 49, 0.1);
+  border-radius: 8px;
+  padding: 10px 5px;
+}
+
+.schedule-card.status-ready .status-text {
+  color: var(--checkin-primary);
+}
+
+.schedule-card.status-waiting {
+  border: 1px solid var(--checkin-accent);
+}
+
+.schedule-card.status-waiting .time-box {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-radius: 8px;
+  padding: 10px 5px;
+}
+
+.schedule-card.status-waiting .status-text {
+  color: var(--checkin-accent);
+}
+
+.schedule-card.status-closed .time-box {
+  background-color: var(--checkin-muted-surface);
+  border-radius: 8px;
+  padding: 10px 5px;
+}
+
+.schedule-card.status-closed .status-text {
+  color: var(--checkin-text-disabled);
+}
+
+.info-box {
+  flex: 1;
+  padding: 0 15px;
+  position: relative;
+}
+
+.schedule-card .show-name {
+  color: var(--checkin-text);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.schedule-card .hall-name {
+  color: var(--checkin-text-muted);
+  font-size: 14px;
+}
+
+.schedule-card .status-text {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.schedule-card .checkin-range {
+  color: var(--checkin-text);
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.bottom-nav-surface {
+  fill: var(--checkin-surface);
+}
+
+.bottom-nav-link {
+  color: var(--checkin-text-muted);
+  transition: color 0.2s ease;
+}
+
+.bottom-nav-link:hover,
+.bottom-nav-link.is-active {
+  color: var(--checkin-accent);
+}
+
+.bottom-nav-home {
+  background-color: var(--checkin-primary);
+  color: var(--checkin-text);
+}
+
+.bottom-nav-home:hover,
+.bottom-nav-home.is-active {
+  background-color: #c9342b;
+  color: var(--checkin-text);
+}

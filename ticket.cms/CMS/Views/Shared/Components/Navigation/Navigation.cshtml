@@ -1,0 +1,106 @@
+@using CMS.Helpers
+@{
+    var fullName = IdentityHelper.CurrentAccount.FullName;
+    var userName = IdentityHelper.CurrentAccount.Username;
+    var displayName = !string.IsNullOrEmpty(fullName) ? fullName : userName;
+    var pageTitle = Convert.ToString(ViewData["Title"]);
+    if (string.IsNullOrWhiteSpace(pageTitle))
+    {
+        pageTitle = Convert.ToString(ViewBag.Title);
+    }
+}
+
+<!-- Navbar -->
+<nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <!-- Left navbar links -->
+<ul class="navbar-nav">
+    <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+    </li>
+</ul>
+
+    <!-- Right navbar links -->
+    <ul class="navbar-nav ml-auto">
+
+        <li class="nav-item">
+            <a class="nav-link" data-widget="fullscreen" href="#" role="button">
+                <i class="fas fa-expand-arrows-alt"></i>
+            </a>
+        </li>
+        <li class="nav-item theme-switch-wrapper">
+            <label class="theme-switch" for="checkboxToggleDarkMode">
+                <input type="checkbox" id="checkboxToggleDarkMode" />
+                <span class="slider">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </span>
+            </label>
+        </li>
+        <li class="nav-item dropdown user-menu">
+            <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">
+                <img src="@(Url.Root())lib/admin-lte/dist/img/user2-160x160.jpg" class="user-image img-circle elevation-2" alt="User Image">
+                <span class="d-none d-md-inline">@displayName <i class="fas fa-caret-down ml-2"></i></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                <!-- User image -->
+                <li class="user-header">
+                    <img src="@(Url.Root())lib/admin-lte/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
+
+                    <p>
+                        @displayName
+                        <small>Create at @IdentityHelper.CurrentAccount.CreatedTime</small>
+                    </p>
+                </li>
+                <!-- Menu Body -->
+                <li class="user-body">
+                    <div class="row">
+                        <div class="col-2">
+                            <label><i class="fas fa-id-card"></i> </label>
+                        </div>
+                        <div class="col-8">
+                            <label>@IdentityHelper.CurrentAccount.UserID</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-2">
+                            <label><i class="far fa-user"></i> </label>
+                        </div>
+                        <div class="col-8">
+                            <label>@userName</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-2">
+                            <label><i class="far fa-envelope"></i> </label>
+                        </div>
+                        <div class="col-8">
+                            <label>@IdentityHelper.CurrentAccount.Email</label>
+                        </div>
+                    </div>
+                    @if (@IdentityHelper.CurrentAccount.IsAdministrator)
+                    {
+                        <div class="row">
+                            <div class="col-2">
+                                <label><i class="fas fa-user-tag"></i></label>
+                            </div>
+                            <div class="col-8">
+                                <label>Administrator</label>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- /.row -->
+                </li>
+                <!-- Menu Footer-->
+                <li class="user-footer">
+                    <a href="@($"{Url.Root()}Home/ChangePassword")" class="btn btn-default btn-flat">
+                        <i class="fas fa-lock"></i> Đổi mật khẩu
+                    </a>
+                    <a class="btn btn-default btn-flat float-right" href="javascript:void(0)" id="btnLogOut" role="button" title="Đăng xuất">
+                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                    </a>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</nav>

@@ -1,0 +1,563 @@
+.book-ticket-page .pick-schedule {
+    max-width: 1280px;
+    padding-top: 28px;
+    padding-bottom: 44px;
+    color: var(--son-text);
+    font-family: "Manrope", Arial, sans-serif;
+}
+
+.book-ticket-page .pick-schedule__heading {
+    margin: 0 0 14px;
+    color: var(--son-text);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.book-ticket-page .pick-schedule__heading em {
+    color: var(--son-accent);
+}
+
+.book-ticket-page .pick-schedule__month {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.book-ticket-page .pick-schedule__month button,
+.book-ticket-page .pick-schedule__page-button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff0df;
+    color: var(--son-accent);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.book-ticket-page .pick-schedule__month button img,
+.book-ticket-page .pick-schedule__page-button img {
+    display: block;
+    transform: rotate(90deg);
+}
+
+.book-ticket-page #nextMonth img,
+.book-ticket-page #nextDates img {
+    transform: rotate(-90deg);
+}
+
+.book-ticket-page .pick-schedule__date-navigation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.book-ticket-page .pick-schedule__page-button {
+    flex: 0 0 28px;
+}
+
+.book-ticket-page .pick-schedule__page-button:disabled {
+    visibility: hidden;
+}
+
+.book-ticket-page .pick-schedule__date-list {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.book-ticket-page .pick-schedule__date {
+    display: flex;
+    min-width: 0;
+    min-height: 112px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 6px;
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+    color: var(--son-text);
+    cursor: pointer;
+}
+
+.book-ticket-page .pick-schedule__date.is-active {
+    border-color: var(--son-accent);
+    background: var(--son-accent);
+    color: #fff;
+}
+
+.book-ticket-page .pick-schedule__weekday {
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.book-ticket-page .pick-schedule__day {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.book-ticket-page .pick-schedule__available {
+    color: #3db658;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 24px;
+}
+
+.book-ticket-page .pick-schedule__available::before {
+    content: "• ";
+}
+
+.book-ticket-page .pick-schedule__date.is-active .pick-schedule__available {
+    color: var(--ticket-gold-light);
+}
+
+.book-ticket-page .pick-schedule__venues {
+    margin-top: 72px;
+}
+
+.book-ticket-page .pick-schedule__venue-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.book-ticket-page .pick-schedule__venue {
+    min-width: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+}
+
+.book-ticket-page .pick-schedule__venue-details {
+    min-width: 0;
+}
+
+.book-ticket-page .pick-schedule__venue h3 {
+    margin: 0;
+    color: var(--son-text);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 28px;
+    text-transform: uppercase;
+}
+
+.book-ticket-page .pick-schedule__venue-address {
+    margin: 0;
+    color: var(--son-text);
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.book-ticket-page .pick-schedule__times {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+.book-ticket-page .pick-schedule__time-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.book-ticket-page .pick-schedule__time-label {
+    color: var(--son-text);
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.book-ticket-page .pick-schedule__time {
+    width: 80px;
+    min-height: 42px;
+    padding: 10px 8px;
+    border: 1px solid var(--son-accent);
+    border-radius: 8px;
+    background: var(--son-surface);
+    color: var(--son-accent);
+    font: 500 14px/20px "Inter", "Manrope", Arial, sans-serif;
+    cursor: pointer;
+}
+
+.book-ticket-page .pick-schedule__time:hover {
+    background: #fff1ef;
+}
+
+.book-ticket-page .pick-schedule__time.is-active {
+    background: var(--son-accent);
+    color: #fff;
+}
+
+.book-ticket-page .pick-schedule__time:focus-visible {
+    outline: 2px solid var(--son-focus);
+    outline-offset: 2px;
+}
+
+.book-ticket-page .pick-schedule__time.is-active:hover {
+    background: #b5221b;
+}
+
+.book-ticket-page .pick-schedule__empty {
+    margin: 12px 0;
+    color: #555;
+}
+
+.book-ticket-page .pick-schedule__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.book-ticket-page .pick-schedule__actions #btnPickDateNext {
+    width: min(400px, 100%);
+    min-height: 48px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--son-brand);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.book-ticket-page .pick-schedule__actions #btnPickDateNext:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .book-ticket-page .pick-schedule__date-list { gap: 8px; }
+    .book-ticket-page .pick-schedule__venue-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 576px) {
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) {
+        padding-bottom: 0;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero {
+        position: relative;
+        display: block;
+        min-height: 179px;
+        overflow: hidden;
+        background:
+            url("../images/about/8adb2.png") left calc(50vw + 20px) bottom -18px / 300px 100px no-repeat,
+            linear-gradient(180deg, rgba(38, 13, 23, .8), rgba(38, 13, 23, 0)),
+            linear-gradient(90deg, rgba(38, 13, 23, .49), rgba(38, 13, 23, 0), rgba(38, 13, 23, .49)),
+            url("../images/booking/mobile-pick-date-hero.png") center / cover,
+            var(--ticket-wine-dark);
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero::before,
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        background-repeat: no-repeat;
+        background-size: contain;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero::before {
+        left: -167px;
+        bottom: -26px;
+        width: 334.805px;
+        height: 144.842px;
+        transform: rotate(-163.49deg) scaleY(-1);
+        opacity: .6;
+        background-image: url("../images/about/3b6c8.png");
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero::after {
+        right: -88px;
+        bottom: 63px;
+        width: 174.826px;
+        height: 62.838px;
+        transform: rotate(166.57deg) scaleY(-1);
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero > .container {
+        z-index: 1;
+        padding: 24px 16px;
+        text-align: center;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero p {
+        margin: 0 0 8px;
+        color: var(--ticket-gold-light);
+        font: 400 12px/18px "Oswald", sans-serif;
+        letter-spacing: 4px;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero h1 {
+        margin: 0;
+        color: #fff;
+        font: 700 28px/36px "Playfair Display", Georgia, serif;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .booking-info-hero h1 span {
+        display: block;
+        color: var(--ticket-gold-light);
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) > .container {
+        max-width: none;
+        padding: 24px 16px;
+        background: var(--son-search);
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .sub-page__title,
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .stepper-mb {
+        display: none;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .stepper-container {
+        max-width: 360px;
+        margin: 0 auto;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer {
+        min-width: 0;
+        margin-right: 0 !important;
+        padding: 8px 0;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer::after {
+        top: 28px;
+        left: calc(50% + 24px);
+        width: calc(100% - 48px);
+    }
+
+    /* Override the shared mobile stepper's arrow layout. */
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer .number {
+        left: auto !important;
+        width: 40px !important;
+        height: 40px !important;
+        margin: 0 !important;
+        transform: none !important;
+        border: 0;
+        background: url("../images/booking/mobile-step-inactive.svg") center / 40px 40px no-repeat !important;
+        color: var(--son-text) !important;
+        font: 800 24px/25px "Playfair Display", Georgia, serif;
+        font-size: 24px !important;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer.active .number {
+        overflow: visible;
+        background-image: url("../images/booking/mobile-step-active.svg") !important;
+        color: #fff !important;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer.active .number::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -5px -4.5px -4px;
+        background: url("../images/booking/mobile-step-ring.svg") center / 49px 49px no-repeat;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer .step {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        clip-path: none !important;
+        background: transparent !important;
+        color: var(--son-text) !important;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer.active .step {
+        color: var(--son-accent) !important;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step .label {
+        position: static;
+        display: block;
+        font: 500 12px/18px "Manrope", Arial, sans-serif;
+        font-size: 12px !important;
+    }
+
+    .book-ticket-page--pick-date:has(:is(.pick-schedule, .pick-seat-page)) .step-outer.active .label {
+        font-weight: 700;
+    }
+
+    .book-ticket-page #step-content > .pick-schedule {
+        margin-top: 0;
+        padding: 24px 16px 40px;
+    }
+
+    .book-ticket-page .pick-schedule__heading {
+        margin-bottom: 24px;
+        font-size: 26px;
+        line-height: 36px;
+    }
+
+    .book-ticket-page .pick-schedule__heading em {
+        color: var(--son-accent);
+    }
+
+    .book-ticket-page .pick-schedule__month {
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+        font-size: 18px;
+    }
+
+    .book-ticket-page .pick-schedule__month button {
+        width: 32px;
+        height: 32px;
+        background: var(--son-search);
+    }
+
+    .book-ticket-page .pick-schedule__month button img {
+        content: url("../images/booking/mobile-pick-date-arrow.svg");
+    }
+
+    .book-ticket-page .pick-schedule__date-navigation {
+        display: block;
+        margin-inline: -16px;
+    }
+
+    .book-ticket-page .pick-schedule__page-button {
+        display: none;
+    }
+
+    .book-ticket-page .pick-schedule__date-list {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-inline: calc((100% - 112px) / 2);
+        scroll-padding-inline: calc((100% - 112px) / 2);
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+    }
+
+    .book-ticket-page .pick-schedule__date-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .book-ticket-page .pick-schedule__date {
+        flex: 0 0 112px;
+        min-height: 97px;
+        padding: 8px 16px;
+        font-family: inherit;
+        scroll-snap-align: center;
+    }
+
+    .book-ticket-page .pick-schedule__weekday {
+        font-weight: 400;
+    }
+
+    .book-ticket-page .pick-schedule__day {
+        padding-block: 1px;
+        line-height: 25px;
+    }
+
+    .book-ticket-page .pick-schedule__available {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .book-ticket-page .pick-schedule__available::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        background: url("../images/booking/mobile-date-available.svg") center / 5px 5px no-repeat;
+    }
+
+    .book-ticket-page .pick-schedule__date.is-active .pick-schedule__available {
+        color: var(--ticket-gold-light);
+    }
+
+    .book-ticket-page .pick-schedule__date.is-active .pick-schedule__available::before {
+        background-image: url("../images/booking/mobile-date-selected.svg");
+    }
+
+    .book-ticket-page .pick-schedule__venues {
+        margin-top: 40px;
+    }
+
+    .book-ticket-page .pick-schedule__venue-list {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .book-ticket-page .pick-schedule__venue {
+        min-height: 138px;
+        padding: 16px;
+    }
+
+    .book-ticket-page .pick-schedule__venue h3 {
+        line-height: 27px;
+        overflow-wrap: anywhere;
+    }
+
+    .book-ticket-page .pick-schedule__venue-address {
+        overflow-wrap: anywhere;
+    }
+
+    .book-ticket-page .pick-schedule__times {
+        gap: 10px;
+    }
+
+    .book-ticket-page .pick-schedule__time-label {
+        flex: none;
+    }
+
+    .book-ticket-page .pick-schedule__time-buttons {
+        min-width: 80px;
+        flex: 1;
+    }
+
+    .book-ticket-page .pick-schedule__time {
+        display: grid;
+        place-items: center;
+        min-height: 41px;
+        flex: 0 0 80px;
+        padding: 10px 8px;
+        line-height: 19px;
+    }
+
+    .book-ticket-page #step-content > .pick-schedule > .pick-schedule__actions {
+        margin: 40px 0 0;
+        padding: 0;
+    }
+
+    .book-ticket-page .pick-schedule__actions #btnPickDateNext {
+        width: min(400px, 100%);
+        max-width: 400px;
+        min-height: 48px;
+        flex: 0 1 400px;
+        padding: 14px 16px;
+        background: var(--son-brand) !important;
+        font-family: inherit;
+        line-height: 20px;
+    }
+}
+
+@media (max-width: 400px) {
+    .book-ticket-page .pick-schedule__times {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .book-ticket-page .pick-schedule__time-buttons {
+        width: 100%;
+        flex: none;
+    }
+}

@@ -1,0 +1,70 @@
+@model Model.HomePage.LocalCustomerProfileDetails
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "account-profile-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/account-profile.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/local-profile.js" asp-append-version="true" defer></script>
+}
+<main id="main-content" class="account-profile account-profile--local">
+    <section class="account-profile__content" aria-labelledby="profile-heading">
+        <form class="account-profile__card" id="localProfileForm" data-mode="edit" action="@Url.Content("~/thong-tin-tai-khoan")" method="post" asp-antiforgery="false" aria-labelledby="profile-heading">
+            @Html.AntiForgeryToken()
+            <div class="account-profile__heading">
+                <div class="account-profile__avatar" aria-hidden="true">
+                    <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-avatar-ring.svg")" /><img class="account-profile__avatar-ring" src="~/images/account-profile/avatar-ring.svg" alt="" /></picture>
+                    <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-avatar.png")" /><img class="account-profile__avatar-photo" src="~/images/account-profile/avatar.png" alt="" /></picture>
+                    <span class="account-profile__camera"><img src="~/images/account-profile/camera.svg" alt="" /></span>
+                </div>
+                <h1 id="profile-heading">Thông tin cá nhân</h1>
+            </div>
+
+            <fieldset class="account-profile__details account-profile__details--edit">
+                <div class="account-profile__rows">
+                    <div class="account-profile__row">
+                        <label class="account-profile__label" for="profileName"><img src="~/images/account-profile/field-user.svg" alt="" />Họ và tên</label>
+                        <input class="account-profile__input" id="profileName" name="Fullname" value="@Model.Fullname" required maxlength="50" autocomplete="name" />
+                    </div>
+                    <div class="account-profile__row">
+                        <label class="account-profile__label" for="profilePhone"><img src="~/images/account-profile/field-phone.svg" alt="" />Số điện thoại</label>
+                        <input class="account-profile__input account-profile__input--readonly" id="profilePhone" name="Phone" type="tel" value="@Model.Phone" autocomplete="tel" readonly />
+                    </div>
+                    <div class="account-profile__row">
+                        <label class="account-profile__label" for="profileEmail"><img src="~/images/account-profile/field-mail.svg" alt="" />Email</label>
+                        <input class="account-profile__input" id="profileEmail" name="Email" type="email" value="@Model.Email" required maxlength="100" autocomplete="email" />
+                    </div>
+                    <div class="account-profile__row">
+                        <label class="account-profile__label" for="profileDob"><img src="~/images/account-profile/field-calendar.svg" alt="" />Ngày sinh</label>
+                        <span class="account-profile__input-wrap account-profile__input-wrap--date">
+                            <input class="account-profile__input account-profile__input--icon" id="profileDob" name="DoB" type="date" value="@Model.DoB?.ToString("yyyy-MM-dd")" max="@DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd")" autocomplete="bday" lang="vi" />
+                            <span class="account-profile__date-display" aria-hidden="true">@(Model.DoB?.ToString("dd/MM/yyyy") ?? "Ngày/tháng/năm")</span>
+                            <img src="~/images/account-profile/input-calendar.svg" alt="" />
+                        </span>
+                    </div>
+                    <div class="account-profile__row">
+                        <label class="account-profile__label" for="profileGender"><span class="account-profile__gender-icon" aria-hidden="true"><img src="~/images/account-profile/field-woman.svg" alt="" /><img src="~/images/account-profile/field-man.svg" alt="" /></span>Giới tính</label>
+                        <span class="account-profile__input-wrap">
+                            <select class="account-profile__input account-profile__input--icon" id="profileGender" name="Gender" asp-for="Gender">
+                                <option value="">Chưa chọn</option><option value="1">Nam</option><option value="0">Nữ</option><option value="2">Khác</option>
+                            </select>
+                            <img src="~/images/account-profile/input-chevron.svg" alt="" />
+                        </span>
+                    </div>
+                </div>
+                <div class="account-profile__actions">
+                    <button class="account-profile__button account-profile__button--outline" type="reset">Hủy bỏ</button>
+                    <button class="account-profile__button account-profile__button--yellow" type="submit">Lưu thông tin</button>
+                </div>
+            </fieldset>
+            <p class="account-profile__status" role="status" tabindex="-1" hidden></p>
+        </form>
+        <div class="account-profile__account-links">
+            <p>Số vé tối đa mỗi đơn: @Model.MaxTicketPerOrder</p>
+            <a href="~/doi-mat-khau" id="doi-mat-khau" data-account-modal-redirect="change-password">Đổi mật khẩu</a>
+        </div>
+    </section>
+</main>

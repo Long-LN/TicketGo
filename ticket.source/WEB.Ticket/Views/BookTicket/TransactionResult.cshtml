@@ -1,0 +1,336 @@
+@using APIClient.TicketAPIs.HomePage.Models
+@using Newtonsoft.Json.Linq
+@model ClientResponse.CircusAPIs.HomePageOrderGetByIdModel
+@{
+    ViewData["Title"] = "Kết quả giao dịch";
+    ViewData["BodyClass"] = "sub-page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var ticketList = new JArray();
+    if (!string.IsNullOrWhiteSpace(Model?.TicketsJSON))
+    {
+        try { ticketList = JArray.Parse(Model.TicketsJSON); }
+        catch { }
+    }
+
+    var status = Model?.Status?.ToUpperInvariant() ?? "";
+    var isSuccess = status == "SUCCESS";
+    var isSuspect = status is "SUSPECT" or "PENDING" or "WAITING";
+    var reason = Model?.Reason ?? "";
+    var isExpired = status is "EXPIRED" or "HOLD_EXPIRED" or "TIMEOUT"
+        || (!isSuccess && !isSuspect && (reason.Contains("hết thời gian", StringComparison.OrdinalIgnoreCase)
+            || reason.Contains("hết hạn", StringComparison.OrdinalIgnoreCase)
+            || reason.Contains("expired", StringComparison.OrdinalIgnoreCase)
+            || reason.Contains("quá thời gian", StringComparison.OrdinalIgnoreCase)
+            || reason.Contains("expired", StringComparison.OrdinalIgnoreCase)
+            || reason.Contains("timeout", StringComparison.OrdinalIgnoreCase)));
+    var transactionTime = Model?.UpdatedAt ?? Model?.OrderTime;
+    var seatLabels = string.Join(", ", ticketList.Select(ticket => ticket.Value<string>("SeatLabel")).Where(label => !string.IsNullOrWhiteSpace(label)));
+    var retryBookingUrl = Model == null ? Url.Content("~/dat-ve") : Url.Action("Index", "BookTicket", new
+    {
+        step = 2,
+        showId = Model.ShowID,
+        scheduleId = Model.ScheduleId,
+        af = Model.AffCode
+    });
+    var bookingExpired = ViewData["BookingExpired"] is true;
+    if (bookingExpired) retryBookingUrl = ViewData["RetryBookingUrl"] as string ?? retryBookingUrl;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/transaction-result.css" asp-append-version="true" />
+}
+
+<main class="transaction-result-page @(isSuccess ? "is-success" : isSuspect ? "is-suspect" : isExpired || bookingExpired ? "is-expired" : "is-failed")">
+    <header class="transaction-result-hero">
+        <div class="transaction-result-hero-art" aria-hidden="true"></div>
+        <div class="container">
+            <p>TRANG CHỦ / SẢN PHẨM NGHỆ THUẬT</p>
+            <h1>Đặt vé <span id="resultShowName">@(Model?.ShowName ?? "Chương trình biểu diễn")</span></h1>
+        </div>
+    </header>
+
+    @if (bookingExpired)
+    {
+        <div class="container transaction-result-content">
+            <div class="transaction-result-status">
+                <img src="~/images/booking/info-result/result-expired.svg" alt="" width="80" height="80" />
+                <h2 class="transaction-result-title">Phiên đặt vé đã hết thời gian</h2>
+                <p>Bạn đã vượt quá 10 phút giữ chỗ. Ghế đã được mở bán lại.</p>
+            </div>
+            <section class="transaction-result-card transaction-result-card--compact" aria-labelledby="expiredDetailsHeading">
+                <h3 class="transaction-result-card-heading" id="expiredDetailsHeading"><img src="~/images/booking/info-result/ticket-detail.svg" alt="" width="24" height="24" />CHI TIẾT GIAO DỊCH</h3>
+                <dl>
+                    <div id="expiredPaymentCodeRow" hidden><dt>Mã giao dịch</dt><dd id="expiredPaymentCode"></dd></div>
+                    <div><dt>Show diễn</dt><dd id="expiredShowName">Chương trình biểu diễn</dd></div>
+                    <div class="transaction-result-venue-row"><dt>Địa điểm</dt><dd id="expiredHallName">—</dd></div>
+                    <div><dt>Vị trí ghế</dt><dd id="expiredSeats">—</dd></div>
+                    <div><dt>Số ghế</dt><dd id="expiredCount">0 vé</dd></div>
+                    <div id="expiredBuyerRow" hidden><dt>Người mua</dt><dd id="expiredBuyer"></dd></div>
+                    <div id="expiredTotalRow" hidden><dt>Số tiền thanh toán</dt><dd class="transaction-result-price" id="expiredTotal"></dd></div>
+                </dl>
+            </section>
+            <div class="transaction-result-actions">
+                <a class="transaction-result-button transaction-result-button--outline" href="~/">QUAY LẠI TRANG CHỦ</a>
+                <a class="transaction-result-button transaction-result-button--primary" href="@retryBookingUrl">CHỌN LẠI VÉ</a>
+            </div>
+        </div>
+    }
+    else if (Model == null)
+    {
+        <div class="container transaction-result-content">
+            <h2 class="transaction-result-title">Không tìm thấy thông tin giao dịch</h2>
+            <a class="transaction-result-button transaction-result-button--outline" href="~/">VỀ TRANG CHỦ</a>
+        </div>
+    }
+    else
+    {
+        <div class="container transaction-result-content">
+            <div class="transaction-result-status">
+                <img src="~/images/booking/info-result/@(isSuccess ? "result-success.svg" : isExpired ? "result-expired.svg" : "result-failed.svg")" alt="" width="80" height="80" />
+                <h2 class="transaction-result-title">
+                    @(isSuccess ? "Đặt vé thành công" : isSuspect ? "Giao dịch đang chờ xử lý" : isExpired ? "Phiên đặt vé đã hết thời gian" : "Thanh toán không thành công")
+                </h2>
+                <p>
+                    @if (isSuccess)
+                    {
+                        <text>Giao dịch thành công lúc @transactionTime?.ToString("HH:mm") ngày @transactionTime?.ToString("dd/MM/yyyy")</text>
+                    }
+                    else if (isSuspect)
+                    {
+                        <text>Giao dịch của bạn đang chờ xử lý. Vui lòng đợi kết quả trong khoảng tối đa 15 phút.</text>
+                    }
+                    else if (isExpired)
+                    {
+                        <text>Bạn đã vượt quá 10 phút giữ chỗ. Ghế đã được mở bán lại.</text>
+                    }
+                    else
+                    {
+                        <text>Giao dịch không thành công. Vui lòng thử lại.</text>
+                    }
+                </p>
+            </div>
+
+            @if (isSuccess || isSuspect)
+            {
+                <section class="transaction-result-card" aria-labelledby="purchasedTicketHeading">
+                    <h3 class="transaction-result-card-heading" id="purchasedTicketHeading">
+                        <img src="~/images/booking/info-result/ticket-detail.svg" alt="" width="24" height="24" />CHI TIẾT VÉ ĐÃ MUA
+                    </h3>
+                    <div class="transaction-result-columns">
+                        <div>
+                            <h4>Thông tin đơn hàng</h4>
+                            <dl>
+                                <div><dt>Mã giao dịch</dt><dd>@(string.IsNullOrWhiteSpace(Model.TransCode_Gateway) ? Model.PaymentCode : Model.TransCode_Gateway)</dd></div>
+                                <div class="transaction-result-payment-row"><dt>Thanh toán</dt><dd>@Model.PaymentMethod</dd></div>
+                                <div><dt>Số tiền</dt><dd class="transaction-result-price">@Model.TotalAmount.ToString("N0") đ</dd></div>
+                                <div><dt>Thời gian giao dịch</dt><dd>@transactionTime?.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                            </dl>
+                        </div>
+                        <div>
+                            <h4>Thông tin vé</h4>
+                            <dl>
+                                <div><dt>Show diễn</dt><dd>@Model.ShowName</dd></div>
+                                <div class="transaction-result-venue-row"><dt>Địa điểm</dt><dd>@Model.HallName</dd></div>
+                                <div><dt>Lịch diễn</dt><dd>@Model.ScheduleTime.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                                <div><dt>Vị trí ghế</dt><dd class="fallback-seat-names">@seatLabels</dd></div>
+                                <div><dt>Người mua</dt><dd>@Model.CustomerName</dd></div>
+                                <div><dt>Số điện thoại</dt><dd>@Model.CustomerPhone</dd></div>
+                                <div><dt>Email</dt><dd>@Model.CustomerEmail</dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </section>
+
+                @if (isSuccess && ticketList.Count > 0)
+                {
+                    <section class="transaction-result-card transaction-result-tickets" aria-labelledby="electronicTicketHeading">
+                        <div class="transaction-result-tickets-heading">
+                            <h3 class="transaction-result-card-heading" id="electronicTicketHeading"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/ticket-link/mobile-qr-icon.svg")" /><img src="~/images/booking/info-result/qr-heading.svg" alt="" width="24" height="24" /></picture>VÉ ĐIỆN TỬ</h3>
+                            <span class="transaction-result-ticket-count" role="status" aria-live="polite" aria-atomic="true" aria-label="Vé 1 trên @ticketList.Count">1/@ticketList.Count</span>
+                            <p>Đưa mã QR Code này cho nhân viên tại cửa soát vé</p>
+                        </div>
+                        <div class="ticket-list-container swiper">
+                            <div class="swiper-wrapper">
+                                @foreach (var ticket in ticketList)
+                                {
+                                    var qrHash = ticket.Value<string>("QRCodeHash") ?? "";
+                                    var seatColor = ticket.Value<string>("SeatTypeColor");
+                                    var seatTypeName = ticket.Value<string>("SeatTypeName");
+                                    var seatLabel = ticket.Value<string>("SeatLabel");
+                                    <div class="swiper-slide">
+                                        <article class="transaction-result-ticket">
+                                            <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/booking/info-result/mobile-ticket-bg.svg")" /><img class="transaction-result-ticket-bg" src="~/images/booking/info-result/ticket-bg.svg" alt="" width="235" height="298" /></picture>
+                                            <span class="transaction-result-ticket-brand">Ticket</span>
+                                            <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/ticket-link/mobile-ticket-line.svg")" /><img class="transaction-result-ticket-line" src="~/images/booking/info-result/ticket-line.svg" alt="" width="196" height="1" /></picture>
+                                            <div class="transaction-result-ticket-qr">
+                                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&amp;data=@Uri.EscapeDataString(qrHash)" alt="Mã QR vé @seatLabel" width="140" height="140" onerror="this.hidden=true;this.nextElementSibling.hidden=false" />
+                                                <span hidden>Không tải được mã QR</span>
+                                            </div>
+                                            <div class="transaction-result-ticket-seat" style="--ticket-accent: @(string.IsNullOrWhiteSpace(seatColor) ? "#E03C31" : seatColor)">
+                                                <span>@seatTypeName</span><strong>@seatLabel</strong>
+                                            </div>
+                                        </article>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="ticket-count-pc" aria-label="Chọn nhóm vé"></div>
+                    </section>
+                }
+
+                @if (isSuccess)
+                {
+                    <p class="transaction-result-note"><span class="transaction-result-note-icon"><img src="~/images/booking/info-result/ticket-email.png" alt="" width="19" height="19" /></span><span>Cảm ơn quý khách. Vé điện tử đã được gửi tới Email và lưu trong tài khoản cá nhân.</span></p>
+                }
+                <div class="transaction-result-actions">
+                    @if (isSuccess)
+                    {
+                        @if (ticketList.Count > 0)
+                        {
+                            <button class="transaction-result-button transaction-result-button--primary" id="downloadTicketPdf" type="button"
+                                    data-library-url="@Url.Content("~/lib/pdfmake/0.3.11/pdfmake.min.js")"
+                                    data-qr-library-url="@Url.Content("~/lib/qrcode-generator/2.0.4/qrcode.js")"
+                                    data-logo-url="@Url.Content("~/images/ticketgo-logo.png")"
+                                    data-fonts-url="@Url.Content("~/fonts/ticket/")"
+                                    aria-describedby="ticketPdfStatus">TẢI VÉ PDF</button>
+                        }
+                        @if (Model.CustomerID > 0)
+                        {
+                            <a class="transaction-result-button transaction-result-button--outline transaction-result-button--account" href="@Url.Action("Details", "MyTicket", new { orderId = Model.OrderID })">XEM VÉ TRONG TÀI KHOẢN</a>
+                        }
+                    }
+                    <a class="transaction-result-button transaction-result-button--outline transaction-result-button--home" href="~/">VỀ TRANG CHỦ</a>
+                </div>
+                @if (isSuccess && ticketList.Count > 0)
+                {
+                    <p class="transaction-result-pdf-status" id="ticketPdfStatus" role="status" aria-live="polite" hidden></p>
+                }
+            }
+            else
+            {
+                <section class="transaction-result-card transaction-result-card--compact" aria-labelledby="transactionDetailsHeading">
+                    <h3 class="transaction-result-card-heading" id="transactionDetailsHeading">
+                        <img src="~/images/booking/info-result/ticket-detail.svg" alt="" width="24" height="24" />CHI TIẾT GIAO DỊCH
+                    </h3>
+                    <dl>
+                        <div><dt>Mã giao dịch</dt><dd>@(string.IsNullOrWhiteSpace(Model.TransCode_Gateway) ? Model.PaymentCode : Model.TransCode_Gateway)</dd></div>
+                        <div><dt>Show diễn</dt><dd>@Model.ShowName</dd></div>
+                        <div class="transaction-result-venue-row"><dt>Địa điểm</dt><dd>@Model.HallName</dd></div>
+                        <div><dt>Vị trí ghế</dt><dd class="fallback-seat-names">@seatLabels</dd></div>
+                        <div><dt>Số ghế</dt><dd class="fallback-seat-count">@ticketList.Count vé</dd></div>
+                        <div><dt>Người mua</dt><dd>@Model.CustomerName</dd></div>
+                        <div><dt>Số tiền thanh toán</dt><dd class="transaction-result-price">@Model.TotalAmount.ToString("N0") đ</dd></div>
+                        @if (!isExpired)
+                        {
+                            <div><dt>Lý do thất bại</dt><dd>@(string.IsNullOrWhiteSpace(Model.Reason) ? "Lỗi thanh toán" : Model.Reason)</dd></div>
+                        }
+                    </dl>
+                </section>
+                @if (!isExpired)
+                {
+                    <p class="transaction-result-warning"><img class="transaction-result-warning-icon" src="~/images/booking/info-result/mobile-result-alert.svg" alt="" width="24" height="24" /><span>Ghế đã được mở bán lại. Vui lòng thử lại.</span></p>
+                }
+                <div class="transaction-result-actions">
+                    <a class="transaction-result-button transaction-result-button--outline" href="~/">QUAY LẠI TRANG CHỦ</a>
+                    <a class="transaction-result-button transaction-result-button--primary" href="@retryBookingUrl">@(isExpired ? "CHỌN LẠI VÉ" : "THỬ LẠI")</a>
+                </div>
+            }
+        </div>
+    }
+</main>
+
+@section Scripts {
+    @if (isSuccess && Model != null && ticketList.Count > 0)
+    {
+        var pdfData = new
+        {
+            paymentCode = Model.PaymentCode,
+            orderId = Model.OrderID,
+            showName = Model.ShowName,
+            hallName = Model.HallName,
+            scheduleTime = Model.ScheduleTime.ToString("HH:mm:ss 'ngày' dd/MM/yyyy"),
+            tickets = ticketList.Select(ticket => new
+            {
+                qrCodeHash = ticket.Value<string>("QRCodeHash"),
+                seatLabel = ticket.Value<string>("SeatLabel"),
+                seatTypeName = ticket.Value<string>("SeatTypeName"),
+                seatTypeColor = ticket.Value<string>("SeatTypeColor")
+            }).ToArray()
+        };
+        <script type="application/json" id="transactionTicketPdfData">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pdfData))</script>
+        <script src="~/js/ticket-pdf.js" asp-append-version="true" defer></script>
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (document.querySelector('.is-expired #expiredShowName')) {
+                try {
+                    var expired = JSON.parse(sessionStorage.getItem('bookingExpiredData') || '{}');
+                    if (expired.showName) document.querySelectorAll('#resultShowName, #expiredShowName').forEach(function (element) { element.textContent = expired.showName; });
+                    if (expired.paymentCode) {
+                        document.getElementById('expiredPaymentCode').textContent = expired.paymentCode;
+                        document.getElementById('expiredPaymentCodeRow').hidden = false;
+                    }
+                    if (expired.hallName) document.getElementById('expiredHallName').textContent = expired.hallName;
+                    if (expired.seats) document.getElementById('expiredSeats').textContent = expired.seats;
+                    if (expired.count) document.getElementById('expiredCount').textContent = expired.count + ' vé';
+                    if (expired.buyerName) {
+                        document.getElementById('expiredBuyer').textContent = expired.buyerName;
+                        document.getElementById('expiredBuyerRow').hidden = false;
+                    }
+                    if (expired.total) {
+                        document.getElementById('expiredTotal').textContent = expired.total;
+                        document.getElementById('expiredTotalRow').hidden = false;
+                    }
+                } catch (error) { console.error('Không đọc được thông tin phiên đặt vé', error); }
+            }
+            var savedSeats = sessionStorage.getItem('pendingOrderSeats');
+            var savedCount = sessionStorage.getItem('pendingOrderCount');
+            if (savedSeats) document.querySelectorAll('.fallback-seat-names').forEach(function (element) {
+                if (!element.textContent.trim()) element.textContent = savedSeats;
+            });
+            if (savedCount) document.querySelectorAll('.fallback-seat-count').forEach(function (element) {
+                if (element.textContent.trim() === '0 vé') element.textContent = savedCount + ' vé';
+            });
+
+            var ticketContainer = document.querySelector('.transaction-result-tickets .ticket-list-container');
+            if (ticketContainer && ticketContainer.querySelector('.swiper-slide')) {
+                var ticketCount = ticketContainer.querySelectorAll('.swiper-slide').length;
+                var ticketCounter = document.querySelector('.transaction-result-ticket-count');
+                var updateTicketCounter = function (swiper) {
+                    ticketCounter.textContent = (swiper.activeIndex + 1) + '/' + ticketCount;
+                    ticketCounter.setAttribute('aria-label', 'Vé ' + (swiper.activeIndex + 1) + ' trên ' + ticketCount);
+                };
+                new Swiper(ticketContainer, {
+                    slidesPerView: 'auto',
+                    spaceBetween: 24,
+                    centeredSlides: false,
+                    autoplay: false,
+                    speed: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300,
+                    watchOverflow: true,
+                    grabCursor: true,
+                    on: {
+                        init: updateTicketCounter,
+                        slideChange: updateTicketCounter,
+                        slidesUpdated: function (swiper) {
+                            var slideWidth = swiper.slides[0].swiperSlideSize;
+                            var spacing = Number(swiper.params.spaceBetween);
+                            var slots = Math.floor((swiper.size + spacing) / (slideWidth + spacing));
+                            swiper.el.classList.toggle('is-centered', window.matchMedia('(min-width: 801px)').matches && swiper.slides.length < slots);
+                        }
+                    },
+                    keyboard: { enabled: true, onlyInViewport: true },
+                    pagination: {
+                        el: ticketContainer.parentElement.querySelector('.ticket-count-pc'),
+                        clickable: true
+                    },
+                    a11y: {
+                        containerMessage: 'Danh sách vé điện tử',
+                        itemRoleDescriptionMessage: 'Vé điện tử',
+                        slideLabelMessage: 'Vé {{index}} trên {{slidesLength}}',
+                        paginationBulletMessage: 'Xem nhóm vé {{index}}'
+                    }
+                });
+            }
+        });
+    </script>
+}

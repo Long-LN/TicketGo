@@ -1,0 +1,51 @@
+module.exports = async function ({ send, evaluate, waitFor, check, report, run, customerId, newPhone }) {
+    if (!Number.isSafeInteger(customerId) || customerId <= 0 || !/^09[0-9]{8}$/.test(newPhone || '')) throw new Error('Owned customer identity required.');
+    const navigate = async route => {
+        await send('Page.navigate', { url: 'http://localhost:5610/User/' + route });
+        await waitFor("!!window.jQuery && !!document.querySelector('#cmsMutationToken')", 'Customer page unavailable');
+    };
+    const filter = async () => {
+        await waitFor("!!document.querySelector('#customerFilters') && !!document.querySelector('#customerTable')", 'Customer list unavailable');
+        await evaluate(`$('#customerKeyword').val(${JSON.stringify(run)}); $('#customerFilters').trigger('submit')`);
+        await waitFor(`!!document.querySelector('#customerTable tr[data-user-id="${customerId}"]')`, 'Owned customer missing from filtered list');
+    };
+    const waitWrite = async (route, count) => {
+        const deadline = Date.now() + 30000;
+        while (Date.now() < deadline && report.writes['/User/' + route] !== count) await new Promise(resolve => setTimeout(resolve, 100));
+        check(report.writes['/User/' + route] === count, 'Exactly ' + count + ' real ' + route + ' writes');
+    };
+    await navigate('UserManager'); await filter();
+    check(await evaluate(`document.querySelector('#customerTable tr[data-user-id="${customerId}"]').textContent.includes(${JSON.stringify(run)})`), 'Owned customer identity verified before editing');
+    await evaluate(`document.querySelector('#customerTable tr[data-user-id="${customerId}"] a[href*="UserManager_Update"]').click()`);
+    await waitFor("!!document.querySelector('#customerForm')", 'Edit form unavailable');
+    await evaluate(`$('#Fullname').val(${JSON.stringify(run + '-browser')}); $('#Gender').val('0'); $('#MaxTicketPerOrder').val('6'); $('#Password,#ConfirmPassword').val(' Browser password! '); document.querySelector('#customerSave').click(); document.querySelector('#customerSave').click()`);
+    await waitWrite('UserManager_SaveUpdate', 1);
+    await filter();
+    check(await evaluate(`document.querySelector('#customerTable tr[data-user-id="${customerId}"]').textContent.includes(${JSON.stringify(run + '-browser')})`), 'Edited profile persists after navigation and list reload');
+    await navigate('UserManager_Create');
+    await waitFor("!!document.querySelector('#customerForm')", 'Create form unavailable');
+    await evaluate(`$('#Fullname').val(${JSON.stringify(run + '-new')}); $('#Email').val(${JSON.stringify(run + '-browser@example.invalid')}); $('#Phone').val(${JSON.stringify(newPhone)}); $('#MaxTicketPerOrder').val('5'); $('#Password,#ConfirmPassword').val(' Browser create password! '); document.querySelector('#customerSave').click(); document.querySelector('#customerSave').click()`);
+    await waitWrite('UserManager_Insert', 1); await filter();
+    await waitFor(`Array.from(document.querySelectorAll('#customerTable tbody tr')).some(row=>row.textContent.includes(${JSON.stringify(run + '-browser@example.invalid')}))`, 'Created customer missing after reload');
+    const newId = await evaluate(`Number(Array.from(document.querySelectorAll('#customerTable tbody tr')).find(row=>row.textContent.includes(${JSON.stringify(run + '-browser@example.invalid')})).dataset.userId)`);
+    check(Number.isSafeInteger(newId) && newId !== customerId, 'Created customer has an independent persistent ID');
+    await evaluate(`document.querySelector('[data-customer-action="status"][data-id="${customerId}"]').click()`);
+    await waitFor("!!document.querySelector('.swal2-confirm')", 'Lock confirmation unavailable');
+    await evaluate("document.querySelector('.swal2-confirm').click()"); await waitWrite('UserManager_ChangeStatus', 1);
+    await waitFor(`!!document.querySelector('[data-customer-action="status"][data-id="${customerId}"][data-status="1"]')`, 'Locked status did not reload');
+    await evaluate(`document.querySelector('[data-customer-action="reset"][data-id="${customerId}"]').click()`);
+    await waitFor("!!document.querySelector('#customerNewPassword')", 'Reset confirmation unavailable');
+    await evaluate("$('#customerNewPassword,#customerConfirmPassword').val(' Browser reset password! '); document.querySelector('.swal2-confirm').click()"); await waitWrite('UserManager_ResetPassword', 1);
+    await waitFor("!document.querySelector('.swal2-container') && $.active===0", 'Reset request did not finish');
+    await evaluate(`document.querySelector('.customer-select[value="${customerId}"]').checked=true; document.querySelector('.customer-select[value="${newId}"]').checked=true; document.querySelector('[data-customer-action="batch"]').click()`);
+    await waitFor("!!document.querySelector('.swal2-input')", 'Batch prompt unavailable');
+    await evaluate("document.querySelector('.swal2-input').value='9'; document.querySelector('.swal2-confirm').click()"); await waitWrite('UserManager_BatchUpdateLimit', 1);
+    await waitFor(`Array.from(document.querySelector('#customerTable tr[data-user-id="${newId}"]').children)[8].textContent.trim()==='9'`, 'Batch limit did not persist');
+    await evaluate(`document.querySelector('[data-customer-action="delete"][data-id="${newId}"]').click()`);
+    await waitFor("!!document.querySelector('.swal2-input')", 'Delete reason prompt unavailable');
+    await evaluate(`document.querySelector('.swal2-input').value=${JSON.stringify(run + '-browser-delete')}; document.querySelector('.swal2-confirm').click()`); await waitWrite('UserManager_Delete', 1);
+    await waitFor(`!document.querySelector('#customerTable tr[data-user-id="${newId}"]')`, 'Deleted customer remained in list');
+    await navigate('UserManager_Info?userId=' + newId);
+    await waitFor("!!document.querySelector('[data-history-total]')", 'Customer history did not load');
+    check(await evaluate("document.querySelector('#customerInfo').textContent.includes('Khách hàng đã xóa') && document.querySelector('[data-history-total]').dataset.historyTotal==='0'"), 'Soft-deleted profile remains readable with honest empty history');
+};

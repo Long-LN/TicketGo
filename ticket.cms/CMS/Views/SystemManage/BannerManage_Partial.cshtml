@@ -1,0 +1,88 @@
+@model CMS.Models.BannerManageViewModel
+
+@if (Model.LoadFailed)
+{
+    <tr><td colspan="7" class="banner-table-message text-danger">Không tải được danh mục banner. Vui lòng thử lại.</td></tr>
+    return;
+}
+
+@if (Model.Categories.Count == 0)
+{
+    <tr><td colspan="7" class="banner-table-message">Không tìm thấy danh mục banner.</td></tr>
+    return;
+}
+
+@{
+    var index = (Model.PageIndex - 1) * Model.PageSize;
+}
+@foreach (var row in Model.Categories)
+{
+    index++;
+    var category = row.Category;
+    var isActive = string.Equals(category.Status, "ACTIVE", StringComparison.OrdinalIgnoreCase);
+    var label = category.CategoryCode switch
+    {
+        "HOME" => "Trang chủ",
+        "ABOUT" => "Về chúng tôi",
+        "ART_PRODUCTS" => "Sản phẩm nghệ thuật",
+        "SERVICES" => "Hệ thống dịch vụ",
+        "NEWS" => "Tin tức & Sự kiện",
+        _ => category.CategoryName
+    };
+    var icon = category.CategoryCode switch
+    {
+        "HOME" => "fa-home",
+        "ABOUT" => "fa-info-circle",
+        "ART_PRODUCTS" => "fa-theater-masks",
+        "SERVICES" => "fa-concierge-bell",
+        "NEWS" => "fa-newspaper",
+        _ => "fa-layer-group"
+    };
+    var description = category.CategoryCode switch
+    {
+        "HOME" => "Banner Hero Slider Trang chủ",
+        "ABOUT" => "Banner giới thiệu lịch sử & quy mô",
+        "ART_PRODUCTS" => "Poster các show kịch & đại kịch",
+        "SERVICES" => "Banner dịch vụ cho thuê rạp & sự kiện",
+        "NEWS" => "Banner tin tức hoạt động nghệ thuật",
+        _ => category.Description ?? string.Empty
+    };
+    <tr data-category-code="@category.CategoryCode" data-category-id="@category.CategoryID" data-category-name="@label" data-status="@category.Status">
+        <td class="banner-index">@index.ToString("00")</td>
+        <td>
+            <strong class="banner-category-name"><i class="fas @icon" aria-hidden="true"></i> @label</strong>
+            <span class="banner-category-description">@description</span>
+        </td>
+        <td class="banner-previews-cell">
+            <div class="banner-preview-strip">
+                @foreach (var banner in row.Previews)
+                {
+                    if (!string.IsNullOrWhiteSpace(banner.ImageUrl))
+                    {
+                        <img src="@banner.ImageUrl" alt="@banner.BannerName" title="@banner.BannerName" loading="lazy" />
+                    }
+                }
+                @if (row.ImageCount > row.Previews.Count)
+                {
+                    <span class="banner-more-count">+@(row.ImageCount - row.Previews.Count) tệp</span>
+                }
+                @if (row.LoadFailed)
+                {
+                    <span class="banner-no-preview text-danger" role="status">Không tải được ảnh xem trước</span>
+                }
+                else if (row.ImageCount == 0)
+                {
+                    <span class="banner-no-preview">Chưa có banner</span>
+                }
+            </div>
+        </td>
+        <td class="text-center"><span class="banner-count-pill">@(row.LoadFailed ? "—" : $"{row.ImageCount} tệp ({row.ImageCount} ảnh)")</span></td>
+        <td class="text-center">@(category.UpdatedAt?.ToString("dd/MM/yyyy") ?? "—")</td>
+        <td class="text-center"><span class="banner-status-pill @(isActive ? "active" : "locked")">@(isActive ? "Hiển thị" : "Ẩn")</span></td>
+        <td class="banner-actions-cell">
+            <button type="button" class="banner-btn-table banner-btn-edit cms-table-action cms-action-edit" data-banner-action="manage"><i class="fas fa-edit" aria-hidden="true"></i> Quản lý Banner</button>
+            <button type="button" class="banner-btn-table @(isActive ? "banner-btn-orange cms-action-lock" : "banner-btn-green cms-action-unlock") cms-table-action" data-banner-action="toggle"><i class="fas @(isActive ? "fa-eye-slash" : "fa-eye")" aria-hidden="true"></i> @(isActive ? "Ẩn" : "Hiện")</button>
+            <button type="button" class="banner-btn-table banner-btn-delete cms-table-action cms-action-delete" data-banner-action="delete"><i class="fas fa-trash" aria-hidden="true"></i> Xóa</button>
+        </td>
+    </tr>
+}

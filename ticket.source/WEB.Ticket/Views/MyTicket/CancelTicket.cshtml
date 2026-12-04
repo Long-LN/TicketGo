@@ -1,0 +1,44 @@
+@using APIClient.TicketAPIs.HomePage.Models
+@{
+    var tickets = ViewBag.TicketDetails as List<ClientResponse.CircusAPIs.HomePageTicketDetailModel> ?? new List<ClientResponse.CircusAPIs.HomePageTicketDetailModel>();
+    var ticket = tickets.FirstOrDefault();
+}
+
+@if (ticket != null)
+{
+    <form class="my-ticket__cancel" data-ticket-cancel-form data-order-id="@ticket.OrderID">
+        <h2 class="my-ticket__modal-title">YÊU CẦU HỦY VÉ HOÀN TIỀN</h2>
+
+        <section class="my-ticket__detail-panel" aria-labelledby="ticket-cancel-info-heading">
+            <h3 id="ticket-cancel-info-heading" class="my-ticket__panel-heading"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/ticket-link/mobile-ticket-icon.svg")" /><img src="~/images/my-ticket/panel-ticket.svg" alt="" /></picture>THÔNG TIN VÉ</h3>
+            <div class="my-ticket__detail-columns my-ticket__detail-columns--cancel">
+                <dl class="my-ticket__definition-list">
+                    <div><dt>Mã đơn vé</dt><dd>@ticket.PaymentCode</dd></div>
+                    <div><dt>Show diễn</dt><dd>@ticket.ShowName</dd></div>
+                    <div><dt>Địa điểm</dt><dd>@ticket.HallName</dd></div>
+                </dl>
+                <dl class="my-ticket__definition-list">
+                    <div><dt>Lịch diễn</dt><dd>@ticket.ScheduleTime.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                    <div><dt>Số lượng ghế</dt><dd><span class="my-ticket__desktop">@tickets.Count ghế (@string.Join(", ", tickets.Select(item => item.SeatLabel)))</span><span class="my-ticket__mobile">@tickets.Count Ghế (@string.Join(", ", tickets.Select(item => $"{item.SeatTypeName} {item.SeatLabel}".Trim())))</span></dd></div>
+                    <div><dt>Số tiền dự kiến hoàn</dt><dd class="my-ticket__refund-amount">@ticket.TotalAmount.ToString("N0") đ</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="my-ticket__detail-panel my-ticket__reason-panel" aria-labelledby="ticket-cancel-reason-heading">
+            <h3 id="ticket-cancel-reason-heading" class="my-ticket__panel-heading"><picture class="my-ticket__refund-edit-icon"><source media="(max-width: 800px)" srcset="@Url.Content("~/images/my-ticket/mobile-refund-edit.svg")" /><img src="~/images/my-ticket/edit.svg" alt="" /></picture><span class="my-ticket__reason-label">LÝ DO HỦY VÉ <span class="my-ticket__required">*</span></span></h3>
+            <label class="my-ticket__sr-only" for="ticket-cancel-reason">Lý do hủy vé</label>
+            <textarea id="ticket-cancel-reason" name="reason" placeholder="Nhập lý do hủy vé" maxlength="1000" aria-describedby="ticket-cancel-error" required></textarea>
+        </section>
+
+        <p id="ticket-cancel-error" class="my-ticket__cancel-error" data-ticket-cancel-error role="alert" hidden></p>
+        <div class="my-ticket__cancel-actions">
+            <button class="my-ticket__cancel-back" type="button" data-ticket-close>QUAY LẠI</button>
+            <button class="my-ticket__cancel-submit" type="submit">XÁC NHẬN HỦY VÉ</button>
+        </div>
+    </form>
+}
+else
+{
+    <div class="my-ticket__modal-message">Không tìm thấy thông tin vé cần hủy.</div>
+}

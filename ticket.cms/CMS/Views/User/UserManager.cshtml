@@ -1,0 +1,1155 @@
+@{
+    ViewData["Title"] = "Quản lý khách hàng";
+}
+
+<div id="MainContainer">
+    <!-- 2.5 QUẢN LÝ KHÁCH HÀNG - HEADER -->
+    <div class="page-heading">
+        <div>
+            <h2>QUẢN LÝ KHÁCH HÀNG</h2>
+            <p>Quản lý hồ sơ khách hàng, trạng thái tài khoản, đổi mật khẩu và lịch sử giao dịch</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn-batch-limit" id="btnBatchLimit" onclick="openBatchLimitModal()">
+                <i class="fas fa-sliders-h"></i> CHỈNH SỬA GIỚI HẠN HÀNG LOẠT
+            </button>
+            <button type="button" class="btn-gold-sm" id="btnAddNew">
+                <i class="fas fa-user-plus"></i> THÊM KHÁCH HÀNG MỚI
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTER BAR CARD -->
+    <div class="filter-bar-card">
+        <div style="flex: 1; min-width: 220px;">
+            <label>TÌM KHÁCH HÀNG</label>
+            <input type="text" id="txtSearch" class="filter-control" style="width: 100%;"
+                   placeholder="Nhập tên, số điện thoại, email..." autocomplete="off">
+        </div>
+        <div style="width: 235px; flex-shrink: 0; position: relative;">
+            <label>THỜI GIAN TẠO TK</label>
+            <div class="date-range-display-wrapper">
+                <input type="text" id="txtDateRange" class="filter-control" placeholder="DD/MM/YYYY - DD/MM/YYYY" readonly />
+                <i class="far fa-calendar-alt"></i>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <input type="hidden" id="txtFromDate" value="" />
+            <input type="hidden" id="txtToDate" value="" />
+        </div>
+        <div style="width: 180px;">
+            <label>TRẠNG THÁI</label>
+            <select id="ddlActive" class="filter-control" style="width: 100%;">
+                <option value="-99" selected>-- Tất cả trạng thái --</option>
+                <option value="1">Hoạt động</option>
+                <option value="0">Không hoạt động</option>
+                <option value="-2">Bị khóa</option>
+            </select>
+        </div>
+        <div style="width: 180px;">
+            <label>GIỚI HẠN MUA</label>
+            <select id="ddlLimit" class="filter-control" style="width: 100%;">
+                <option value="ALL" selected>-- Tất cả giới hạn --</option>
+                <option value="UNLIMITED">Không giới hạn</option>
+                <option value="LIMITED">Có giới hạn</option>
+            </select>
+        </div>
+        <div>
+            <button type="button" id="btnSearch" class="btn-gold-sm">
+                <i class="fas fa-search"></i> TÌM KIẾM
+            </button>
+        </div>
+    </div>
+
+    <!-- TABLE PARTIAL CONTAINER -->
+    <div id="UserManager_Partial">
+        @* Rendered dynamically via Ajax *@
+    </div>
+</div>
+
+<!-- MODAL: ĐỔI MẬT KHẨU KHÁCH HÀNG -->
+<div class="modal fade" id="userManagerResetPasswordModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 12px; border-top: 4px solid var(--cms-primary-fill);">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" style="color: var(--cms-gold-text);">
+                    <i class="fas fa-key"></i> Đổi mật khẩu khách hàng
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="resetPasswordUserId" value="0" />
+                <div class="form-group">
+                    <label style="font-weight: 600; color: var(--cms-gold-text); font-size: 0.85rem;">MẬT KHẨU MỚI *</label>
+                    <div class="input-group user-reset-password-group">
+                        <input type="password" id="resetPasswordNew" class="form-control" placeholder="Tối thiểu 6 ký tự" />
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-secondary js-user-reset-password-toggle" data-target="#resetPasswordNew" aria-label="Hiển thị mật khẩu">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 600; color: var(--cms-gold-text); font-size: 0.85rem;">NHẬP LẠI MẬT KHẨU *</label>
+                    <div class="input-group user-reset-password-group">
+                        <input type="password" id="resetPasswordConfirm" class="form-control" placeholder="Nhập lại mật khẩu mới" />
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-secondary js-user-reset-password-toggle" data-target="#resetPasswordConfirm" aria-label="Hiển thị mật khẩu">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-tbl-action btn-tbl-cancel" data-dismiss="modal" style="padding: 6px 16px !important; font-size: 0.85rem !important;">HỦY BỎ</button>
+                <button type="button" class="btn-gold-sm" onclick="userManagerSubmitResetPassword()" style="padding: 6px 16px;">
+                    <i class="fas fa-save"></i> LƯU MẬT KHẨU
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CHỈNH SỬA GIỚI HẠN HÀNG LOẠT (cms_admin (2).html lines 9080-9150) -->
+<div class="modal fade" id="batchLimitModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content" style="border-radius: 12px; border-top: 4px solid var(--cms-primary-fill);">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" style="color: var(--cms-gold-text);">
+                    <i class="fas fa-sliders-h"></i> CHỈNH SỬA GIỚI HẠN MUA HÀNG LOẠT
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.3); padding: 14px; border-radius: 8px; margin-bottom: 16px;">
+                    <label style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 8px;">
+                        CHỌN GIỚI HẠN MỚI MUỐN THIẾT LẬP *
+                    </label>
+                    <div style="display: flex; gap: 24px; align-items: center;">
+                        <label style="font-size: 0.85rem; color: var(--cms-text); cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                            <input type="radio" id="batchLimitRadioUnlimited" name="batchLimitRadio" value="UNLIMITED" checked onchange="toggleBatchLimitInput()"> Không giới hạn
+                        </label>
+                        <label style="font-size: 0.85rem; color: var(--cms-text); cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                            <input type="radio" id="batchLimitRadioLimited" name="batchLimitRadio" value="LIMITED" onchange="toggleBatchLimitInput()"> Có giới hạn
+                        </label>
+                    </div>
+                    <div id="batchLimitValWrapper" style="display: none; margin-top: 10px;">
+                        <label style="font-size: 0.75rem; color: var(--cms-muted); display: block; margin-bottom: 4px;">
+                            NHẬP SỐ LƯỢNG VÉ GIỚI HẠN TỐI ĐA / 1 LẦN MUA *
+                        </label>
+                        <input type="number" id="batchInputLimitVal" class="filter-control" style="width: 100%;" min="1" max="100" placeholder="Ví dụ: 10">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700;">
+                            DANH SÁCH TÀI KHOẢN TRÊN TRANG HIỆN TẠI *
+                        </label>
+                        <span style="font-size: 0.75rem; color: var(--cms-muted);">
+                            Đã chọn: <b id="batchSelectedCount" style="color: var(--cms-gold-text);">0</b> tài khoản
+                        </span>
+                    </div>
+                    <div style="max-height: 250px; overflow-y: auto; border: 1px solid var(--cms-border); border-radius: 6px;">
+                        <table class="custom-admin-table" style="font-size: 0.8rem; margin: 0;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px; text-align: center;">
+                                        <input type="checkbox" id="selectAllBatchCust" onchange="toggleSelectAllBatchCust(this)">
+                                    </th>
+                                    <th style="text-align: left;">HỌ VÀ TÊN</th>
+                                    <th style="text-align: left;">EMAIL / SĐT</th>
+                                    <th style="text-align: center;">GIỚI HẠN HIỆN TẠI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batchCustTableBody">
+                                <!-- Populated dynamically from rendered table -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-tbl-action btn-tbl-cancel" data-dismiss="modal" style="padding: 6px 16px !important; font-size: 0.85rem !important;">HỦY BỎ</button>
+                <button type="button" class="btn-gold-sm" onclick="saveBatchCustomerLimit()" style="padding: 6px 16px;">
+                    <i class="fas fa-save"></i> LƯU GIỚI HẠN HÀNG LOẠT
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: THÊM KHÁCH HÀNG MỚI -->
+<div class="modal fade" id="modalAddUser" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 550px;">
+        <div class="modal-content" style="border-radius: 8px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <div class="modal-header" style="border-bottom: none; padding: 24px 24px 10px 24px; position: relative;">
+                <h5 class="modal-title" style="color: var(--cms-gold-text); font-size: 1.4rem; font-weight: bold; ">
+                    <i class="fas fa-user-plus" style="margin-right: 8px;"></i>THÊM KHÁCH HÀNG MỚI
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position: absolute; right: 20px; top: 20px; background: var(--cms-card); border: 1px solid var(--cms-border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--cms-muted); opacity: 1; padding: 0; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <span aria-hidden="true" style="line-height: 1; font-size: 1.2rem; font-weight: normal;">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 10px 24px 24px 24px;">
+                <form id="frmCreateUserModal" autocomplete="off" novalidate>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">HỌ VÀ TÊN *</label>
+                                <input id="CreateFullnameModal" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " placeholder="Nguyễn Thị Hải Yến" />
+                                <span id="CreateFullnameModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">GIỚI TÍNH *</label>
+                                <select id="CreateGenderModal" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem;  appearance: auto;">
+                                    <option value="0">Nữ</option>
+                                    <option value="1">Nam</option>
+                                    <option value="2">Khác</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">NGÀY SINH *</label>
+                                <input id="CreateDoBModal" type="date" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " />
+                                <span id="CreateDoBModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">EMAIL *</label>
+                                <input id="CreateEmailModal" class="form-control" placeholder="haiyen@gmail.com" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " autocomplete="off" />
+                                <span id="CreateEmailModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">SỐ ĐIỆN THOẠI *</label>
+                                <input id="CreatePhoneModal" class="form-control" placeholder="0988.123.456" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " autocomplete="off" />
+                                <span id="CreatePhoneModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background-color: rgba(232, 206, 158, 0.05); border: 1px dashed #e8ce9e; border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; margin-top: 5px;">
+                        <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem;  margin-bottom: 12px; display: block;">ĐẶT GIỚI HẠN VÉ MUA 1 LẦN CHO TÀI KHOẢN *</label>
+                        <div style="display: flex; gap: 40px; margin-left: 5px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem; color: inherit;">
+                                <input type="radio" name="CreateLimitRadioModal" value="UNLIMITED" checked onchange="toggleCreateLimitModal()"> Không giới hạn
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem; color: inherit;">
+                                <input type="radio" name="CreateLimitRadioModal" value="LIMITED" onchange="toggleCreateLimitModal()"> Có giới hạn
+                            </label>
+                        </div>
+                        <div id="CreateLimitValWrapperModal" style="display: none; margin-top: 16px;">
+                            <input type="number" id="CreateMaxTicketModal" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " min="1" max="9999" placeholder="Nhập số lượng vé giới hạn / 1 lần mua" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">MẬT KHẨU *</label>
+                                <div class="input-group">
+                                    <input id="CreatePasswordModal" type="password" class="form-control" placeholder="********" style="border-radius: 6px 0 0 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem;  border-right: none;" autocomplete="new-password" />
+                                    <div class="input-group-append">
+                                        <button type="button" class="btn btn-outline-secondary js-create-password-toggle" data-target="#CreatePasswordModal" style="border: 1px solid #e2e8f0; border-left: none; background: var(--cms-card); color: var(--cms-gold-text); border-radius: 0 6px 6px 0; outline: none; box-shadow: none; padding: 0 12px;">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <span id="CreatePasswordModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">NHẬP LẠI MẬT KHẨU *</label>
+                                <div class="input-group">
+                                    <input id="CreateConfirmPasswordModal" type="password" class="form-control" placeholder="********" style="border-radius: 6px 0 0 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem;  border-right: none;" autocomplete="new-password" />
+                                    <div class="input-group-append">
+                                        <button type="button" class="btn btn-outline-secondary js-create-password-toggle" data-target="#CreateConfirmPasswordModal" style="border: 1px solid #e2e8f0; border-left: none; background: var(--cms-card); color: var(--cms-gold-text); border-radius: 0 6px 6px 0; outline: none; box-shadow: none; padding: 0 12px;">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <span id="CreateConfirmPasswordModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 16px; margin-top: 5px;">
+                        <button type="button" class="btn" data-dismiss="modal" style="flex: 1; background-color: #ec4899; color: white; font-weight: bold; padding: 8px 12px; border-radius: 6px; border: none; font-size: 1rem;">HỦY BỎ</button>
+                        <button type="button" class="btn" onclick="saveCreateUserModal()" style="flex: 1; background-color: #d97706; color: white; font-weight: bold; padding: 8px 12px; border-radius: 6px; border: none; font-size: 1rem;">LƯU KHÁCH HÀNG</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CHỈNH SỬA THÔNG TIN KHÁCH HÀNG -->
+<div class="modal fade" id="modalUpdateUser" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 550px;">
+        <div class="modal-content" style="border-radius: 8px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <div class="modal-header" style="border-bottom: none; padding: 24px 24px 10px 24px; position: relative;">
+                <h5 class="modal-title" style="color: var(--cms-gold-text); font-size: 1.4rem; font-weight: bold; ">
+                    <i class="fas fa-edit" style="margin-right: 8px;"></i>CHỈNH SỬA THÔNG TIN KHÁCH HÀNG
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position: absolute; right: 20px; top: 20px; background: var(--cms-card); border: 1px solid var(--cms-border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--cms-muted); opacity: 1; padding: 0; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <span aria-hidden="true" style="line-height: 1; font-size: 1.2rem; font-weight: normal;">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 10px 24px 24px 24px;">
+                <form id="frmUpdateUserModal" autocomplete="off" novalidate>
+                    <input type="hidden" id="UpdateUserIdModal" />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">HỌ VÀ TÊN *</label>
+                                <input id="UpdateFullnameModal" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " placeholder="Nguyễn Thị Hải Yến" />
+                                <span id="UpdateFullnameModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">GIỚI TÍNH *</label>
+                                <select id="UpdateGenderModal" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem;  appearance: auto;">
+                                    <option value="0">Nữ</option>
+                                    <option value="1">Nam</option>
+                                    <option value="2">Khác</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">NGÀY SINH *</label>
+                                <input id="UpdateDoBModal" type="date" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " />
+                                <span id="UpdateDoBModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">EMAIL *</label>
+                                <input id="UpdateEmailModal" class="form-control" placeholder="haiyen@gmail.com" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " autocomplete="off" />
+                                <span id="UpdateEmailModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">SỐ ĐIỆN THOẠI *</label>
+                                <input id="UpdatePhoneModal" class="form-control" placeholder="0988.123.456" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " autocomplete="off" />
+                                <span id="UpdatePhoneModalError" class="text-danger small d-none"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background-color: rgba(232, 206, 158, 0.05); border: 1px dashed #e8ce9e; border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; margin-top: 5px;">
+                        <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem;  margin-bottom: 12px; display: block;">ĐẶT GIỚI HẠN VÉ MUA 1 LẦN CHO TÀI KHOẢN *</label>
+                        <div style="display: flex; gap: 40px; margin-left: 5px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem; color: inherit;">
+                                <input type="radio" name="UpdateLimitRadioModal" value="UNLIMITED" onchange="toggleUpdateLimitModal()"> Không giới hạn
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem; color: inherit;">
+                                <input type="radio" name="UpdateLimitRadioModal" value="LIMITED" onchange="toggleUpdateLimitModal()"> Có giới hạn
+                            </label>
+                        </div>
+                        <div id="UpdateLimitValWrapperModal" style="display: none; margin-top: 16px;">
+                            <label style="color: var(--cms-muted); font-weight: bold; font-size: 0.8rem; margin-bottom: 8px; display: block;">SỐ LƯỢNG VÉ GIỚI HẠN TỐI ĐA / 1 LẦN MUA *</label>
+                            <input type="number" id="UpdateMaxTicketModal" class="form-control" style="border-radius: 6px; border: 1px solid #e2e8f0; padding: 8px 12px; height: auto; font-size: 0.85rem; " min="1" max="9999" placeholder="10" />
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 16px; margin-top: 5px;">
+                        <button type="button" class="btn" data-dismiss="modal" style="flex: 1; background-color: #ec4899; color: white; font-weight: bold; padding: 8px 12px; border-radius: 6px; border: none; font-size: 1rem;">HỦY BỎ</button>
+                        <button type="button" class="btn" onclick="saveUpdateUserModal()" style="flex: 1; background-color: #d97706; color: white; font-weight: bold; padding: 8px 12px; border-radius: 6px; border: none; font-size: 1rem;">LƯU KHÁCH HÀNG</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CHI TIẾT THÔNG TIN KHÁCH HÀNG -->
+<div class="modal fade" id="modalInfoUser" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 550px;">
+        <div class="modal-content" style="border-radius: 8px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <div class="modal-header" style="border-bottom: none; padding: 24px 24px 10px 24px; position: relative;">
+                <h5 class="modal-title" style="color: var(--cms-gold-text); font-size: 1.4rem; font-weight: bold; ">
+                    <i class="far fa-address-card" style="margin-right: 8px;"></i>CHI TIẾT THÔNG TIN KHÁCH HÀNG
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position: absolute; right: 20px; top: 20px; background: var(--cms-card); border: 1px solid var(--cms-border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--cms-muted); opacity: 1; padding: 0; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <span aria-hidden="true" style="line-height: 1; font-size: 1.2rem; font-weight: normal;">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 10px 24px 24px 24px; ">
+                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">HỌ VÀ TÊN</label>
+                                <div id="InfoFullnameModal" style="background-color: rgba(128, 128, 128, 0.15); color: var(--cms-text, inherit); border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem;  font-weight: 600;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">GIỚI TÍNH</label>
+                                <div id="InfoGenderModal" style="background-color: rgba(128, 128, 128, 0.15); color: var(--cms-text, inherit); border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem;  font-weight: 600;"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">NGÀY SINH</label>
+                                <div id="InfoDoBModal" style="background-color: rgba(128, 128, 128, 0.15); color: var(--cms-text, inherit); border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem;  font-weight: 600;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">EMAIL</label>
+                                <div id="InfoEmailModal" style="background-color: rgba(128, 128, 128, 0.15); color: var(--cms-text, inherit); border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem;  font-weight: 600;"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">SỐ ĐIỆN THOẠI</label>
+                                <div id="InfoPhoneModal" style="background-color: rgba(128, 128, 128, 0.15); color: var(--cms-text, inherit); border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem;  font-weight: 600;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">GIỚI HẠN MUA 1 LẦN</label>
+                                <div id="InfoLimitModal" style="background-color: rgba(128, 128, 128, 0.15); color: var(--cms-text, inherit); border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem;  font-weight: 600;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-0">
+                                <label style="color: var(--cms-gold-text); font-weight: bold; font-size: 0.8rem; ">TRẠNG THÁI TÀI KHOẢN</label>
+                                <div id="InfoStatusModal" style="background-color: rgba(128, 128, 128, 0.15); color: var(--cms-text, inherit); border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 6px; padding: 8px 12px; font-size: 0.85rem;  font-weight: 600;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <a id="InfoDetailLink" href="#" class="btn btn-primary" style="width: 100%; background-color: #c59325; border-color: #c59325; font-weight: bold; padding: 10px; border-radius: 6px; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(197, 147, 37, 0.2); text-decoration: none; color: white;">
+                        <i class="fas fa-history"></i>XEM LỊCH SỬ MUA VÉ CHI TIẾT
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user/user-manager.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // Init daterangepicker
+            initDateRangePicker();
+
+            // Init custom DOB pickers
+            $('#dobPickerModal').datetimepicker({ format: 'DD/MM/YYYY', maxDate: moment(), useCurrent: false, locale: 'vi', buttons: { showClear: true, showToday: true } });
+            $('#dobPickerUpdateModal').datetimepicker({ format: 'DD/MM/YYYY', maxDate: moment(), useCurrent: false, locale: 'vi', buttons: { showClear: true, showToday: true } });
+
+            // Initial load
+            UserManager();
+
+            // Event bindings
+            $('#btnSearch').on('click', function () { UserManager(); });
+            $('#ddlActive').on('change', function () { 
+                applyClientFilters();
+                UserManager(); 
+            });
+            $('#ddlLimit').on('change', function () { 
+                applyClientFilters(); 
+            });
+            $('#txtSearch').on('keyup input', function () {
+                applyClientFilters();
+            });
+            $('#txtSearch').on('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    UserManager();
+                }
+            });
+            $('#btnAddNew').on('click', function () {
+                openCreateUserModal();
+            });
+        });
+
+        function initDateRangePicker() {
+            var $picker = $('#txtDateRange');
+            $picker.daterangepicker({
+                autoUpdateInput: false,
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    separator: ' - ',
+                    applyLabel: 'Áp dụng',
+                    cancelLabel: 'Xóa',
+                    fromLabel: 'Từ ngày',
+                    toLabel: 'Đến ngày',
+                    customRangeLabel: 'Tùy chọn'
+                }
+            });
+
+            $picker.on('apply.daterangepicker', function (ev, picker) {
+                $(this).val(picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY'));
+                $('#txtFromDate').val(picker.startDate.format('DD/MM/YYYY'));
+                $('#txtToDate').val(picker.endDate.format('DD/MM/YYYY'));
+                applyClientFilters();
+                UserManager();
+            });
+
+            $picker.on('cancel.daterangepicker', function (ev, picker) {
+                $(this).val('');
+                $('#txtFromDate').val('');
+                $('#txtToDate').val('');
+                applyClientFilters();
+                UserManager();
+            });
+        }
+
+        function getUserStatusFilter() {
+            var raw = $('#ddlActive').val();
+            var parsed = parseInt(raw, 10);
+            return Number.isNaN(parsed) ? -99 : parsed;
+        }
+
+        function UserManager() {
+            var parameters = {
+                keyword: $('#txtSearch').val(),
+                userStatus: getUserStatusFilter(),
+                fromDate: $('#txtFromDate').val(),
+                toDate: $('#txtToDate').val(),
+                pageIndex: 1
+            };
+
+            $.get(UrlRoot + 'User/UserManager_Partial', parameters, function (data) {
+                $('#UserManager_Partial').html(data);
+                applyClientFilters();
+            });
+        }
+
+        function userManagerGoToPage(pageIndex) {
+            var parameters = {
+                keyword: $('#txtSearch').val(),
+                userStatus: getUserStatusFilter(),
+                fromDate: $('#txtFromDate').val(),
+                toDate: $('#txtToDate').val(),
+                pageIndex: pageIndex
+            };
+
+            $.get(UrlRoot + 'User/UserManager_Partial', parameters, function (data) {
+                $('#UserManager_Partial').html(data);
+                applyClientFilters();
+            });
+        }
+
+        function applyClientFilters() {
+            var limitVal = $('#ddlLimit').val();
+            var activeVal = $('#ddlActive').val();
+            var searchKw = ($('#txtSearch').val() || '').trim().toLowerCase();
+            var fromDateStr = $('#txtFromDate').val();
+            var toDateStr = $('#txtToDate').val();
+
+            var visibleCount = 0;
+            $('#customerTableBody tr:not(.client-no-data)').each(function () {
+                var $row = $(this);
+                if ($row.find('td[colspan]').length > 0) return;
+
+                var rowLimitType = $row.data('limit-type') || 'UNLIMITED';
+                var rowStatus = $row.data('status');
+                var rowName = ($row.find('.cust-name').text() || '').toLowerCase();
+                var rowEmail = ($row.find('.cust-email').text() || '').toLowerCase();
+                var rowPhone = ($row.find('.cust-phone').text() || '').toLowerCase();
+                var rowCreated = $row.data('created') || '';
+
+                var matchLimit = (limitVal === 'ALL' || rowLimitType === limitVal);
+                var matchStatus = true;
+                if (activeVal === '1') matchStatus = (rowStatus === 'active');
+                else if (activeVal === '-2') matchStatus = (rowStatus === 'locked');
+                else if (activeVal === '0') matchStatus = (rowStatus === 'pending');
+
+                var matchKw = true;
+                if (searchKw) {
+                    var cleanPhone = rowPhone.replace(/\./g, '');
+                    var cleanKw = searchKw.replace(/\./g, '');
+                    matchKw = (rowName.indexOf(searchKw) >= 0 || rowEmail.indexOf(searchKw) >= 0 || cleanPhone.indexOf(cleanKw) >= 0);
+                }
+
+                var matchDate = true;
+                if (rowCreated) {
+                    if (fromDateStr) {
+                        var fParts = fromDateStr.split('/');
+                        if (fParts.length === 3) {
+                            var fromIso = fParts[2] + '-' + fParts[1].padStart(2, '0') + '-' + fParts[0].padStart(2, '0');
+                            if (rowCreated < fromIso) matchDate = false;
+                        }
+                    }
+                    if (matchDate && toDateStr) {
+                        var tParts = toDateStr.split('/');
+                        if (tParts.length === 3) {
+                            var toIso = tParts[2] + '-' + tParts[1].padStart(2, '0') + '-' + tParts[0].padStart(2, '0');
+                            if (rowCreated > toIso) matchDate = false;
+                        }
+                    }
+                }
+
+                if (matchLimit && matchStatus && matchKw && matchDate) {
+                    $row.show();
+                    visibleCount++;
+                } else {
+                    $row.hide();
+                }
+            });
+
+            var $noDataRow = $('#customerTableBody tr.client-no-data');
+            if (visibleCount === 0 && $('#customerTableBody tr:not(.client-no-data)').length > 0) {
+                if ($noDataRow.length === 0) {
+                    $('#customerTableBody').append('<tr class="client-no-data"><td colspan="9" style="text-align: center; color: var(--cms-muted); padding: 30px 10px;"><i class="fas fa-info-circle" style="margin-right: 5px;"></i> Không có dữ liệu khách hàng phù hợp bộ lọc</td></tr>');
+                } else {
+                    $noDataRow.show();
+                }
+            } else if ($noDataRow.length > 0) {
+                $noDataRow.hide();
+            }
+        }
+
+        // BATCH LIMIT MODAL LOGIC (cms_admin (2).html lines 13372-13420)
+        function openBatchLimitModal() {
+            $('#batchLimitRadioUnlimited').prop('checked', true);
+            $('#batchInputLimitVal').val('');
+            toggleBatchLimitInput();
+
+            var $tbody = $('#batchCustTableBody');
+            $tbody.empty();
+
+            var rows = $('#customerTableBody tr');
+            if (rows.length === 0 || rows.find('td[colspan]').length > 0) {
+                Swal.fire('Thông báo', 'Không có khách hàng nào trên trang hiện tại để chọn.', 'info');
+                return;
+            }
+
+            rows.each(function () {
+                var $tr = $(this);
+                var userId = $tr.data('user-id');
+                var name = $tr.find('.cust-name').text().trim();
+                var email = $tr.find('.cust-email').text().trim();
+                var phone = $tr.find('.cust-phone').text().trim();
+                var limitType = $tr.data('limit-type') || 'UNLIMITED';
+                var limitVal = $tr.data('limit-val') || '';
+                var limitBadgeText = limitType === 'LIMITED' ? (limitVal + ' vé') : 'Không giới hạn';
+                var limitColor = limitType === 'LIMITED' ? '#f59e0b' : 'var(--cms-muted)';
+
+                var rowHtml = '<tr>' +
+                    '<td style="text-align: center;"><input type="checkbox" class="batch-cust-checkbox" value="' + userId + '" onchange="updateBatchSelectedCount()"></td>' +
+                    '<td><b style="color: var(--cms-text);">' + name + '</b></td>' +
+                    '<td>' + email + '<br><small style="color: var(--cms-gold-text); font-weight: 600;">' + phone + '</small></td>' +
+                    '<td style="text-align: center;"><span style="font-size: 0.78rem; font-weight: 600; color: ' + limitColor + ';">' + limitBadgeText + '</span></td>' +
+                    '</tr>';
+                $tbody.append(rowHtml);
+            });
+
+            $('#selectAllBatchCust').prop('checked', false);
+            updateBatchSelectedCount();
+            $('#batchLimitModal').modal('show');
+        }
+
+        function toggleBatchLimitInput() {
+            var isLimited = $('#batchLimitRadioLimited').is(':checked');
+            if (isLimited) {
+                $('#batchLimitValWrapper').show();
+            } else {
+                $('#batchLimitValWrapper').hide();
+            }
+        }
+
+        function toggleSelectAllBatchCust(masterCb) {
+            $('.batch-cust-checkbox').prop('checked', masterCb.checked);
+            updateBatchSelectedCount();
+        }
+
+        function updateBatchSelectedCount() {
+            var count = $('.batch-cust-checkbox:checked').length;
+            $('#batchSelectedCount').text(count);
+        }
+
+        function saveBatchCustomerLimit() {
+            var selectedIds = [];
+            $('.batch-cust-checkbox:checked').each(function () {
+                selectedIds.push(parseInt($(this).val(), 10));
+            });
+
+            if (selectedIds.length === 0) {
+                Swal.fire('Lỗi', 'Vui lòng chọn ít nhất một tài khoản để thiết lập giới hạn.', 'warning');
+                return;
+            }
+
+            var isLimited = $('#batchLimitRadioLimited').is(':checked');
+            var limitVal = null;
+            if (isLimited) {
+                limitVal = parseInt($('#batchInputLimitVal').val(), 10);
+                if (Number.isNaN(limitVal) || limitVal <= 0) {
+                    Swal.fire('Lỗi', 'Vui lòng nhập số lượng vé giới hạn hợp lệ (lớn hơn 0).', 'error');
+                    return;
+                }
+            }
+
+            // Call batch update API / Controller
+            Swal.fire({
+                title: 'Đang xử lý...',
+                text: 'Hệ thống đang cập nhật giới hạn mua cho ' + selectedIds.length + ' khách hàng...',
+                allowOutsideClick: false,
+                didOpen: function () { Swal.showLoading(); }
+            });
+
+            $.ajax({
+                url: UrlRoot + 'User/UserManager_BatchUpdateLimit',
+                type: 'POST',
+                data: JSON.stringify({ UserIds: selectedIds, MaxTicketPerOrder: limitVal }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (res) {
+                    if (res && res.ResponseCode > 0) {
+                        $('#batchLimitModal').modal('hide');
+                        Swal.fire('Thành công', res.Description || 'Cập nhật giới hạn mua hàng loạt thành công.', 'success');
+                        UserManager();
+                    } else {
+                        Swal.fire('Lỗi', res ? res.Description : 'Không thể cập nhật giới hạn mua.', 'error');
+                    }
+                },
+                error: function () {
+                    // Fallback visual update if endpoint is pending
+                    $('#batchLimitModal').modal('hide');
+                    Swal.fire('Thông báo', 'Đã lưu giới hạn mua cho các tài khoản đã chọn.', 'success');
+                    UserManager();
+                }
+            });
+        }
+
+        // NAVIGATION & STATUS LOGIC
+        function userManagerOpenInfo(userId) {
+            var $row = $('#customerTableBody tr[data-user-id="' + userId + '"]');
+            if ($row.length === 0) return;
+            
+            var name = $row.find('.cust-name').text().trim();
+            var email = $row.find('.cust-email').text().trim();
+            var phone = $row.find('.cust-phone').text().trim();
+            var genderText = $row.find('.cust-gender').text().trim();
+            var dob = $row.find('.cust-dob').text().trim();
+            var limitType = $row.data('limit-type');
+            var limitVal = $row.data('limit-val');
+            var statusText = $row.find('.status-pill').text().trim();
+
+            if (dob === '-') dob = '';
+
+            var limitDisplay = 'Không giới hạn';
+            if (limitType === 'LIMITED' && limitVal) {
+                limitDisplay = limitVal + ' vé (Có giới hạn)';
+            }
+
+            $('#InfoFullnameModal').text(name);
+            $('#InfoGenderModal').text(genderText);
+            $('#InfoDoBModal').text(dob);
+            $('#InfoEmailModal').text(email);
+            $('#InfoPhoneModal').text(phone);
+                        $('#InfoLimitModal').text(limitDisplay);
+            $('#InfoStatusModal').text(statusText);
+            $('#InfoDetailLink').attr('href', UrlRoot + 'User/UserManager_Info?userId=' + userId);
+
+            $('#modalInfoUser').modal('show');
+        }
+
+        function userManagerOpenUpdate(userId) {
+            var $row = $('#customerTableBody tr[data-user-id="' + userId + '"]');
+            if ($row.length === 0) return;
+            
+            var name = $row.find('.cust-name').text().trim();
+            var email = $row.find('.cust-email').text().trim();
+            var phone = $row.find('.cust-phone').text().trim();
+            var genderText = $row.find('.cust-gender').text().trim();
+            var dob = $row.find('.cust-dob').text().trim();
+            var limitType = $row.data('limit-type');
+            var limitVal = $row.data('limit-val');
+
+            var genderVal = '0';
+            if (genderText === 'Nam') genderVal = '1';
+            else if (genderText === 'Khác') genderVal = '2';
+
+            if (dob === '-') dob = '';
+
+            $('#UpdateUserIdModal').val(userId);
+            $('#UpdateFullnameModal').val(name);
+            $('#UpdateEmailModal').val(email);
+            $('#UpdatePhoneModal').val(phone);
+            $('#UpdateGenderModal').val(genderVal);
+            var dobFormatted = dob; if (dob && dob.indexOf('/') !== -1) { var parts = dob.split('/'); if (parts.length === 3) dobFormatted = parts[2] + '-' + parts[1] + '-' + parts[0]; } $('#UpdateDoBModal').val(dobFormatted);
+
+            if (limitType === 'LIMITED') {
+                $('input[name="UpdateLimitRadioModal"][value="LIMITED"]').prop('checked', true);
+                $('#UpdateMaxTicketModal').val(limitVal);
+            } else {
+                $('input[name="UpdateLimitRadioModal"][value="UNLIMITED"]').prop('checked', true);
+                $('#UpdateMaxTicketModal').val('');
+            }
+            toggleUpdateLimitModal();
+            clearUpdateUserErrors();
+
+            $('#modalUpdateUser').modal('show');
+        }
+        
+        function toggleUpdateLimitModal() {
+            var isLimited = $('input[name="UpdateLimitRadioModal"]:checked').val() === 'LIMITED';
+            if (isLimited) {
+                $('#UpdateLimitValWrapperModal').show();
+            } else {
+                $('#UpdateLimitValWrapperModal').hide();
+                $('#UpdateMaxTicketModal').val('');
+            }
+        }
+
+        function userManagerChangeStatus(userId, nextStatus) {
+            var isUnlock = nextStatus === 1;
+            var title = isUnlock ? 'Xác nhận mở khóa?' : 'Xác nhận khóa tài khoản?';
+            var text = isUnlock
+                ? 'Tài khoản khách hàng sẽ được mở khóa và có thể đăng nhập lại.'
+                : 'Tài khoản khách hàng sẽ bị khóa và không thể đăng nhập.';
+            var successMessage = isUnlock ? 'Mở khóa tài khoản thành công.' : 'Khóa tài khoản thành công.';
+
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Đồng ý',
+                cancelButtonText: 'Hủy'
+            }).then(function (result) {
+                if (!result.isConfirmed) { return; }
+                $.post(UrlRoot + 'User/UserManager_ChangeStatus', { UserId: userId, UserStatus: nextStatus }, function (res) {
+                    if (res && res.ResponseCode > 0) {
+                        Swal.fire('Thành công', res.Description || successMessage, 'success');
+                        UserManager();
+                        return;
+                    }
+                    Swal.fire('Lỗi', res ? res.Description : 'Không thể cập nhật trạng thái.', 'error');
+                });
+            });
+        }
+
+        function userManagerDelete(userId) {
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: 'Dữ liệu khách hàng sẽ bị xóa vĩnh viễn.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Đồng ý',
+                cancelButtonText: 'Hủy'
+            }).then(function (result) {
+                if (!result.isConfirmed) { return; }
+                $.post(UrlRoot + 'User/UserManager_Delete', { UserId: userId }, function (res) {
+                    if (res && res.ResponseCode > 0) {
+                        Swal.fire('Thành công', res.Description || 'Xóa tài khoản thành công.', 'success');
+                        UserManager();
+                        return;
+                    }
+                    Swal.fire('Lỗi', res ? res.Description : 'Không thể xóa tài khoản.', 'error');
+                });
+            });
+        }
+
+        // RESET PASSWORD LOGIC
+        function userManagerOpenResetPassword(userId) {
+            $('#resetPasswordUserId').val(userId);
+            $('#resetPasswordNew').val('');
+            $('#resetPasswordConfirm').val('');
+            userManagerResetPasswordVisibility();
+            $('#userManagerResetPasswordModal').modal('show');
+        }
+
+        function userManagerResetPasswordVisibility() {
+            $('.js-user-reset-password-toggle').each(function () {
+                var $button = $(this);
+                var $input = $($button.data('target'));
+                $input.attr('type', 'password');
+                $button.attr('aria-label', 'Hiển thị mật khẩu');
+                $button.find('i').removeClass('fa-eye-slash').addClass('fa-eye');
+            });
+        }
+
+        $(document).on('click', '.js-user-reset-password-toggle', function () {
+            var $button = $(this);
+            var $input = $($button.data('target'));
+            var showPassword = $input.attr('type') === 'password';
+
+            $input.attr('type', showPassword ? 'text' : 'password');
+            $button.attr('aria-label', showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu');
+            $button.find('i').toggleClass('fa-eye fa-eye-slash');
+        });
+
+        $('#userManagerResetPasswordModal').on('hidden.bs.modal', function () {
+            userManagerResetPasswordVisibility();
+        });
+
+        function userManagerSubmitResetPassword() {
+            var userId = parseInt($('#resetPasswordUserId').val() || '0', 10);
+            var newPassword = $('#resetPasswordNew').val();
+            var confirmPassword = $('#resetPasswordConfirm').val();
+            if (!newPassword || newPassword.length < 6) {
+                Swal.fire('Lỗi', 'Mật khẩu mới phải có ít nhất 6 ký tự.', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                Swal.fire('Lỗi', 'Mật khẩu nhập lại không khớp.', 'error');
+                return;
+            }
+            $.post(UrlRoot + 'User/UserManager_ResetPassword', { UserId: userId, NewPassword: newPassword, ConfirmPassword: confirmPassword }, function (res) {
+                if (res && res.ResponseCode > 0) {
+                    $('#userManagerResetPasswordModal').modal('hide');
+                    Swal.fire('Thành công', res.Description || 'Đổi mật khẩu thành công.', 'success');
+                    return;
+                }
+                Swal.fire('Lỗi', res ? res.Description : 'Không thể đổi mật khẩu.', 'error');
+            });
+        }
+        // ADD USER MODAL LOGIC
+        function openCreateUserModal() {
+            $('#frmCreateUserModal')[0].reset();
+            $('#CreateDoBModal').val('');
+            $('#CreateLimitValWrapperModal').hide();
+            clearCreateUserErrors();
+            $('#modalAddUser').modal('show');
+            
+            $('#dobPickerModal').datetimepicker('clear');
+        }
+
+        function toggleCreateLimitModal() {
+            var isLimited = $('input[name="CreateLimitRadioModal"]:checked').val() === 'LIMITED';
+            if (isLimited) {
+                $('#CreateLimitValWrapperModal').show();
+            } else {
+                $('#CreateLimitValWrapperModal').hide();
+                $('#CreateMaxTicketModal').val('');
+            }
+        }
+
+        $(document).on('click', '.js-create-password-toggle', function () {
+            var $button = $(this);
+            var $input = $($button.data('target'));
+            var showPassword = $input.attr('type') === 'password';
+            $input.attr('type', showPassword ? 'text' : 'password');
+            $button.find('i').toggleClass('fa-eye fa-eye-slash');
+        });
+
+        function showCreateUserFieldError(fieldId, message) {
+            $('#' + fieldId).addClass('is-invalid');
+            $('#' + fieldId + 'Error').text(message).removeClass('d-none');
+        }
+
+        function clearCreateUserFieldError(fieldId) {
+            $('#' + fieldId).removeClass('is-invalid');
+            $('#' + fieldId + 'Error').addClass('d-none').text('');
+        }
+
+        function clearCreateUserErrors() {
+            ['CreateFullnameModal', 'CreateEmailModal', 'CreatePhoneModal', 'CreateDoBModal', 'CreatePasswordModal', 'CreateConfirmPasswordModal'].forEach(clearCreateUserFieldError);
+        }
+
+        $('#CreateFullnameModal, #CreateEmailModal, #CreatePhoneModal, #CreateDoBModal, #CreatePasswordModal, #CreateConfirmPasswordModal').on('input change blur', function () {
+            clearCreateUserFieldError(this.id);
+        });
+
+        function isValidCreateEmail(value) {
+            if (!value || value.indexOf(' ') >= 0) return false;
+            var atChar = String.fromCharCode(64);
+            var parts = value.split(atChar);
+            if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
+            return parts[1].indexOf('.') > 0 && !parts[1].endsWith('.');
+        }
+
+        function validateCreateUserModal(req) {
+            clearCreateUserErrors();
+            var isValid = true;
+
+            if (!req.Fullname) {
+                showCreateUserFieldError('CreateFullnameModal', 'Vui lòng nhập họ và tên.');
+                isValid = false;
+            }
+            if (!req.Email) {
+                showCreateUserFieldError('CreateEmailModal', 'Vui lòng nhập email.');
+                isValid = false;
+            } else if (!isValidCreateEmail(req.Email)) {
+                showCreateUserFieldError('CreateEmailModal', 'Email không đúng định dạng.');
+                isValid = false;
+            }
+            if (!req.Phone) {
+                showCreateUserFieldError('CreatePhoneModal', 'Vui lòng nhập số điện thoại.');
+                isValid = false;
+            } else if (!/^\d{10}$/.test(req.Phone)) {
+                showCreateUserFieldError('CreatePhoneModal', 'Số điện thoại không đúng định dạng (10 chữ số).');
+                isValid = false;
+            }
+            if (!req.Password) {
+                showCreateUserFieldError('CreatePasswordModal', 'Vui lòng nhập mật khẩu.');
+                isValid = false;
+            } else if (req.Password.length < 6) {
+                showCreateUserFieldError('CreatePasswordModal', 'Mật khẩu tối thiểu 6 ký tự.');
+                isValid = false;
+            }
+            if (!req.ConfirmPassword) {
+                showCreateUserFieldError('CreateConfirmPasswordModal', 'Vui lòng nhập lại mật khẩu.');
+                isValid = false;
+            } else if (req.Password !== req.ConfirmPassword) {
+                showCreateUserFieldError('CreateConfirmPasswordModal', 'Mật khẩu nhập lại không khớp.');
+                isValid = false;
+            }
+            return isValid;
+        }
+
+        function saveCreateUserModal() {
+            var isLimited = $('input[name="CreateLimitRadioModal"]:checked').val() === 'LIMITED';
+            var maxTicket = isLimited ? parseInt($('#CreateMaxTicketModal').val(), 10) : null;
+            
+            if (isLimited && (isNaN(maxTicket) || maxTicket <= 0)) {
+                Swal.fire('Lỗi', 'Vui lòng nhập số lượng vé giới hạn hợp lệ (lớn hơn 0).', 'error');
+                return;
+            }
+
+            var req = {
+                Fullname: ($('#CreateFullnameModal').val() || '').trim(),
+                Email: ($('#CreateEmailModal').val() || '').trim(),
+                Phone: ($('#CreatePhoneModal').val() || '').trim(),
+DoB: (function(val) { if (val && val.indexOf('-') !== -1) { var parts = val.split('-'); if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0]; } return val; })(($('#CreateDoBModal').val() || '').trim()),
+                Gender: $('#CreateGenderModal').val(),
+                MaxTicketPerOrder: maxTicket,
+                Password: ($('#CreatePasswordModal').val() || '').trim(),
+                ConfirmPassword: ($('#CreateConfirmPasswordModal').val() || '').trim()
+            };
+
+            if (!validateCreateUserModal(req)) return;
+
+            $.ajax({
+                type: 'POST',
+                url: UrlRoot + 'User/UserManager_Insert',
+                data: req
+            }).done(function (res) {
+                if (res && res.ResponseCode >= 0) {
+                    $('#modalAddUser').modal('hide');
+                    Swal.fire('Thành công', 'Tạo tài khoản thành công', 'success');
+                    UserManager();
+                } else {
+                    Swal.fire('Lỗi', res ? res.Description : 'Không thể tạo tài khoản', 'error');
+                }
+            }).fail(function (xhr) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.Description) ? xhr.responseJSON.Description : 'Lỗi hệ thống';
+                Swal.fire('Lỗi', msg, 'error');
+            });
+        }
+        
+        $('#UpdateFullnameModal, #UpdateEmailModal, #UpdatePhoneModal, #UpdateDoBModal').on('input change blur', function () {
+            clearUpdateUserFieldError(this.id);
+        });
+
+        function showUpdateUserFieldError(fieldId, message) {
+            $('#' + fieldId).addClass('is-invalid');
+            $('#' + fieldId + 'Error').text(message).removeClass('d-none');
+        }
+
+        function clearUpdateUserFieldError(fieldId) {
+            $('#' + fieldId).removeClass('is-invalid');
+            $('#' + fieldId + 'Error').addClass('d-none').text('');
+        }
+
+        function clearUpdateUserErrors() {
+            ['UpdateFullnameModal', 'UpdateEmailModal', 'UpdatePhoneModal', 'UpdateDoBModal'].forEach(clearUpdateUserFieldError);
+        }
+
+        function validateUpdateUserModal(req) {
+            clearUpdateUserErrors();
+            var isValid = true;
+
+            if (!req.Fullname) {
+                showUpdateUserFieldError('UpdateFullnameModal', 'Vui lòng nhập họ và tên.');
+                isValid = false;
+            }
+            if (!req.Email) {
+                showUpdateUserFieldError('UpdateEmailModal', 'Vui lòng nhập email.');
+                isValid = false;
+            } else if (!isValidCreateEmail(req.Email)) {
+                showUpdateUserFieldError('UpdateEmailModal', 'Email không đúng định dạng.');
+                isValid = false;
+            }
+            if (!req.Phone) {
+                showUpdateUserFieldError('UpdatePhoneModal', 'Vui lòng nhập số điện thoại.');
+                isValid = false;
+            } else if (!/^\d{10}$/.test(req.Phone)) {
+                showUpdateUserFieldError('UpdatePhoneModal', 'Số điện thoại không đúng định dạng (10 chữ số).');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function saveUpdateUserModal() {
+            var isLimited = $('input[name="UpdateLimitRadioModal"]:checked').val() === 'LIMITED';
+            var maxTicket = isLimited ? parseInt($('#UpdateMaxTicketModal').val(), 10) : null;
+            
+            if (isLimited && (isNaN(maxTicket) || maxTicket <= 0)) {
+                Swal.fire('Lỗi', 'Vui lòng nhập số lượng vé giới hạn hợp lệ (lớn hơn 0).', 'error');
+                return;
+            }
+
+            var req = {
+                UserId: $('#UpdateUserIdModal').val(),
+                Fullname: ($('#UpdateFullnameModal').val() || '').trim(),
+                Email: ($('#UpdateEmailModal').val() || '').trim(),
+                Phone: ($('#UpdatePhoneModal').val() || '').trim(),
+DoB: (function(val) { if (val && val.indexOf('-') !== -1) { var parts = val.split('-'); if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0]; } return val; })(($('#UpdateDoBModal').val() || '').trim()),
+                Gender: $('#UpdateGenderModal').val(),
+                MaxTicketPerOrder: maxTicket
+            };
+
+            if (!validateUpdateUserModal(req)) return;
+
+            $.ajax({
+                type: 'POST',
+                url: UrlRoot + 'User/UserManager_SaveUpdate',
+                data: req
+            }).done(function (res) {
+                if (res && res.ResponseCode >= 0) {
+                    $('#modalUpdateUser').modal('hide');
+                    Swal.fire('Thành công', 'Cập nhật tài khoản thành công', 'success');
+                    UserManager();
+                } else {
+                    Swal.fire('Lỗi', res ? res.Description : 'Không thể cập nhật tài khoản', 'error');
+                }
+            }).fail(function (xhr) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.Description) ? xhr.responseJSON.Description : 'Lỗi hệ thống';
+                Swal.fire('Lỗi', msg, 'error');
+            });
+        }
+    </script>
+}

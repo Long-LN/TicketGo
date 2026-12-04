@@ -1,0 +1,52 @@
+@model WEB.Ticket.Models.CareerApplicationReceiptViewModel
+<section class="career-result" aria-labelledby="career-result-heading">
+    <div class="career-result__card" data-submission-id="@Model.SubmissionId">
+        <header class="career-result__header">
+            <picture><source media="(max-width: 800px)" srcset="~/images/home/mobile-register-success.svg" /><img src="~/images/internal-careers/success-icon.svg" width="80" height="80" alt="" /></picture>
+            <h2 id="career-result-heading">Hồ sơ của bạn đã được <br class="career-result__heading-break" />gửi đi</h2>
+            <p>Cảm ơn bạn đã ứng tuyển tại Ticket. Ban nhân sự sẽ đánh giá hồ sơ và liên hệ với bạn trong vòng 3 - 5 ngày làm việc nếu thông tin phù hợp.</p>
+        </header>
+        <div class="career-result__information">
+            <h3>THÔNG TIN ĐÃ GỬI</h3>
+            <dl>
+                <div>
+                    <dt>
+                        <img class="career-result__field-icon career-result__field-icon--mobile" src="~/images/internal-careers/mobile-result-position.svg" width="16" height="16" alt="" />
+                        <svg class="career-result__field-icon career-result__field-icon--desktop" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M5.5 4V3.25A1.25 1.25 0 0 1 6.75 2h2.5a1.25 1.25 0 0 1 1.25 1.25V4M2 7.5l6 2 6-2M8 8.5v2" />
+                            <rect x="2" y="4" width="12" height="9" rx="1.5" />
+                        </svg>
+                        Vị trí ứng tuyển
+                    </dt>
+                    <dd>@Model.AppliedPosition</dd>
+                </div>
+                <div>
+                    <dt><picture><source media="(max-width: 800px)" srcset="~/images/internal-careers/mobile-result-user.svg" /><img class="career-result__field-icon" src="~/images/account-profile/field-user.svg" width="16" height="16" alt="" /></picture>Họ và tên</dt>
+                    <dd>@Model.FullName</dd>
+                </div>
+                <div>
+                    <dt><picture><source media="(max-width: 800px)" srcset="~/images/internal-careers/mobile-result-phone.svg" /><img class="career-result__field-icon" src="~/images/account-profile/field-phone.svg" width="16" height="16" alt="" /></picture>Số điện thoại</dt>
+                    <dd>@Model.PhoneNumber</dd>
+                </div>
+                <div>
+                    <dt><picture><source media="(max-width: 800px)" srcset="~/images/internal-careers/mobile-result-email.svg" /><img class="career-result__field-icon" src="~/images/account-profile/field-mail.svg" width="16" height="16" alt="" /></picture>Email</dt>
+                    <dd>@Model.Email</dd>
+                </div>
+                <div>
+                    <dt>
+                        <img class="career-result__field-icon career-result__field-icon--mobile" src="~/images/internal-careers/mobile-result-document.svg" width="16" height="16" alt="" />
+                        <svg class="career-result__field-icon career-result__field-icon--desktop" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M9 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6L9 2ZM9 2v4h4M5.5 8h5M5.5 10h5M5.5 12h3" />
+                        </svg>
+                        Tệp đính kèm CV
+                    </dt>
+                    <dd>@Model.CvFileName</dd>
+                </div>
+            </dl>
+        </div>
+        <div class="career-result__actions">
+            <a href="~/tuyen-dung" aria-label="Quay lại trang tuyển dụng">Quay lại<span class="career-result__back-description"> trang tuyển dụng</span></a>
+            <a href="~/tuyen-dung#recruitment-heading">Xem thêm vị trí khác</a>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,48 @@
+@using APIClient.Ticket.Admin.Models
+@using CMS.Helpers
+@using Lib.Utils
+@model DataResponsive<VenueListResponse>
+@{
+    var page = (int)ViewBag.PageIndex;
+    var pageSize = (int)ViewBag.PageSize;
+    var pages = Math.Max(1, (int)Math.Ceiling((double)Model.Data.TotalRecords / pageSize));
+}
+<div class="table-responsive" data-response-code="@Model.ResponseCode" data-response-message="@Model.Description">
+    <table class="custom-admin-table" id="venueTable" data-pages="@pages">
+        <thead><tr><th class="venue-number">STT</th><th>TÊN ĐỊA ĐIỂM</th><th>ĐỊA CHỈ CHI TIẾT</th><th class="venue-center">SỐ RẠP</th><th>TÊN CÁC RẠP ĐÃ GẮN</th><th class="venue-center">TRẠNG THÁI</th><th class="venue-center">NGƯỜI CẬP NHẬT</th><th class="venue-center">THỜI GIAN</th><th class="venue-actions">THAO TÁC</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.Data.Venues.Count; i++)
+        {
+            var venue = Model.Data.Venues[i];
+            var badge = venue.Status == "ACTIVE" ? "active" : venue.Status == "PAUSED" ? "warning" : "locked";
+            var statusText = venue.Status == "ACTIVE" ? "Đang hoạt động" : venue.Status == "PAUSED" ? "Tạm dừng" : venue.Status == "INACTIVE" ? "Chưa hoạt động" : venue.StatusText;
+            var modifiedAt = venue.LastModifiedAt != default ? venue.LastModifiedAt : venue.UpdatedDate ?? venue.CreatedDate;
+            <tr data-status="@venue.Status">
+                <td class="venue-center">@(((long)page - 1) * pageSize + i + 1)</td>
+                <td><b class="venue-gold">@venue.VenueName</b></td><td>@venue.VenueAddr</td>
+                <td class="venue-center"><b class="@(venue.TotalHalls > 0 ? "venue-gold" : "venue-muted")">@venue.TotalHalls rạp</b></td>
+                <td>@if (string.IsNullOrWhiteSpace(venue.HallNames)) { <i class="venue-muted">Chưa gắn rạp</i> } else {
+                    <div class="venue-hall-list">
+                        <span id="venueHalls-@venue.VenueID" class="venue-hall-names" title="@venue.HallNames">@venue.HallNames</span>
+                        <button type="button" class="venue-hall-toggle" aria-expanded="false" aria-controls="venueHalls-@venue.VenueID" hidden>Xem thêm</button>
+                    </div>
+                }</td>
+                <td class="venue-center"><span class="status-pill @badge">@statusText</span></td>
+                <td class="venue-center">@(venue.LastModifiedBy ?? venue.UpdatedBy ?? venue.CreatedBy)</td>
+                <td class="venue-center venue-time">
+                    @if (modifiedAt == default) { <span>—</span> }
+                    else { <time datetime="@modifiedAt.ToString("s")"><span>@modifiedAt.ToString("dd/MM/yyyy")</span><span>@modifiedAt.ToString("HH:mm")</span></time> }
+                </td>
+                <td class="venue-center venue-row-actions">
+                    <div class="venue-action-group">
+                    @if (IdentityHelper.Permission.IsUpdate) { <button type="button" class="btn-tbl-action btn-tbl-edit" data-edit="@venue.VenueID"><i class="fas fa-pen" aria-hidden="true"></i> Sửa</button> }
+                    @if (IdentityHelper.Permission.IsDelete && venue.TotalHalls == 0 && (string.Equals(Config.configuration?["Ticket:Local:Enabled"], "true", StringComparison.OrdinalIgnoreCase) || venue.Status == "INACTIVE")) { <button type="button" class="btn-tbl-action btn-tbl-delete" data-delete="@venue.VenueID" data-name="@venue.VenueName"><i class="fas fa-trash" aria-hidden="true"></i> Xóa</button> }
+                    </div>
+                </td>
+            </tr>
+        }
+        @if (Model.Data.Venues.Count == 0) { <tr><td colspan="9" class="venue-center venue-muted">Không có địa điểm phù hợp.</td></tr> }
+        </tbody>
+    </table>
+</div>
+<div class="venue-paging wp1-list-pager" data-total="@Model.Data.TotalRecords"></div>

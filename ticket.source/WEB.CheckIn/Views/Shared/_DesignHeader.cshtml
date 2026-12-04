@@ -1,0 +1,30 @@
+@{
+    var searchAction = ViewContext.RouteData.Values["action"]?.ToString() == "History" ? "History" : "Index";
+    var keyword = Context.Request.Query["keyword"].ToString();
+    var isSearchOpen = !string.IsNullOrWhiteSpace(keyword);
+}
+
+<div class="checkin-brand"><img src="~/local-gate/ui/ticketgo-logo.png" asp-append-version="true" alt="TicketGO" width="224" height="40" /></div>
+<header class="home-header">
+    <a class="home-greeting" href="@Url.Action("Profile", "Account")">
+        <img class="home-avatar" src="~/images/home/avatar.png" alt="" width="38" height="38" />
+        <span>Xin chào <strong>@(ViewData["GreetingName"] ?? Context.Session.GetString("UserName"))</strong></span>
+    </a>
+    <div class="home-search @(isSearchOpen ? "is-open" : null)" data-suggestions-url="@Url.Action("SearchScheduleSuggestions", "Home")" data-history-only="@(searchAction == "History" ? "true" : "false")">
+        <form class="home-search-form" action="@Url.Action(searchAction, "Home")" method="get" role="search" autocomplete="off">
+            <label class="home-search-label" for="home-keyword">Tìm kiếm suất diễn</label>
+            <button class="home-search-toggle" type="submit" aria-label="@(isSearchOpen ? "Tìm kiếm" : "Mở tìm kiếm")" aria-controls="home-keyword" aria-expanded="@(isSearchOpen ? "true" : "false")">
+                <img src="~/images/home/search.svg" alt="" width="24" height="24" />
+            </button>
+            <input id="home-keyword" name="keyword" type="search" value="@keyword" placeholder="Tìm kiếm..." autocomplete="off" maxlength="120" tabindex="@(isSearchOpen ? 0 : -1)" aria-hidden="@(isSearchOpen ? "false" : "true")" aria-controls="home-search-suggestions" aria-expanded="false" />
+            <button class="home-search-close" type="button" aria-label="Đóng tìm kiếm" tabindex="@(isSearchOpen ? 0 : -1)" aria-hidden="@(isSearchOpen ? "false" : "true")">
+                <img src="~/images/home/search-close.svg" alt="" width="16" height="16" />
+            </button>
+        </form>
+        <div class="home-search-suggestions" id="home-search-suggestions" hidden>
+            <p class="home-search-heading">Gợi ý suất diễn</p>
+            <ul data-search-results></ul>
+            <p class="home-search-status" role="status" data-search-status hidden></p>
+        </div>
+    </div>
+</header>

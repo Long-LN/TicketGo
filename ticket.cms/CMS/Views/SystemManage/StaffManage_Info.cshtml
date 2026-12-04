@@ -1,0 +1,114 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model StaffGetDetail
+
+@{
+    var info = (Model != null && Model.StaffInfo != null)
+        ? Model.StaffInfo
+        : new StaffInfo();
+    var hasAvatar = !string.IsNullOrWhiteSpace(info.AvatarUrl);
+    var usedPositions = ViewBag.UsedPositions as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var maxPosition = 100;
+    var isFull = info.StaffID <= 0;
+    for (var p = 1; p <= maxPosition; p++)
+    {
+        if (!usedPositions.ContainsKey(p))
+        {
+            isFull = false;
+        }
+    }
+}
+
+<form id="formStaff">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="hfStaffID" value="@info.StaffID" />
+    <input type="hidden" id="hfStaffAvatarUrl" value="@info.AvatarUrl" />
+    <input type="hidden" id="hfImageRootUrl" value="@ViewBag.ImageRootUrl" />
+
+    <div class="modal-header">
+        <h5 class="modal-title">
+            @if (info.StaffID > 0)
+            {
+                <i class="fas fa-edit"></i> <text>Chỉnh sửa thông tin</text>
+            }
+            else
+            {
+                <i class="fas fa-user-tie"></i> <text>Thêm mới nhân sự &amp; nghệ sĩ</text>
+            }
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+        @if (isFull)
+        {
+            <div class="alert alert-warning">Đã đủ @maxPosition vị trí. Vui lòng sửa hoặc xóa nhân sự hiện có.</div>
+        }
+
+        <div class="form-group">
+            <label for="ddlStaffPosition">Chọn vị trí (thứ tự hiển thị) <span class="text-danger">*</span></label>
+            <div class="staff-sponsor-position">
+                <select id="ddlStaffPosition" class="form-control select2">
+                    <option value="0">Chọn vị trí</option>
+                    @for (var position = 1; position <= maxPosition; position++)
+                    {
+                        var isSelected = info.DisplayOrder == position;
+                        var isUsed = usedPositions.ContainsKey(position);
+                        var optionText = "Vị trí " + position;
+                        if (isUsed)
+                        {
+                            optionText = optionText + " — đã có: " + usedPositions[position];
+                        }
+                        <option value="@position" selected="@isSelected" disabled="@isUsed">@optionText</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtStaffFullName">Họ và tên <span class="text-danger">*</span></label>
+            <input type="text" id="txtStaffFullName" class="form-control" maxlength="100" value="@info.FullName" placeholder="VD: NSƯT Tống Toàn Thắng" />
+        </div>
+
+        <div class="form-group">
+            <label for="txtStaffTitle">Chức vụ <span class="text-danger">*</span></label>
+            <input type="text" id="txtStaffTitle" class="form-control" maxlength="100" value="@info.Title" placeholder="VD: Tổng Đạo Diễn / Cố Vấn Nghệ Thuật" />
+        </div>
+
+        <div class="form-group">
+            <label for="txtStaffDescription">Thông tin / tiểu sử tóm tắt</label>
+            <textarea id="txtStaffDescription" class="form-control" rows="3" maxlength="2000" placeholder="Nhập thông tin giới thiệu nhân sự...">@info.Description</textarea>
+        </div>
+
+        <div class="form-group mb-0">
+            <label>Tải lên ảnh đại diện</label>
+            <div class="staff-sponsor-upload">
+                <button type="button" class="btn staff-sponsor-upload-btn" onclick="$('#fileStaffAvatar').click()">
+                    <i class="fas fa-upload"></i> Chọn ảnh chân dung
+                </button>
+                <input type="file" class="d-none" id="fileStaffAvatar" accept=".png,.jpg,.jpeg,.svg" onchange="StaffSponsorManage.uploadImage(this, 'Staff', '#hfStaffAvatarUrl', '#imgStaffPreview', '#staffPreviewContainer', '#staffEmptyPreview')">
+                <span class="staff-sponsor-file-name">Chưa chọn file nào</span>
+            </div>
+            <div class="staff-avatar-preview" id="staffPreviewContainer" style="@(hasAvatar ? string.Empty : "display:none;")">
+                <img src="@info.AvatarUrl" id="imgStaffPreview" alt="Ảnh đại diện" />
+            </div>
+            <div id="staffEmptyPreview" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn" data-dismiss="modal">Hủy bỏ</button>
+        <button type="button" class="btn btn-primary" disabled="@isFull" onclick="StaffSponsorManage.saveStaff(@info.StaffID)">Lưu nhân sự</button>
+    </div>
+</form>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#ddlStaffPosition').select2({
+            theme: 'bootstrap4',
+            width: '100%',
+            dropdownParent: $('#staffModal')
+        });
+    });
+</script>

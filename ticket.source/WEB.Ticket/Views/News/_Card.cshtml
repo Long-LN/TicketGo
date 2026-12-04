@@ -1,0 +1,34 @@
+@model WEB.Ticket.Models.HomeNewsViewModel
+@{
+    var detailUrl = Url.NewsDetail(Model.Title, Model.ArticleID);
+}
+<article class="home-news-card news-design__card" data-news-category="@Lib.Utils.Helper.SlugHelper.ToSlug(Model.CategoryName)">
+    <a class="home-news-card__image news-design__image-link" href="@detailUrl" aria-label="@Model.Title">
+        <img src="@(Model.ImageUrl ?? Url.Content("~/images/home/media-placeholder.svg"))" alt="" loading="lazy" />
+        @if (ViewData["ShowCategory"] is not false && !string.IsNullOrWhiteSpace(Model.SubTag))
+        {
+            <span class="news-design__category">@Model.SubTag</span>
+        }
+    </a>
+    <div class="home-news-card__body news-design__card-body">
+        @if (Model.PublishedAt.HasValue || !string.IsNullOrWhiteSpace(Model.CreatedBy))
+        {
+            <div class="news-design__meta">
+                @if (Model.PublishedAt.HasValue)
+                {
+                    <time datetime="@Model.PublishedAt.Value.ToString("yyyy-MM-dd")">@Model.PublishedAt.Value.ToString("dd/MM/yyyy")</time>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.CreatedBy))
+                {
+                    <span class="news-design__author">@Model.CreatedBy</span>
+                }
+            </div>
+        }
+        <h3><a href="@detailUrl">@Model.Title</a></h3>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="news-design__description">@Model.Description</p>
+        }
+        <a class="news-design__more" href="@detailUrl" aria-label="Đọc bài viết @Model.Title">Đọc bài viết <span aria-hidden="true">→</span></a>
+    </div>
+</article>

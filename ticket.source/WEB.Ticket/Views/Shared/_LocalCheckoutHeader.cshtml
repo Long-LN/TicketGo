@@ -1,0 +1,26 @@
+@model int
+@{
+    var labels = new[] { "Chọn ngày", "Chọn ghế", "Thông tin", "Thanh toán" };
+}
+<nav class="checkout-progress" aria-label="Tiến trình đặt vé">
+    <ol>
+        @for (var i = 0; i < labels.Length; i++)
+        {
+            var number = i + 1;
+            <li data-checkout-step="@number" data-complete="@(number < Model ? "true" : "false")" aria-current="@(number == Model ? "step" : null)">
+                @if (number == 1 && ViewData["CanReturnToDates"] is true)
+                {
+                    <button class="checkout-step-button" id="localReturnToDates" type="button" disabled>
+                        <span aria-hidden="true" class="checkout-step-number"><span>@number</span><span class="checkout-step-check">✓</span></span>
+                        <span>@labels[i]</span>
+                    </button>
+                }
+                else
+                {
+                    <span aria-hidden="true" class="checkout-step-number"><span>@number</span><span class="checkout-step-check">✓</span></span>
+                    <span>@labels[i]</span>
+                }
+            </li>
+        }
+    </ol>
+</nav>

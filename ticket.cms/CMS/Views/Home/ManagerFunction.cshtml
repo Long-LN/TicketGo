@@ -1,0 +1,607 @@
+@using CMS.Models
+@using DataAccess.AdminAPI.DTO;
+@model List<TreeFunction>
+@{
+    ViewData["Title"] = "Danh Sách Chức Năng";
+}
+
+
+
+@if (Model != null)
+{
+    <div class="function-manager">
+    <div id="view-mode-section">
+        <div class="container-fluid">
+            <div class="function-toolbar">
+                <button class="btn btn-primary px-3 mr-2" onclick="getFunctionInfo(0)"><i class="fas fa-user-plus mr-1"></i> Thêm</button>
+                <button class="btn btn-warning px-3" id="btnGoToSort"><i class="fas fa-sort-amount-down mr-1"></i> Sắp xếp</button>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="function-table shadow-sm">
+                        @await Component.InvokeAsync("FunctionTree", new FunctionTreeModel { TreeFunctions = Model, Level = 1 })
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <div id="sort-mode-section">
+        <div class="container-fluid">
+            <div class="function-toolbar">
+                <button class="btn btn-primary btn-sm px-3 mr-1" id="btnExpandAll">Mở Rộng</button>
+                <button class="btn btn-warning btn-sm px-3 mr-1" id="btnCollapseAll">Thu Hẹp</button>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card card-outline card-info">
+                        <div class="card-body">
+                            <ul id="mainSortable" class="nested-sortable-list">
+                                @await Component.InvokeAsync("FunctionTreeOrder", new FunctionTreeModel { TreeFunctions = Model, Level = 1 })
+                            </ul>
+                        </div>
+                        <div class="card-footer text-center">
+                            <button class="btn btn-success btn-sm px-4" id="btnSaveOrder">Lưu lại</button>
+                            <button class="btn btn-default btn-sm px-4 ml-2" id="btnBackToView">Quay lại</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODAL THÊM/SỬA CHỨC NĂNG -->
+    <div class="modal fade" id="modalAddEdit" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title card-title" id="modalTitle">Thông tin chức năng</h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="formFunction">
+                    <div class="modal-body">
+                        <input type="hidden" id="funcID" value="0"/>
+                        <!-- Bổ sung các trường dựa trên yêu cầu -->
+                        <div class="form-group">
+                            <label for="funcName">Tên chức năng <span class="text-danger">*</span></label>
+                            <input type="text" name="funcName" class="form-control" id="funcName" placeholder="Ví dụ: Danh sách chức năng" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="funcActionUrl">ActionName (Permission)</label>
+                            <select class="form-control select2" id="funcActionUrl" data-placeholder="Chọn ActionName">
+                                <option value="" selected="selected">Không có</option>
+                                @foreach (var action in (List<ActionInfo>)ViewBag.ListAction)
+                                {
+                                    <option value="@action.ActionName">@action.ActionName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="funcParent">Chọn chức năng cha</label>
+                            <select class="form-control select2" id="funcParent" data-placeholder="Chọn chức năng cha">
+                                <option value="0" selected="selected">-- Cấp cao nhất --</option>
+                                @foreach (var func in (List<Functions>)ViewBag.ListAllFunction)
+                                {
+                                    <option value="@func.FunctionID">@func.FunctionName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="funcPath">Đường Dẫn</label>
+                            <select class="form-control select2" id="funcPath" data-placeholder="Chọn đường dẫn">
+                                <option value="" selected="selected">Không có</option>
+                                @foreach (var action in (List<ActionInfo>)ViewBag.ListAction)
+                                {
+                                    <option value="@($"{action.ControllerName}/{action.ActionName}")">@($"{action.ControllerName}/{action.ActionName}")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="funcIcon">Mã Icon <span class="text-danger">*</span></label>
+                            <select class="form-control select2-grid-picker" id="funcIcon">
+                                @foreach (var icon in (List<string>)ViewBag.ListIcon)
+                                {
+                                    <option value="@icon">@icon</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="funcActive" name="funcActive" checked>
+                            <label class="form-check-label" for="funcActive">Trạng thái hoạt động</label>
+                        </div>
+                        <div class="form-check mt-2">
+                            <input type="checkbox" class="form-check-input" id="funcVisible" name="funcVisible" checked>
+                            <label class="form-check-label" for="funcVisible">Trạng thái hiển thị</label>
+                        </div>
+                        <input type="hidden" id="funcOrder" value="0" />
+                    </div>
+                    <div class="modal-footer justify-content-end">
+                        <button type="submit" class="btn btn-primary" id="btnSaveFunction"><i class="fas fa-download mr-1"></i> Lưu lại</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fas fa-times mr-1"></i> Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PHÂN QUYỀN -->
+    <div class="modal fade" id="modalPermission" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title mx-auto card-title"><i class="fas fa-user-shield mr-2"></i> Phân quyền chức năng</h3>
+                    <button type="button" class="close ml-0" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="d-flex justify-content-between mb-3 align-items-center">
+                        <div>
+                            <button class="btn btn-default btn-sm"><i class="fas fa-list mr-1"></i> Hiện 20 dòng</button>
+                            <button class="btn btn-default btn-sm ml-1"><i class="fas fa-eye-slash mr-1"></i> Ẩn/hiện cột</button>
+                        </div>
+                        <div class="input-group input-group-sm function-permission-search">
+                            <input type="text" class="form-control" placeholder="Tìm kiếm...">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-default"><i class="fas fa-search"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive border" id="ListUserRole">
+                        
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-end">
+                    <button type="button" class="btn btn-primary px-4" id="btnSavePermission"><i class="fas fa-download mr-1"></i> Lưu lại</button>
+                    <button type="button" class="btn btn-default px-4 ml-2" data-dismiss="modal"><i class="fas fa-backward mr-1"></i> Quay lại</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+}
+<script src="~/lib/Sortable/Sortable.min.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function(){
+            $('.select2').select2({
+                tags: true,
+                dropdownParent: $("#modalAddEdit") // Important: Fix for modal
+
+            });
+            $('.select2-grid-picker').select2({
+                templateResult:  formatStateResult,
+                templateSelection: formatStateSelection,
+                dropdownParent: $("#modalAddEdit"),
+                dropdownCssClass: 'select2-container--grid'
+            });
+            function formatStateSelection (state) {
+                if (!state.id) { return state.text; }
+                var icon = $(state.element).val();
+                var $state = $(
+                    '<span><i class="' + icon + ' "></i> ' + state.text + '</span>'
+                );
+                return $state;
+            };
+            function formatStateResult (state) {
+                if (!state.id) { return state.text; }
+                var icon = $(state.element).val();
+                var $state = $(
+                  '<span><i class="' + icon + ' grid-icon"></i> ' + state.text + '</span>'
+                );
+                return $state;
+            };
+            // --- CHUYỂN ĐỔI GIAO DIỆN ---
+            $('#btnGoToSort').click(function() {
+                $('#view-mode-section').fadeOut(200, function() {
+                    $('#sort-mode-section').fadeIn(200);
+                });
+            });
+
+            $('#btnBackToView').click(function() {
+                $('#sort-mode-section').fadeOut(200, function() {
+                    $('#view-mode-section').fadeIn(200);
+                });
+            });
+            $('.nested-sortable-list').each(function() {
+                initNestedSortable(this);
+            });
+
+            $('#btnExpandAll').click(function() {
+                $('.nested-sortable-list').show();
+                $('.btn-toggle-node i').removeClass('fa-plus').addClass('fa-minus');
+            });
+
+            $('#btnCollapseAll').click(function() {
+                $('.nested-sortable-list').not('#mainSortable').hide();
+                $('.btn-toggle-node i').removeClass('fa-minus').addClass('fa-plus');
+            });
+        })
+        
+
+        // --- KHỞI TẠO SORTABLE ---
+        function initNestedSortable(el) {
+            new Sortable(el, {
+                group: 'nested-functions',
+                animation: 150,
+                fallbackOnBody: true,
+                swapThreshold: 0.65,
+                emptyInsertThreshold: 30,
+                ghostClass: 'sortable-ghost',
+                onEnd: function() { /* Handle if needed */ }
+            });
+        }
+
+        
+
+        // --- LOGIC ĐÓNG/MỞ NODE SẮP XẾP ---
+        $(document).on('click', '.function-tree-toggle', function() {
+            var expanded = this.getAttribute('aria-expanded') === 'true';
+            var children = document.getElementById(this.getAttribute('aria-controls'));
+            if (!children) return;
+
+            children.hidden = expanded;
+            this.setAttribute('aria-expanded', String(!expanded));
+            $(this).find('.function-tree-chevron')
+                .toggleClass('fa-chevron-down', !expanded)
+                .toggleClass('fa-chevron-right', expanded);
+        });
+
+        $(document).on('click', '.btn-toggle-node', function() {
+            const $icon = $(this).find('i');
+            const $subList = $(this).closest('li').find('> ul');
+            if ($subList.is(':visible')) {
+                $subList.hide();
+                $icon.removeClass('fa-minus').addClass('fa-plus');
+            } else {
+                $subList.show();
+                $icon.removeClass('fa-plus').addClass('fa-minus');
+            }
+        });
+
+        
+
+        // --- LOGIC LƯU DỮ LIỆU ---
+        $('#btnSaveOrder').click(function() {
+            let functionOrder = [];
+
+            function parseTree($list, fatherID) {
+                $list.children('li.nested-item').each(function(index) {
+                    const id = $(this).data('id');
+                    const order = index + 1;
+
+                    functionOrder.push({
+                        'id': id,
+                        'fatherID': fatherID,
+                        'order': order
+                    });
+
+                    const $sub = $(this).children('ul.nested-sortable-list');
+                    if ($sub.length > 0) {
+                        parseTree($sub, id);
+                    }
+                });
+            }
+            parseTree($('#mainSortable'), 0);
+            var param = {
+                'listOrder': functionOrder,
+            }
+            $(this).prop('disabled', true).text('Đang lưu...');
+            $.ajax({
+                    type: 'POST',
+                    url: UrlRoot + "Home/SaveOrderFunction",
+                    data: param,
+                    dataType: 'json',
+                    async: true,
+                    success: function (data) {
+                        if (data.ResponseCode > 0) {
+                            $(this).prop('disabled', false).text('Lưu lại');
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: 'Đã cập nhật thông tin chức năng!',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                            setTimeout(function () { location.reload() }, 2000);
+                            
+                        }
+                        else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: "Thông báo",
+                                text: data.Description,
+                                showConfirmButton: false
+                            });
+                        }
+                    }
+                });
+        });
+
+        // --- KHỞI TẠO JQUERY VALIDATION ---
+        var validator = $('#formFunction').validate({
+            rules: {
+                funcName: { required: true },
+                funcPath: { required: true },
+                funcActionUrl: { required: true },
+                funcIcon: { required: true }
+            },
+            messages: {
+                funcName: { required: "Vui lòng nhập tên chức năng." },
+                funcPath: { required: "Vui lòng nhập đường dẫn chức năng." },
+                funcActionUrl: { required: "Vui lòng nhập ActionName." },
+                funcIcon: { required: "Vui lòng nhập mã icon (VD: fas fa-cog)." }
+            },
+            errorElement: 'span',
+            errorPlacement: function (error, element) {
+                error.addClass('invalid-feedback');
+                element.closest('.form-group').append(error);
+            },
+            highlight: function (element, errorClass, validClass) {
+                $(element).addClass('is-invalid');
+                $(element).closest('.input-group').find('.input-group-text').addClass('text-danger border-danger');
+            },
+            unhighlight: function (element, errorClass, validClass) {
+                $(element).removeClass('is-invalid').addClass('is-valid');
+                $(element).closest('.input-group').find('.input-group-text').removeClass('text-danger border-danger').addClass('text-success border-success');
+            },
+            submitHandler: function (form) {
+                saveFunctionData();
+            }
+        });
+
+        // --- GỌI AJAX GET THÔNG TIN VÀ MỞ MODAL ---
+        function getFunctionInfo(id) {
+
+            // Xóa dữ liệu cũ trên form
+            $('#formFunction')[0].reset();
+            validator.resetForm();
+            $('#formFunction').find('.is-invalid').removeClass('is-invalid');
+            if (id === 0) {
+                $('#modalTitle').text('Thêm chức năng mới');
+                $('#modalAddEdit .modal-header').addClass("bg-success");
+                $('#btnSaveFunction').removeClass('btn-primary').addClass("btn-success");
+                $('#funcID').val('0');
+                $('#funcName').val('');
+                $('#funcActionUrl').val('').trigger('change');
+                $('#funcParent').val('0').trigger('change');
+                $('#funcPath').val('').trigger('change');
+                $('#funcIcon').val('').trigger('change');
+                $('#funcOrder').val('0');
+                $('#funcActive').prop('checked', true);
+                $('#funcVisible').prop('checked', true);                    
+                $('#modalAddEdit').modal('show');
+            } else {
+                $('#modalTitle').text('Chỉnh sửa chức năng');
+                $('#modalAddEdit .modal-header').removeClass('bg-success');
+                $('#btnSaveFunction').removeClass('btn-success').addClass("btn-primary");
+                $.ajax({
+                    type: 'GET',
+                    url: UrlRoot + "Home/GetFunctionInfo",
+                    data: {
+                        'id': id
+                    },
+                    success: function (res) {
+                        $('#funcID').val(res.FunctionID);
+                        $('#funcName').val(res.FunctionName);
+                        $('#funcActionUrl').val(res.ActionName).trigger('change');
+                        $('#funcParent').val(res.ParentID).trigger('change');
+                        $('#funcPath').val(res.Url).trigger('change');
+                        $('#funcIcon').val(res.CssIcon).trigger('change');
+                        $('#funcOrder').val(res.Order);
+                        $('#funcActive').prop('checked', res.IsActive);
+                        $('#funcVisible').prop('checked', res.IsDisplay);
+                        $('#modalAddEdit').modal('show');
+                    },
+                    error: function (res) { console.log("ViewDataFunction error");}
+                });
+                $('#modalAddEdit').modal('show');
+            }
+        }
+
+        // --- LƯU DỮ LIỆU ---
+        function saveFunctionData() {
+            var id = $('#funcID').val();
+            var param = {
+                FunctionID: id,
+                FunctionName: $('#funcName').val(),
+                ActionName: $('#funcActionUrl').val(),
+                ParentID: $('#funcParent').val(),
+                Url: $('#funcPath').val(),
+                CssIcon: $('#funcIcon').val(),
+                Order: $('#funcOrder').val(),
+                IsActive: $('#funcActive').is(':checked'),
+                IsDisplay: $('#funcVisible').is(':checked')
+            };
+
+            // Hiệu ứng UX nút Loading
+            const btnSave = $('#btnSaveFunction');
+            const originalText = btnSave.html();
+            btnSave.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Đang lưu...');
+            $.ajax({
+                type: 'POST',
+                url: UrlRoot + "Home/SaveDataFunction",
+                data: param,
+                async: true,
+                success: function (ReturnData) {
+                    if (ReturnData.ResponseCode >= 0) {
+                        btnSave.prop('disabled', false).html(originalText);
+                        $('#modalAddEdit').modal('hide');
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: id === 0 ? 'Đã tạo chức năng mới!' : 'Đã cập nhật thông tin chức năng!',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                        setTimeout(function () { location.reload() }, 2000);
+                    }
+                    else {
+                        btnSave.prop('disabled', false).html(originalText);
+                        Swal.fire({
+                            icon: 'error',
+                            title: "Thông báo",
+                            text: ReturnData.Description,
+                            showConfirmButton: false
+                        });
+                    }
+                }
+            });
+        }
+
+        // --- XÓA DỮ LIỆU ---
+        function delFunctionData(id) {
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: "Bạn có chắc chắn muốn xóa chức năng này không?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dd4b39',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy bỏ',
+                showLoaderOnConfirm: true,
+                preConfirm: () => {
+                    return $.ajax({
+                        type: 'POST',
+                        url: UrlRoot + "Home/DeleteFunction",
+                        data: {
+                            id: id
+                        },
+                        success: function (data) {
+                            if (data.ResponseCode >= 0) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Thành công!',
+                                    text: 'Đã xóa thành công',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                                setTimeout(function () { location.reload() }, 2000);
+                                resolve();
+                            }
+                            else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: "Thông báo",
+                                    text: data.Description,
+                                    showConfirmButton: false
+                                });
+                                reject();
+                            }
+                        }
+                    });
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    
+                }
+            }).catch((error) => {
+
+            })
+        }
+
+        function getPermissionFunction(fid){
+            if (fid <= 0)
+                return;
+            Utils.Loading();
+            $.ajax({
+                type: 'POST',
+                url: UrlRoot + "Home/ListUserFunction",
+                data: {
+                    FunctionID: fid
+                },
+                success: function (data) {
+                    Utils.UnLoading();
+                    $("#ListUserRole").html(data);
+                    $("#modalPermission").modal('show');
+                },
+                error: function () {
+                    Utils.UnLoading();
+                    bootbox.alert("Hệ thống đang bận. Xin thử lại sau !");
+                }
+            });
+        }
+
+        // --- LƯU DỮ LIỆU PHÂN QUYỀN ---
+        $('#btnSavePermission').click(function() {
+            let ListGrantEnd = [];
+
+            // Duyệt qua từng dòng trong bảng cấu hình quyền
+            $('#modalPermission tbody tr').each(function() {
+                const $row = $(this);
+
+                // Lấy UserID từ cột 0
+                const UserID = parseInt($row.find('td:eq(0)').text().trim()) || 0;
+                const functionID = $row.find('td:eq(2)').data('id-function');
+                // Lấy trạng thái của các Checkbox
+                const IsRead = $row.find('td:eq(3) input[type="checkbox"]').is(':checked');
+                const IsInsert = $row.find('td:eq(4) input[type="checkbox"]').is(':checked');
+                const IsUpdate = $row.find('td:eq(5) input[type="checkbox"]').is(':checked');
+                const IsDelete = $row.find('td:eq(6) input[type="checkbox"]').is(':checked');
+
+                // Đẩy vào mảng theo đúng format yêu cầu
+                ListGrantEnd.push({
+                    userID: UserID,
+                    functionID: functionID,
+                    isRead: IsRead,
+                    isInsert: IsInsert,
+                    isUpdate: IsUpdate,
+                    isDelete: IsDelete
+                });
+            });
+            // Hiệu ứng Loading cho nút
+            const $btn = $(this);
+            const originalText = $btn.html();
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Đang lưu...');
+
+            $.ajax({
+                type: 'POST',
+                url: UrlRoot + "Home/SaveGrantForListUser",
+                data: JSON.stringify(ListGrantEnd),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (data) {
+                    if (data.ResponseCode >= 0) {
+                        $btn.prop('disabled', false).html(originalText);
+                        $('#modalPermission').modal('hide');
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công',
+                            text: 'Đã lưu cấu hình phân quyền!',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    }
+                    else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: "Thông báo",
+                            text: data.Description,
+                            showConfirmButton: false
+                        });
+                        return;
+                    }
+                    
+                }
+            });
+
+            // Giả lập xử lý từ Server
+            setTimeout(() => {
+                
+            }, 600);
+        });
+    </script>
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/home/manager-function.css" asp-append-version="true" />
+}

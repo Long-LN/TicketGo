@@ -1,0 +1,192 @@
+@using Identity.WebTicket
+@using APIClient.TicketAPIs.HomePage.Models
+@using Lib.Utils.Enum
+@{
+    var order = ViewBag.Order as ClientResponse.CircusAPIs.HomePageOrderByTokenModel;
+    var ticketDetails = ViewBag.TicketDetails as List<ClientResponse.CircusAPIs.HomePageTicketDetailModel> ?? new List<ClientResponse.CircusAPIs.HomePageTicketDetailModel>();
+    var firstTicket = ticketDetails.FirstOrDefault();
+    ViewData["Title"] = order == null ? "Chi tiết vé của tôi" : $"{order.CustomerName} - {order.ShowName}";
+    ViewData["SEOTitle"] = ViewData["Title"];
+    ViewData["SEODescription"] = order == null ? "Thông tin vé Ticket." : $"Vé xem {order.ShowName} tại {order.HallName} vào lúc {order.ScheduleTime}. Tổng số vé: {ticketDetails.Count}";
+    ViewData["SEOKeyword"] = order?.ShowName;
+    if (!string.IsNullOrWhiteSpace(firstTicket?.QRCodeHash))
+    {
+        ViewData["SEOImage"] = $"https://quickchart.io/qr?text={Uri.EscapeDataString(firstTicket.QRCodeHash)}&size=200&centerImageUrl=https://localhost/favicon.png";
+    }
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "sub-page light-theme ticket-link-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/reset.css" media="(min-width: 801px)" />
+    <link rel="stylesheet" href="~/css/style.css" media="(min-width: 801px)" />
+    <link rel="stylesheet" href="~/css/responsive.css" media="(min-width: 801px)" />
+    <link rel="stylesheet" href="~/lib/swiper/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="~/css/ticket-link.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/ticket-link.js" asp-append-version="true" defer></script>
+}
+
+    <main id="main-content" class="ticket-link">
+      <div class="ticket-link__hero">
+        @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.TicketLink })
+      </div>
+      <div class="container">
+
+        @if(order != null)
+        {
+        <div class="booking-form-container">
+          <section class="ticket-link__details-panel" aria-labelledby="ticket-details-heading">
+          <header class="form-header">
+            <img class="ticket-link__panel-icon" src="~/images/ticket-link/mobile-ticket-icon.svg" width="24" height="24" alt="" />
+            <h2 class="ticket-link__panel-heading" id="ticket-details-heading">Chi tiết vé mua</h2>
+          </header>
+
+          <div class="form-body">
+            <div class="customer-info">
+              <h2 class="section-title">Thông tin đơn hàng</h2>
+              <div class="summary-details">
+                <div class="detail-row">
+                  <span class="label">Mã giao dịch</span>
+                  <span class="value yellow-text">@order.TransCode_Gateway</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Mã đơn vé</span>
+                  <span class="value yellow-text">@order.PaymentCode</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Thanh toán</span>
+                  <span class="value yellow-text">@(order.PaymentMethod ?? "")</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Số tiền</span>
+                  <span class="value yellow-text">@order.TotalAmount.ToString("N0")<span class="ticket-link__currency-desktop"> VNĐ</span><span class="ticket-link__currency-mobile">đ</span></span>
+                </div>
+
+                <div class="detail-row">
+                  <span class="label">Thời gian<span class="ticket-link__mobile-label"> giao dịch</span></span>
+                  <span class="value yellow-text">@order.OrderTime.ToString("dd/MM/yyyy - HH:mm")</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="order-summary">
+              <h2 class="section-title">Thông tin vé</h2>
+
+              <div class="summary-details">
+                <div class="detail-row">
+                  <span class="label">Chương trình</span>
+                  <span class="value yellow-text">@order.ShowName</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Lịch diễn</span>
+                  <span class="value yellow-text">@order.ScheduleTime.ToString("dd/MM/yyyy")<span class="ticket-link__schedule-separator"> -</span> @order.ScheduleTime.ToString("HH:mm")</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Vị trí</span>
+                  <span class="value yellow-text">@(string.Join(", ", ticketDetails.Select(t => t.SeatLabel)))</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Số ghế</span>
+                  <span class="value yellow-text">@ticketDetails.Count ghế</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Người mua</span>
+                  <span class="value yellow-text">@(order.CustomerName ?? "")</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Số điện thoại</span>
+                  <span class="value yellow-text">@(order.CustomerPhone ?? "")</span>
+                </div>
+
+                <div class="detail-row">
+                  <span class="label">Email</span>
+                  <span class="value yellow-text">@(order.CustomerEmail ?? "")</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          </section>
+
+          @if(ticketDetails.Count > 0)
+          {
+          <section class="ticket-link__qr-panel" aria-labelledby="ticket-qr-heading">
+          <header class="form-header ticket-link__qr-heading">
+            <img class="ticket-link__panel-icon" src="~/images/ticket-link/mobile-qr-icon.svg" width="24" height="24" alt="" />
+            <h2 class="ticket-link__panel-heading" id="ticket-qr-heading">QR check-in</h2>
+          </header>
+
+          <div class="form-body form-body-ticket">
+            <div class="ticket-all-status">
+              @if(order.CheckInFromTime.HasValue)
+              {
+                <span>Check-in từ @order.CheckInFromTime.Value.ToString("HH:mm") ngày @order.CheckInFromTime.Value.ToString("dd/MM/yyyy")</span>
+              }
+              else if(order.CheckInToTime.HasValue)
+              {
+                <span>Check-in trước @order.CheckInToTime.Value.ToString("HH:mm") ngày @order.CheckInToTime.Value.ToString("dd/MM/yyyy")</span>
+              }
+              <span class="ticket-count" hidden="@(ticketDetails.Count < 2)" aria-live="polite" aria-label="Vé đang hiển thị"></span>
+            </div>
+
+            <div class="ticket-list-container swiper" aria-label="Danh sách mã QR check-in">
+              <div class="swiper-wrapper">
+              @foreach(var ticket in ticketDetails)
+              {
+                var isCheckedIn = ticket.CheckInStatus == 1;
+                var isCanceled = (order.OrderStatus ?? "").ToUpper() == "CANCELED" || (order.OrderStatus ?? "").ToUpper() == "CANCELED_TIMEOUT" || (order.OrderStatus ?? "").ToUpper() == "CANCELED_BY_ADMIN";
+                var wrapperClass = isCheckedIn ? "is-checkedin" : (isCanceled ? "is-canceled" : "");
+              <div class="swiper-slide">
+              <div class="ticket-wrapper @wrapperClass">
+                <div class="ticket">
+                  <img class="ticket-link__ticket-background" src="~/images/ticket-link/mobile-ticket-bg.svg" width="235" height="298" alt="" />
+                  <div class="notch notch-left"></div>
+                  <div class="notch notch-right"></div>
+
+                  <div class="ticket-header">
+                    <span class="ticket-link__brand">Ticket</span>
+                    <div class="divider-line"></div>
+                    
+                  </div>
+
+                  <div class="ticket-body">
+                    <div class="qr-code">
+                      <div class="qr-preload">
+                        <div class="qr-spinner"></div>
+                      </div>
+                      <img class="ticket-link__qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=@Uri.EscapeDataString(ticket.QRCodeHash ?? "")" alt="QR check-in ghế @ticket.SeatLabel" />
+                      <button class="ticket-link__qr-retry" type="button" hidden>Thử tải lại QR</button>
+                    </div>
+                  </div>
+
+                  <div class="ticket-footer" style="background-color: @(string.IsNullOrEmpty(ticket.SeatTypeColor) ? "#c4a661" : ticket.SeatTypeColor)">
+                    <span class="seat-type">@ticket.SeatTypeName</span>
+                    <span class="seat-number">@ticket.SeatLabel</span>
+                  </div>
+                </div>
+                @if (isCheckedIn)
+                {
+                  <div class="checkedin-layer"><img src="~/images/stamp-checkedin-b.png" alt="Đã check-in" class="icon-status" /></div>
+                }
+                else if (isCanceled)
+                {
+                  <div class="cancel-layer"><img src="~/images/stamp-huyve-b.png" alt="Vé đã hủy" class="icon-status" /></div>
+                }
+              </div>
+              </div>
+              }
+            </div>
+            </div>
+            <div class="ticket-count-pc"></div>
+          </div>
+          </section>
+          }
+        </div>
+        }
+        else
+        {
+          <p class="ticket-link__empty" role="status">Không tìm thấy thông tin chi tiết vé.</p>
+        }
+      </div>
+    </main>
+

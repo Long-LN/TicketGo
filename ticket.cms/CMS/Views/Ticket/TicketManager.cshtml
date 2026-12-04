@@ -1,0 +1,520 @@
+@model CMS.Models.TicketManagerViewModel
+@{
+    ViewData["Title"] = "Quản lý vé";
+}
+
+<div class="container-fluid cms-ticket-page">
+    @if (Lib.Utils.Config.configuration.GetValue<bool>("Ticket:Local:Enabled"))
+    {
+        <div class="alert alert-info" data-local-ticket-samples>Đơn và vé mẫu local. Vô hiệu vé giữ nguyên đơn hàng và ghế đã bán.</div>
+        <p><a class="btn btn-primary" href="@Url.Action("WebOrders", "Ticket")">Đơn web và phân quyền soát vé</a></p>
+    }
+    <p class="ticket-page-description">Tra cứu đơn hàng mua vé, chi tiết đặt ghế và trạng thái thanh toán giao dịch</p>
+    <div class="card cms-filter-card card-outline card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Bộ lọc tìm kiếm</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <label for="txtKeyword">Tìm kiếm</label>
+                    <input id="txtKeyword" type="search" class="form-control" placeholder="Mã đơn vé, SĐT, tên KH..." />
+                </div>
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <label>Show diễn</label>
+                    <select id="ddlShow" class="form-control">
+                        <option value="">Tất cả</option>
+                        @if (Model.ShowOptions != null)
+                        {
+                            foreach (var show in Model.ShowOptions)
+                            {
+                                <option value="@show.Value">@show.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-1 col-md-6 mb-3">
+                    <label>Lịch diễn</label>
+                    <select id="ddlSchedule" class="form-control" @((Model.ScheduleOptions != null && Model.ScheduleOptions.Count > 0) ? "" : "disabled")>
+                        <option value="">Tất cả</option>
+                        @if (Model.ScheduleOptions != null)
+                        {
+                            foreach (var schedule in Model.ScheduleOptions)
+                            {
+                                <option value="@schedule.Value">@schedule.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <label>Thời gian mua vé</label>
+                    <div class="ticket-date-range">
+                        <div class="input-group date" id="ticketFromDatePicker" data-target-input="nearest">
+                            <input id="txtFromDate" type="text" class="form-control datetimepicker-input" data-target="#ticketFromDatePicker" placeholder="Từ ngày" aria-label="Thời gian mua vé từ ngày" autocomplete="off" />
+                            <div class="input-group-append">
+                                <button type="button" class="input-group-text" data-target="#ticketFromDatePicker" data-toggle="datetimepicker" aria-label="Chọn ngày bắt đầu"><i class="fas fa-calendar-alt" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <span class="ticket-date-separator" aria-hidden="true">–</span>
+                        <div class="input-group date" id="ticketToDatePicker" data-target-input="nearest">
+                            <input id="txtToDate" type="text" class="form-control datetimepicker-input" data-target="#ticketToDatePicker" placeholder="Đến ngày" aria-label="Thời gian mua vé đến ngày" autocomplete="off" />
+                            <div class="input-group-append">
+                                <button type="button" class="input-group-text" data-target="#ticketToDatePicker" data-toggle="datetimepicker" aria-label="Chọn ngày kết thúc"><i class="fas fa-calendar-alt" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <label>Trạng thái đơn hàng</label>
+                    <select id="ddlOrderStatus" class="form-control">
+                        <option value="">Tất cả</option>
+                        @if (Model.OrderStatusOptions != null)
+                        {
+                            foreach (var status in Model.OrderStatusOptions)
+                            {
+                                <option value="@status.Value">@status.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <label>Trạng thái giao dịch</label>
+                    <select id="ddlTransactionStatus" class="form-control">
+                        <option value="">Tất cả</option>
+                        @if (Model.TransactionStatusOptions != null)
+                        {
+                            foreach (var status in Model.TransactionStatusOptions)
+                            {
+                                <option value="@status.Value">@status.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <label>Loại KH</label>
+                    <select id="ddlCustomerType" class="form-control">
+                        <option value="">Tất cả</option>
+                        <option value="B2C">Khách lẻ</option>
+                        <option value="B2B">Đại lý</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-3 d-flex align-items-end">
+                    <button type="button" class="btn btn-primary w-100" onclick="ticketLoadList(1)"><i class="fas fa-search" aria-hidden="true"></i> Tìm kiếm</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="ticket-table-toolbar">
+        <div class="dropdown">
+            <button type="button" class="btn ticket-columns-button dropdown-toggle" id="ticketColumnsButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" disabled>
+                <i class="fas fa-columns" aria-hidden="true"></i> Ẩn/hiện cột
+            </button>
+            <div class="dropdown-menu dropdown-menu-right ticket-columns-menu" id="ticketColumnsMenu" aria-labelledby="ticketColumnsButton"></div>
+        </div>
+    </div>
+    <div id="ticketListContainer"></div>
+</div>
+
+@section Scripts {
+    <script>
+        var ticketScheduleRequest = null;
+        var ticketCancelRequest = null;
+        var ticketCancelActiveOrderId = null;
+        var ticketHiddenColumns = new Set(['created-at', 'finished-at', 'schedule', 'seat-names', 'discount', 'commission']);
+        var ticketHasInitialSchedules = @((Model.ScheduleOptions?.Count ?? 0) > 0 ? "true" : "false");
+
+        $(function () {
+            $('#ticketColumnsMenu').on('click', function (event) {
+                event.stopPropagation();
+            }).on('change', 'input[type="checkbox"]', function () {
+                if (this.checked) {
+                    ticketHiddenColumns.delete(this.value);
+                } else {
+                    ticketHiddenColumns.add(this.value);
+                }
+                ticketApplyColumnVisibility();
+            });
+            $('#ticketFromDatePicker, #ticketToDatePicker').datetimepicker({
+                format: 'DD/MM/YYYY',
+                useCurrent: false,
+                keepInvalid: true,
+                buttons: { showClear: true, showClose: true }
+            });
+            $('#txtKeyword').on('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    ticketLoadList(1);
+                }
+            });
+            if (ticketHasInitialSchedules) {
+                $('#ddlSchedule').prop('disabled', false);
+            } else {
+                ticketLoadSchedules($('#ddlShow').val());
+            }
+            ticketLoadList(1);
+
+            $('#ddlShow').on('change', function () {
+                ticketLoadSchedules($(this).val());
+            });
+        });
+
+        function ticketResetSchedules(disabled) {
+            var $schedule = $('#ddlSchedule');
+            $schedule.empty();
+            $schedule.append($('<option/>', {
+                value: '',
+                text: 'Tất cả'
+            }));
+            $schedule.val('');
+            $schedule.prop('disabled', !!disabled);
+        }
+
+        function ticketLoadSchedules(showId) {
+            if (ticketScheduleRequest && typeof ticketScheduleRequest.abort === 'function') {
+                ticketScheduleRequest.abort();
+                ticketScheduleRequest = null;
+            }
+
+            ticketResetSchedules(true);
+
+            var $schedule = $('#ddlSchedule');
+            $schedule.prop('disabled', true);
+
+            ticketScheduleRequest = $.get(UrlRoot + 'Ticket/TicketGetSchedules', { showId: showId })
+                .done(function (res) {
+                    if (res && res.ResponseCode > 0 && Array.isArray(res.Data)) {
+                        $.each(res.Data, function (_, schedule) {
+                            var optionValue = schedule.Value || schedule.value || '';
+                            var optionText = schedule.Text || schedule.text || '';
+
+                            if (!optionValue || !optionText) {
+                                return;
+                            }
+
+                            $schedule.append($('<option/>', {
+                                value: optionValue,
+                                text: optionText
+                            }));
+                        });
+                        return;
+                    }
+                })
+                .always(function () {
+                    ticketScheduleRequest = null;
+                    $schedule.prop('disabled', false);
+                });
+        }
+
+        function ticketValidateDateRange() {
+            var fromDate = $('#txtFromDate').val();
+            var toDate = $('#txtToDate').val();
+
+            var from = moment(fromDate, 'DD/MM/YYYY', true);
+            var to = moment(toDate, 'DD/MM/YYYY', true);
+            if ((fromDate && !from.isValid()) || (toDate && !to.isValid())) {
+                Swal.fire('Thông báo', 'Vui lòng nhập ngày hợp lệ theo định dạng dd/MM/yyyy.', 'warning');
+                return false;
+            }
+
+            if (fromDate && toDate && from.isAfter(to)) {
+                Swal.fire('Thông báo', 'Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu.', 'warning');
+                return false;
+            }
+
+            return true;
+        }
+
+        function ticketLoadList(pageIndex) {
+            if (!ticketValidateDateRange()) {
+                return;
+            }
+
+            var req = {
+                keyword: $('#txtKeyword').val(),
+                fromDate: $('#txtFromDate').val(),
+                toDate: $('#txtToDate').val(),
+                showId: $('#ddlShow').val(),
+                scheduleId: $('#ddlSchedule').val(),
+                customerType: $('#ddlCustomerType').val(),
+                orderStatus: $('#ddlOrderStatus').val(),
+                transactionStatus: $('#ddlTransactionStatus').val(),
+                pageIndex: pageIndex,
+                pageSize: 20
+            };
+
+            $.get(UrlRoot + 'Ticket/TicketGetList', req, function (html) {
+                $('#ticketListContainer').html(html);
+                var $columnMenu = $('#ticketColumnsMenu').empty();
+                $('#ticketListContainer .ticket-list-table thead th').each(function () {
+                    var key = $(this).data('column');
+                    var $label = $('<label/>', { class: 'ticket-column-option' });
+                    $('<input/>', { type: 'checkbox', value: key, checked: !ticketHiddenColumns.has(key) }).appendTo($label);
+                    $('<span/>').text($(this).text()).appendTo($label);
+                    $columnMenu.append($label);
+                });
+                $('#ticketColumnsButton').prop('disabled', !$columnMenu.children().length);
+                ticketApplyColumnVisibility();
+                ticketInitTableTopScroll();
+            }).fail(function () {
+                if (!document.querySelector('[data-local-ticket-samples]')) return;
+                $('#ticketListContainer').html('<div class="alert alert-danger" role="alert">Không tải được danh sách đơn/vé. Hãy thử lại.</div>');
+            });
+        }
+
+        function ticketApplyColumnVisibility() {
+            var $table = $('#ticketListContainer .ticket-list-table');
+            var visibleCount = 0;
+            $table.find('thead th').each(function (index) {
+                var hidden = ticketHiddenColumns.has($(this).data('column'));
+                $(this).prop('hidden', hidden);
+                $table.find('tbody tr').each(function () {
+                    $(this).children('td:not([colspan])').eq(index).prop('hidden', hidden);
+                });
+                if (!hidden) visibleCount++;
+            });
+            $table.find('tbody td[colspan]').attr('colspan', Math.max(1, visibleCount));
+            $('#ticketColumnsMenu input').each(function () {
+                this.disabled = this.checked && visibleCount === 1;
+            });
+            $(window).trigger('resize.ticketTableTopScroll');
+        }
+
+        function ticketExportExcel() {
+            if (!ticketValidateDateRange()) {
+                return;
+            }
+
+            var $btn = $('#btnTicketExportExcel');
+            if ($btn.prop('disabled')) {
+                return;
+            }
+
+            $btn.prop('disabled', true);
+            var originalText = $btn.html();
+            $btn.text('Đang xuất...');
+
+            var params = new URLSearchParams({
+                keyword: $('#txtKeyword').val() || '',
+                fromDate: $('#txtFromDate').val() || '',
+                toDate: $('#txtToDate').val() || '',
+                showId: $('#ddlShow').val() || '',
+                scheduleId: $('#ddlSchedule').val() || '',
+                customerType: $('#ddlCustomerType').val() || '',
+                orderStatus: $('#ddlOrderStatus').val() || '',
+                transactionStatus: $('#ddlTransactionStatus').val() || ''
+            });
+
+            fetch(UrlRoot + 'Ticket/TicketExportExcel?' + params.toString(), { method: 'GET' })
+                .then(async function (response) {
+                    var contentType = response.headers.get('content-type') || '';
+
+                    if (!response.ok || contentType.indexOf('application/json') !== -1) {
+                        var message = 'Không thể xuất file Excel.';
+                        if (contentType.indexOf('application/json') !== -1) {
+                            var errorRes = await response.json();
+                            message = errorRes.message || message;
+                        }
+                        Swal.fire('Thông báo', message, 'warning');
+                        return;
+                    }
+
+                    var blob = await response.blob();
+
+                    var fileName = 'QuanLyVe.xlsx';
+                    var disposition = response.headers.get('Content-Disposition');
+                    if (disposition && disposition.indexOf('filename=') !== -1) {
+                        fileName = disposition.split('filename=')[1].split(';')[0].replaceAll('"', '').trim();
+                    }
+
+                    var url = window.URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                })
+                .catch(function () {
+                    Swal.fire('Thông báo', 'Có lỗi xảy ra khi xuất file Excel.', 'warning');
+                })
+                .finally(function () {
+                    $btn.prop('disabled', false);
+                    $btn.html(originalText);
+                });
+        }
+
+        function ticketInitTableTopScroll() {
+            var $result = $('#ticketListContainer .ticket-list-result');
+            var $topScroll = $result.find('.ticket-table-scroll-top');
+            var $topInner = $topScroll.find('.ticket-table-scroll-top-inner');
+            var $bottomScroll = $result.find('.ticket-table-scroll-bottom');
+
+            if (!$topScroll.length || !$topInner.length || !$bottomScroll.length) {
+                return;
+            }
+
+            function updateTopScrollWidth() {
+                var bottomScroll = $bottomScroll.get(0);
+                var scrollWidth = bottomScroll ? bottomScroll.scrollWidth : 0;
+
+                $topInner.width(scrollWidth);
+                $topScroll.toggle(scrollWidth > $bottomScroll.innerWidth());
+                $topScroll.scrollLeft($bottomScroll.scrollLeft());
+            }
+
+            $topScroll.off('scroll.ticketTable').on('scroll.ticketTable', function () {
+                var left = $topScroll.scrollLeft();
+                if ($bottomScroll.scrollLeft() !== left) {
+                    $bottomScroll.scrollLeft(left);
+                }
+            });
+
+            $bottomScroll.off('scroll.ticketTable').on('scroll.ticketTable', function () {
+                var left = $bottomScroll.scrollLeft();
+                if ($topScroll.scrollLeft() !== left) {
+                    $topScroll.scrollLeft(left);
+                }
+            });
+
+            $(window).off('resize.ticketTableTopScroll').on('resize.ticketTableTopScroll', function () {
+                updateTopScrollWidth();
+            });
+
+            if (window.requestAnimationFrame) {
+                window.requestAnimationFrame(updateTopScrollWidth);
+            } else {
+                updateTopScrollWidth();
+            }
+        }
+
+        function ticketGoToPage(pageIndex) {
+            if (pageIndex <= 0) {
+                return;
+            }
+
+            ticketLoadList(pageIndex);
+        }
+
+        function ticketSetCancelButtonsDisabled(orderId, disabled) {
+            $('.js-ticket-cancel[data-order-id="' + orderId + '"]').prop('disabled', !!disabled);
+        }
+
+        function ticketRefundFailed(orderId) {
+            Swal.fire({
+                title: 'Hoàn tiền đơn lỗi',
+                input: 'text',
+                inputPlaceholder: 'Nhập lý do hoàn tiền (nếu có)',
+                showCancelButton: true,
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Quay lại'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    $.post(UrlRoot + 'Ticket/TicketRefundFailed', {
+                        orderId: orderId,
+                        reason: result.value ? result.value : ''
+                    }, function (res) {
+                        if (res && res.ResponseCode > 0) {
+                            Swal.fire('Thành công', res.Description, 'success');
+                            ticketLoadList(1);
+                            return;
+                        }
+
+                        Swal.fire('Thông báo', res ? res.Description : 'Có lỗi xảy ra', 'warning');
+                    });
+                }
+            });
+        }
+
+        function ticketCancel(orderId) {
+            if (ticketCancelActiveOrderId === orderId || ticketCancelRequest) {
+                return;
+            }
+
+            ticketCancelActiveOrderId = orderId;
+            ticketSetCancelButtonsDisabled(orderId, true);
+
+            Swal.fire({
+                title: 'Hủy đơn vé',
+                input: 'text',
+                inputPlaceholder: 'Nhập lý do hủy vé',
+                showCancelButton: true,
+                showLoaderOnConfirm: true,
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Quay lại',
+                returnFocus: false,
+                allowOutsideClick: function () {
+                    return !Swal.isLoading();
+                },
+                allowEnterKey: function () {
+                    return !Swal.isLoading();
+                },
+                willClose: function () {
+                    if (!ticketCancelRequest) {
+                        ticketCancelActiveOrderId = null;
+                        ticketSetCancelButtonsDisabled(orderId, false);
+                    }
+                },
+                preConfirm: function (reason) {
+                    if (ticketCancelRequest) {
+                        return false;
+                    }
+
+                    ticketCancelRequest = $.ajax({
+                        type: 'POST',
+                        url: UrlRoot + 'Ticket/TicketCancel',
+                        dataType: 'json',
+                        data: {
+                            orderId: orderId,
+                            reason: reason ? reason : ''
+                        }
+                    });
+
+                    return ticketCancelRequest
+                        .then(function (res) {
+                            return res;
+                        })
+                        .catch(function () {
+                            Swal.showValidationMessage('Có lỗi xảy ra');
+                            return false;
+                        })
+                        .always(function () {
+                            ticketCancelRequest = null;
+                            ticketCancelActiveOrderId = null;
+                            ticketSetCancelButtonsDisabled(orderId, false);
+                        });
+                }
+            }).then(function (result) {
+                if (result.isConfirmed && result.value) {
+                    var res = result.value;
+                    if (res && res.ResponseCode > 0) {
+                        var emailState = (res.EmailState || '').toUpperCase();
+                        if (emailState !== 'SENT') {
+                            Swal.fire('Cảnh báo', res.Description, 'warning');
+                            ticketLoadList(1);
+                            return;
+                        }
+
+                        Swal.fire('Thành công', res.Description, 'success');
+                        ticketLoadList(1);
+                        return;
+                    }
+
+                    Swal.fire('Thông báo', res ? res.Description : 'Có lỗi xảy ra', 'warning');
+                }
+            });
+        }
+    </script>
+}
+
+@section PageActions {
+    <button type="button" id="btnTicketExportExcel" class="btn btn-success" onclick="ticketExportExcel()"><i class="fas fa-file-excel" aria-hidden="true"></i> Xuất file Excel</button>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ticket/ticket-manager.css" asp-append-version="true" />
+}

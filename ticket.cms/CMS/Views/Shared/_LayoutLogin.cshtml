@@ -1,0 +1,35 @@
+@using CMS.Helpers
+<!DOCTYPE html>
+@{
+    var urlRoot = Url.Root();
+}
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - CMS - Ticket</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="Content-type" content="text/html; charset=utf-8">
+    <meta content="" name="description" />
+    <meta content="" name="author" />
+    <link rel="shortcut icon" type="image/png" href="~/images/ticketgo-mark.png" asp-append-version="true" />
+
+    <link rel="stylesheet" href="~/lib/admin-lte/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="~/lib/admin-lte/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+    <link rel="stylesheet" href="~/lib/admin-lte/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="~/CMS.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <script>
+        var UrlRoot = '@Url.Root()';
+    </script>
+</head>
+<body class="hold-transition login-page">
+    @RenderBody()
+    <script src="~/lib/admin-lte/plugins/jquery/jquery.min.js"></script>
+    <script src="~/lib/admin-lte/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/admin-lte/plugins/jquery-validation/jquery.validate.min.js"></script>
+    <script src="~/lib/admin-lte/plugins/jquery-validation/additional-methods.min.js"></script>
+    <script src="~/lib/admin-lte/dist/js/adminlte.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

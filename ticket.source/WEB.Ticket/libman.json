@@ -1,0 +1,40 @@
+{
+  "version": "3.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "bootstrap-daterangepicker@3.0.5",
+      "destination": "wwwroot/lib/daterangepicker/",
+      "files": [
+        "daterangepicker.css",
+        "daterangepicker.js"
+      ]
+    },
+    {
+      "library": "moment.js@2.30.1",
+      "destination": "wwwroot/lib/moment/",
+      "files": [
+        "moment.min.js"
+      ]
+    },
+    {
+      "library": "Swiper@11.0.5",
+      "destination": "wwwroot/lib/swiper"
+    },
+    {
+      "library": "ClientJS@0.2.1",
+      "destination": "wwwroot/lib/ClientJS/",
+      "files": [
+        "client.min.js"
+      ]
+    },
+    {
+      "library": "font-awesome@7.0.1",
+      "destination": "wwwroot/lib/font-awesome/"
+    },
+    {
+      "library": "sweetalert2@11.23.0",
+      "destination": "wwwroot/lib/sweetalert2/"
+    }
+  ]
+}

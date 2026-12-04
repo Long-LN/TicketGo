@@ -1,0 +1,117 @@
+:root {
+    --primary-color: #001f3f;
+    --accent-yellow: #f1b400;
+    --cms-blue: #003366;
+    --event-bg: #f0f7ff;
+    --event-border: #cce5ff;
+    --event-text: #004085;
+}
+
+/* --- Custom Toggle Switch --- */
+body #viewToggle {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0;
+    width: 100px;
+    height: 38px;
+    background: var(--cms-bg);
+    border: 1px solid var(--cms-border);
+    border-radius: 8px;
+    padding: 2px;
+}
+body #viewToggle .selection-slider {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    height: calc(100% - 4px);
+    width: calc(50% - 2px);
+    background: var(--cms-primary-fill);
+    border-radius: 6px;
+    transition: transform 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+
+body #viewToggle .btn-toggle {
+    position: relative;
+    z-index: 2;
+    border: none;
+    background: transparent !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 6px;
+    box-shadow: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cms-muted);
+    cursor: pointer;
+    height: 100%;
+    width: 50%;
+    transition: color 0.3s;
+}
+
+body #viewToggle .btn-toggle.active {
+    color: var(--cms-on-brand);
+}
+body #viewToggle .btn-toggle:not(.active):hover {
+    color: var(--cms-accent);
+}
+body #viewToggle .btn-toggle:focus-visible {
+    outline: 2px solid var(--cms-accent);
+    outline-offset: 2px;
+}
+
+body #viewToggle[data-active="1"] .selection-slider {
+    transform: translateX(100%);
+}
+@media (prefers-reduced-motion: reduce) {
+    body #viewToggle .selection-slider,
+    body #viewToggle .btn-toggle { transition: none; }
+}
+
+/* --- DataTables Customization --- */
+#scheduleTable_wrapper .dataTables_length {
+    margin-bottom: 15px;
+}
+
+#scheduleTable_wrapper .dataTables_info {
+    color: var(--cms-muted);
+    font-size: 0.9rem;
+}
+
+#scheduleTable_wrapper .pagination {
+    margin-top: 15px;
+}
+
+.dataTables_filter {
+    display: none;
+}
+
+.view-pane {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+    .view-pane.active {
+        display: block;
+    }
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Presentation of the existing list/calendar controls from the reference. */
+body .cms-schedule-page .cms-filter-card #dateFilters,
+body .cms-schedule-page .cms-filter-card #monthFilter { order: 1; flex-basis: 215px; }
+body .cms-schedule-page .cms-filter-card [class*="col-"]:has(> #ddlShow) { order: 2; }
+body .cms-schedule-page .cms-filter-card [class*="col-"]:has(> #ddlStatus) { order: 3; }
+body .cms-schedule-page .cms-filter-card [class*="col-"]:has(> #btnSearch) { order: 4; }
+body .cms-schedule-page .cms-filter-card #pageSizeControl { order: 5; flex: 0 0 auto; }

@@ -1,0 +1,127 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model BannerGetDetail
+
+@{
+    var info = (Model != null && Model.BannerInfo != null)
+        ? Model.BannerInfo
+        : new BannerInfo();
+}
+
+<style>
+    .banner-form-card {
+        border: none;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        border-radius: 4px;
+    }
+
+    .banner-form-card .form-group label {
+        font-weight: 600;
+        color: var(--cms-secondary);
+    }
+
+    .banner-preview {
+        border: 1px dashed #ced4da;
+        background-color: var(--cms-bg);
+        min-height: 160px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .banner-preview img {
+        max-width: 100%;
+        max-height: 220px;
+        object-fit: contain;
+    }
+
+    .btn-banner-save {
+        background-color: #005682;
+        color: #fff;
+        border: none;
+        min-width: 110px;
+    }
+
+    .btn-banner-reset {
+        background-color: #28a745;
+        color: #fff;
+        border: none;
+        min-width: 110px;
+    }
+
+    .btn-banner-back {
+        min-width: 110px;
+    }
+</style>
+
+<section class="content">
+    <div class="container-fluid">
+        <form id="formBanner">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="hfBannerID" value="@info.BannerID" />
+            <input type="hidden" id="hfImageUrl" value="@info.ImageUrl" />
+            <input type="hidden" id="hfImageRootUrl" value="@ViewBag.ImageRootUrl" />
+
+            <div class="card card-outline card-primary banner-form-card">
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label>Tên banner <span class="text-danger">*</span></label>
+                            <input type="text" id="txtBannerName" class="form-control" placeholder="Nhập tên banner" value="@info.BannerName">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label>Vị trí <span class="text-danger">*</span></label>
+                            <select id="ddlPosition" class="form-control select2">
+                                <option value="0">Chọn vị trí</option>
+                                @for (var position = 1; position <= 8; position++)
+                                {
+                                    var isSelected = info.Position == position;
+                                    <option value="@position" selected="@isSelected">Vị trí @position</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <label>Ảnh banner (1580 x 550) <span class="text-danger">*</span></label>
+                            <div class="custom-file mb-3">
+                                <input type="file" class="custom-file-input" id="fileBanner" accept="image/*" onchange="BannerManage.uploadImage(this)">
+                                <label class="custom-file-label" for="fileBanner">Chọn file</label>
+                            </div>
+
+                            <div class="banner-preview" id="previewContainer" style="@(string.IsNullOrWhiteSpace(info.ImageUrl) ? "display:none;" : string.Empty)">
+                                <img src="@info.ImageUrl" id="imgPreview" alt="Banner preview" />
+                            </div>
+                            <div id="emptyPreview" class="banner-preview text-muted" style="@(!string.IsNullOrWhiteSpace(info.ImageUrl) ? "display:none;" : string.Empty)">
+                                Chưa có ảnh banner
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <label>Link điều hướng</label>
+                            <input type="text" id="txtRedirectUrl" class="form-control" placeholder="Nhập link" value="@info.RedirectUrl">
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn btn-banner-save mr-2" onclick="BannerManage.saveBanner(@info.BannerID)">Lưu lại</button>
+                        <button type="button" class="btn btn-banner-reset mr-2" onclick="BannerManage.resetForm(@info.BannerID)">Làm mới</button>
+                        <button type="button" class="btn btn-outline-secondary btn-banner-back" onclick="window.location.reload()">Quay lại</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#ddlPosition').select2({
+            theme: 'bootstrap4',
+            width: '100%'
+        });
+    });
+</script>

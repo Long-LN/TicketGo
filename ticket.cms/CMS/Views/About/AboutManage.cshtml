@@ -1,0 +1,37 @@
+@model APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin.AboutInfo
+@{
+    var readFailed = ViewBag.ReadFailed == true;
+    var canUpdate = IdentityHelper.Permission.IsUpdate;
+}
+<div class="container-fluid">
+    @if (readFailed)
+    {
+        <div class="alert alert-danger" role="alert">Không tải được nội dung giới thiệu. Vui lòng tải lại trang trước khi chỉnh sửa.</div>
+        <a class="btn btn-default" href="@Url.Action("AboutManage", "About")">Tải lại</a>
+    }
+    else
+    {
+        <form id="about-form" action="@Url.Action("Update", "About")" method="post" data-can-update="@canUpdate.ToString().ToLowerInvariant()">
+            @Html.AntiForgeryToken()
+            <div class="card">
+                <div class="card-body">
+                    <label for="about-content">Nội dung giới thiệu</label>
+                    <textarea id="about-content" name="ContentHTML" class="form-control" rows="16">@ContentSecurity.SanitizeHtml(Model?.ContentHTML)</textarea>
+                    @if (Model?.UpdatedAt != null)
+                    {
+                        <p class="text-muted mt-2">Cập nhật: @Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm:ss") · @Model.UpdatedBy</p>
+                    }
+                    <div id="about-notice" class="mt-2" role="status" aria-live="polite"></div>
+                </div>
+                @if (canUpdate)
+                {
+                    <div class="card-footer"><button id="about-save" type="submit" class="btn btn-primary">Lưu nội dung</button></div>
+                }
+            </div>
+        </form>
+    }
+</div>
+@section Scripts {
+    <script src="~/lib/admin-lte/plugins/summernote/lang/summernote-vi-VN.min.js"></script>
+    <script src="~/js/about-manage.js" asp-append-version="true"></script>
+}

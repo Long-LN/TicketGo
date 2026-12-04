@@ -1,0 +1,60 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Alpha" />
+    <BuildType Name="Aspire" />
+    <BuildType Name="BlueGreen" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitlab-ci.yml" />
+    <File Path="folderName.txt" />
+    <File Path="imagename.txt" />
+    <File Path="Script/build_project.sh" />
+    <File Path="Script/deploy-alpha.sh" />
+  </Folder>
+  <Project Path="APIClient.Ticket.Admin/APIClient.Ticket.Admin.csproj" Id="1b4f573b-6383-45f6-a1b4-b48be731ffbb">
+    <BuildType Solution="Alpha|*" Project="Debug" />
+    <BuildType Solution="BlueGreen|*" Project="Aspire" />
+    <Build Solution="Alpha|*" Project="false" />
+    <Build Solution="BlueGreen|*" Project="false" />
+  </Project>
+  <Project Path="APIClient.Ticket.CDN/APIClient.Ticket.CDN.csproj" Id="9ea57ac6-4b30-4785-99bd-f45ee91ce626">
+    <BuildType Solution="Alpha|*" Project="Debug" />
+    <BuildType Solution="BlueGreen|*" Project="Aspire" />
+  </Project>
+  <Project Path="APIClient.LibraryAPIs/APIClient.LibraryAPIs.csproj">
+    <BuildType Solution="Alpha|*" Project="Debug" />
+    <BuildType Solution="Aspire|*" Project="Release" />
+    <BuildType Solution="BlueGreen|*" Project="Debug" />
+  </Project>
+  <Project Path="APIs.Admin/APIs.Admin.csproj" />
+  <Project Path="APIs.CDN/APIs.CDN.csproj" />
+  <Project Path="AspireApp/AspireApp.ServiceDefaults/AspireApp.ServiceDefaults.csproj">
+    <BuildType Solution="Alpha|*" Project="Debug" />
+    <BuildType Solution="BlueGreen|*" Project="Debug" />
+  </Project>
+  <Project Path="CMS/CMS.csproj" />
+  <Project Path="DataAccess.AdminAPI/DataAccess.AdminAPI.csproj" />
+  <Project Path="DataAccess.Ticket/DataAccess.Ticket.csproj" Id="7992d85d-9103-4073-8e7c-d0d0c554a261">
+    <BuildType Solution="Alpha|*" Project="Debug" />
+    <BuildType Solution="BlueGreen|*" Project="Aspire" />
+    <Build Solution="Alpha|*" Project="false" />
+    <Build Solution="BlueGreen|*" Project="false" />
+  </Project>
+  <Project Path="DBHelpers/DBHelpers.csproj" />
+  <Project Path="MySQLHelpers/MySQLHelpers.csproj" />
+  <Project Path="EntityFramework.Ticket/EntityFramework.Ticket.csproj" Id="e708dfbe-d6de-44dd-8783-4f6eb7695ad6">
+    <BuildType Solution="Alpha|*" Project="Debug" />
+    <BuildType Solution="Aspire|*" Project="Release" />
+    <BuildType Solution="BlueGreen|*" Project="Debug" />
+    <Build Solution="Aspire|*" Project="false" />
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+  <Project Path="Lib.Redis/Lib.Redis.csproj" />
+  <Project Path="Lib.Utils/Lib.Utils.csproj" />
+  <Project Path="Model.Admin/Model.Admin.csproj" />
+  <Project Path="Model.CDN/Model.CDN.csproj" />
+  <Project Path="Service.Admin/Service.Admin.csproj" />
+  <Project Path="Service.CDN/Service.CDN.csproj" />
+</Solution>

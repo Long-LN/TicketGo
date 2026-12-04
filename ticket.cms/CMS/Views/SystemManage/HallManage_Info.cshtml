@@ -1,0 +1,252 @@
+@using APIClient.Ticket.Admin.Models
+@using Newtonsoft.Json
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model HallManageGetByID
+@{
+    var mode = (int?)ViewData["ViewType"] ?? 1;
+    var isView = mode == 3;
+    var info = Model?.HallManageDetail ?? new HallManageDetailDto();
+    var venues = ViewBag.Venues as List<VenueDropdownItem> ?? new List<VenueDropdownItem>();
+    var backgroundUrl = mode != 1 && !string.IsNullOrWhiteSpace(info.BackgroundImageUrl)
+        ? Url.Content(info.BackgroundImageUrl) : null;
+}
+<form id="hallForm" data-mode="@mode" data-hall-id="@info.HallId" data-background-image-url="@(mode == 1 ? null : info.BackgroundImageUrl)" data-initial-seat-category-count="1" novalidate>
+    <script type="application/json" id="hallReadData">@Html.Raw(JsonConvert.SerializeObject(new {
+        SeatTypeConfigJson = mode == 1 ? null : info.SeatTypeConfigJson,
+        SeatTypeCountJson = mode == 1 ? null : info.SeatTypeCountJson,
+        SeatMapJson = mode == 1 ? null : info.SeatMapJson,
+        Capacity = mode == 1 ? 0 : info.Capacity
+    }, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml }))</script>
+    <div class="hall-modal-header">
+        <div>
+            <h2 id="hallModalTitle"><i class="fas @(isView ? "fa-eye" : mode == 2 ? "fa-edit" : "fa-couch")" aria-hidden="true"></i> @(isView ? "XEM CHI TIẾT SƠ ĐỒ RẠP" : mode == 2 ? "SỬA SƠ ĐỒ RẠP" : "TẠO MỚI SƠ ĐỒ RẠP")</h2>
+            <p id="hallModalDescription">Quản lý thông tin rạp, quy mô, địa điểm, cấu hình loại ghế và sơ đồ mặt bằng</p>
+        </div>
+        <button type="button" class="hall-close" data-dismiss="modal" aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="hall-modal-body">
+        <p id="hallReadError" class="hall-error" role="alert" hidden></p>
+        <div class="hall-editor-layout">
+            <div class="hall-editor-sidebar">
+                <section id="hallGeneralInfo" class="hall-info-card" aria-labelledby="hallGeneralTitle">
+                    <h3 id="hallGeneralTitle" tabindex="-1"><i class="fas fa-folder-open" aria-hidden="true"></i> Thông tin chung</h3>
+                    <div class="hall-field">
+                        <label for="hallName">TÊN RẠP *</label>
+                        <input type="text" id="hallName" class="hall-control" value="@info.HallName" placeholder="Nhập tên rạp..." required readonly="@isView" aria-describedby="hallNameError" />
+                        <span id="hallNameError" class="hall-error" hidden>Vui lòng điền vào trường này!</span>
+                    </div>
+                    <div class="hall-field">
+                        <label for="hallVenue">CHỌN ĐỊA ĐIỂM GẮN RẠP *</label>
+                        <select id="hallVenue" class="hall-control" required disabled="@(isView || ViewBag.VenueLoadFailed == true)" aria-describedby="hallVenueError" title="@(mode != 1 ? info.VenueAddr : null)" data-original-venue="@info.VenueId">
+                            <option value="">-- Chọn địa điểm gắn rạp --</option>
+                            @if (mode != 1 && info.VenueId > 0)
+                            {
+                                <option value="@info.VenueId" selected>@(string.IsNullOrWhiteSpace(info.VenueName) ? $"Địa điểm #{info.VenueId}" : info.VenueName)</option>
+                            }
+                            @foreach (var venue in venues)
+                            {
+                                @if (mode == 1 || venue.VenueID != info.VenueId)
+                                {
+                                    <option value="@venue.VenueID">@venue.VenueName</option>
+                                }
+                            }
+                        </select>
+                        <span id="hallVenueError" class="hall-error" hidden>Vui lòng điền vào trường này!</span>
+                        @if (ViewBag.VenueLoadFailed == true)
+                        {
+                            <p class="hall-error" role="alert">Không thể tải danh sách địa điểm. Vui lòng đóng và mở lại.</p>
+                        }
+                    </div>
+                    <div class="hall-field">
+                        <label for="hallScale">QUY MÔ RẠP *</label>
+                        <input type="text" id="hallScale" class="hall-control" value="@(mode != 1 ? info.Scale : null)" placeholder="Điền quy mô rạp, vd: 500 chỗ..." required readonly="@isView" aria-describedby="hallScaleError" />
+                        <span id="hallScaleError" class="hall-error" hidden>Vui lòng điền vào trường này!</span>
+                    </div>
+                    <div class="hall-field">
+                        <label id="hallBackgroundLabel">BACKGROUND (KHÔNG BẮT BUỘC)</label>
+                        <div id="hallBackgroundComponent" class="hall-background-component @(backgroundUrl != null ? "has-background" : "")">
+                            <div class="hall-background-thumbnail">
+                                <i class="fas fa-image" aria-hidden="true"></i>
+                                <img id="hallBackgroundPreview" class="hall-background-preview" src="@backgroundUrl" alt="Ảnh nền rạp" hidden="@(backgroundUrl == null)" />
+                            </div>
+                            <div>
+                                <p id="hallBackgroundState" class="hall-background-state" role="status">@(backgroundUrl != null ? "Ảnh nền đã cấu hình." : "Chưa có ảnh nền.")</p>
+                                @if (!isView)
+                                {
+                                    <div class="hall-tool-group">
+                                        <button type="button" id="hallBackgroundUpload" class="hall-button hall-button-outline" aria-labelledby="hallBackgroundLabel hallBackgroundPrompt" title="Chọn hoặc kéo thả PNG, JPG, JPEG, WebP tĩnh, SVG tĩnh (tối đa 10MB)">
+                                            <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i><span id="hallBackgroundPrompt">@(backgroundUrl != null ? "Đổi ảnh" : "Chọn ảnh")</span>
+                                        </button>
+                                        <button type="button" id="hallBackgroundRemove" class="hall-button hall-button-outline" title="Khôi phục ảnh nền trước khi chọn" hidden>Hủy chọn</button>
+                                    </div>
+                                    <input type="file" id="hallBackgroundFile" accept=".png,.jpg,.jpeg,.webp,.svg" hidden />
+                                }
+                            </div>
+                        </div>
+                        <span id="hallBackgroundError" class="hall-error" role="alert" hidden></span>
+                    </div>
+                    <div class="hall-field">
+                        <label for="hallNote">GHI CHÚ</label>
+                        <textarea id="hallNote" class="hall-control" placeholder="Nhập ghi chú..." readonly="@isView">@info.Note</textarea>
+                    </div>
+                </section>
+                <div id="hallSeatConfigurationArea" class="hall-info-card">
+                    <div class="hall-section-heading">
+                        <h4>Cấu hình loại ghế *</h4>
+                        <button type="button" class="hall-button hall-button-outline" data-add-category disabled="@isView"><i class="fas fa-plus" aria-hidden="true"></i> Thêm loại ghế</button>
+                    </div>
+                    <div class="hall-table-scroll hall-category-scroll">
+                        <table class="hall-category-table">
+                            <thead><tr><th scope="col">Tên loại ghế *</th><th scope="col">Giá (VNĐ) *</th><th scope="col">Màu *</th><th scope="col">Ghế</th><th scope="col">Xóa</th></tr></thead>
+                            <tbody id="hallCategoryRows"></tbody>
+                        </table>
+                    </div>
+                    <p id="hallCategoriesEmpty" class="hall-empty-state" hidden>Chưa có cấu hình loại ghế.</p>
+                </div>
+            </div>
+            <section id="hallSeatEditor" class="hall-info-card hall-editor-card" aria-labelledby="hallEditorTitle">
+                <div class="hall-section-heading">
+                    <h3 id="hallEditorTitle"><i class="fas fa-couch" aria-hidden="true"></i> Sơ đồ ghế</h3>
+                    <span class="hall-prepared-count"><span id="hallPreparedCount">0</span> ghế cấu hình</span>
+                </div>
+                <p id="hallPreparedState" class="hall-data-note" role="status"></p>
+                <p id="hallCapacityNote" class="hall-data-note"></p>
+                <div class="hall-workspace-toolbar">
+                    <div class="hall-mode-group hall-view-group" role="group" aria-label="Cách xem dữ liệu ghế">
+                        <button type="button" class="hall-button hall-button-outline" data-seat-view="visual" aria-pressed="true" aria-controls="hallSeatVisual"><i class="fas fa-th" aria-hidden="true"></i> Sơ đồ</button>
+                        <button type="button" class="hall-button hall-button-outline" data-seat-view="list" aria-pressed="false" aria-controls="hallSeatList"><i class="fas fa-table" aria-hidden="true"></i> Bảng</button>
+                    </div>
+                    <div class="hall-tool-group">
+                        <a class="hall-button hall-button-import" href="@Url.Action("HallManage_DownloadTemplate", "SystemManage")" title="Tải file mẫu Excel"><i class="fas fa-download" aria-hidden="true"></i> File mẫu</a>
+                        <button type="button" id="hallImportSeats" class="hall-button hall-button-import" disabled="@isView"><i class="fas fa-file-import" aria-hidden="true"></i> Import Excel</button>
+                        <input type="file" id="fileImport" accept=".xlsx,.xls" hidden disabled="@isView" />
+                        @if (mode != 1)
+                        {
+                            <button type="button" id="hallExportSeats" class="hall-button hall-button-import" title="Xuất ghế đã lưu"><i class="fas fa-file-export" aria-hidden="true"></i> Xuất Excel</button>
+                        }
+                    </div>
+                </div>
+                <div class="hall-workspace-toolbar hall-seat-tools" aria-describedby="hallSeatToolsHint">
+                    <div class="hall-mode-group" role="group" aria-label="Chế độ thao tác sơ đồ"><button type="button" id="btnHallSeatSelectMode" class="hall-button hall-button-outline" disabled="@isView" aria-pressed="@(!isView ? "true" : "false")" title="Chọn và kéo ghế"><i class="fas fa-mouse-pointer" aria-hidden="true"></i> Select</button>
+                    <button type="button" id="btnHallSeatMoveMode" class="hall-button hall-button-outline" aria-pressed="@(isView ? "true" : "false")" title="Di chuyển khung nhìn"><i class="fas fa-arrows-alt" aria-hidden="true"></i> Move</button></div>
+                    <button type="button" id="hallMapFit" class="hall-button hall-button-outline"><i class="fas fa-expand" aria-hidden="true"></i> Vừa sơ đồ</button>
+                    <button type="button" id="hallMapReadable" class="hall-button hall-button-outline" title="Phóng to để đọc mã ghế"><i class="fas fa-search-plus" aria-hidden="true"></i> Mã ghế</button>
+                    <button type="button" id="hallAddSeat" class="hall-button hall-button-gold" disabled="@isView"><i class="fas fa-plus" aria-hidden="true"></i> Thêm ghế</button>
+                    <button type="button" id="hallEditSeat" class="hall-button hall-button-edit" disabled="@isView"><i class="fas fa-pen" aria-hidden="true"></i> Sửa ghế</button>
+                    <button type="button" id="hallBatchSeatType" class="hall-button hall-button-batch" disabled="@isView" title="Đổi loại các ghế đã chọn"><i class="fas fa-palette" aria-hidden="true"></i> Đổi loại</button>
+                    <button type="button" id="hallDeleteSeats" class="hall-button hall-button-danger" disabled="@isView"><i class="fas fa-trash-alt" aria-hidden="true"></i> Xóa ghế</button>
+                </div>
+                <p id="hallSeatToolsHint" class="sr-only">Select: chọn/kéo ghế; Ctrl: chọn nhiều; Shift: chọn dãy; nhấp đúp: chọn hàng. Move hoặc giữ Space: di chuyển khung nhìn.</p>
+                <p id="hallSeatsEmpty" class="hall-empty-state">Chưa cấu hình ghế. Import Excel hoặc thêm ghế để bắt đầu.</p>
+                <div id="hallSeatVisual" class="hall-seat-visual">
+                    <div class="pick-seat-container">
+                        <div id="hall-map-container">
+                            <div id="hall-seat-selection-box"></div>
+                            <svg id="hall-map-svg" xmlns="http://www.w3.org/2000/svg" width="1170" height="990" viewBox="0 0 1170 990" aria-label="Sơ đồ ghế rạp">
+                                <g class="svg-pan-zoom_viewport">
+                                    <image id="hallSeatBackground" x="0" y="0" width="1170" height="990" preserveAspectRatio="xMidYMid meet" />
+                                    <g id="all-seats"></g>
+                                </g>
+                            </svg>
+                            <p id="seatMapDropHint" class="hall-data-note" hidden>Thả file Excel để nhập ghế.</p>
+                        </div>
+                    </div>
+                    <div id="hall-legend-container"></div>
+                </div>
+                <div id="hallSeatList" hidden>
+                    <div id="hallSeatTableScroll" class="hall-table-scroll hall-seat-table-scroll" role="region" aria-label="Danh sách ghế" tabindex="0">
+                        <table id="tblGhe" class="hall-seat-table"><thead><tr>
+                            @if (!isView) { <th scope="col" class="hall-seat-select"><input type="checkbox" id="checkAllSeats" aria-label="Chọn tất cả ghế trên trang" /></th> }
+                            <th scope="col" class="hall-seat-index">STT</th><th scope="col" class="hall-seat-row-name">Hàng ghế</th><th scope="col" class="hall-seat-number">Số ghế</th><th scope="col" class="hall-seat-type">Loại ghế</th><th scope="col" class="hall-seat-validation">Kiểm tra</th>
+                            @if (!isView) { <th scope="col" class="hall-seat-actions">Thao tác</th> }
+                        </tr></thead><tbody></tbody></table>
+                    </div>
+                    <div id="paginationContainer"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div class="hall-modal-footer">
+        @if (!isView)
+        {
+            <div class="hall-save-feedback" aria-live="polite">
+                <p id="hallValidationState" class="hall-data-note" role="status"></p>
+                <p id="hallSaveState" class="hall-error" role="status"></p>
+            </div>
+        }
+        <button type="button" class="hall-button hall-button-outline" data-dismiss="modal">@(isView ? "ĐÓNG" : "HỦY")</button>
+        @if (!isView)
+        {
+            <div id="hallFinalAction">
+                <button type="button" id="hallValidateDraft" class="hall-button hall-button-outline"><i class="fas fa-check" aria-hidden="true"></i> Kiểm tra</button>
+                <span id="hallFinalHint" class="sr-only">Lưu thông tin rạp, loại ghế, danh sách ghế và tọa độ.</span>
+                <button type="button" id="hallSaveAll" class="hall-button hall-button-gold" aria-describedby="hallFinalHint"><i class="fas fa-save" aria-hidden="true"></i> XÁC NHẬN</button>
+            </div>
+        }
+    </div>
+    @if (!isView)
+    {
+        <div id="seatEditorPanel" class="hall-seat-type-overlay" role="dialog" aria-modal="true" aria-labelledby="seatEditorTitle" hidden>
+            <div class="hall-single-seat-box">
+                <div class="hall-single-seat-heading">
+                    <h4 id="seatEditorTitle">Thông tin ghế</h4>
+                    <button type="button" class="hall-button hall-button-outline" data-cancel-seat-dialog aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+                <input type="hidden" id="seatEditorIndex" value="-1" />
+                <label for="seatEditorType">Loại ghế</label><select id="seatEditorType" class="hall-control"></select>
+                <label for="seatEditorRow">Hàng ghế</label><input id="seatEditorRow" class="hall-control" maxlength="20" />
+                <label for="seatEditorNumber">Số ghế</label><input id="seatEditorNumber" class="hall-control" type="number" min="1" step="1" />
+                <p class="hall-data-note">Thay đổi chỉ áp dụng vào bản nháp.</p>
+                <div class="hall-single-seat-footer">
+                    <button type="button" id="hallCancelSeat" class="hall-button hall-button-outline">HỦY</button>
+                    <button type="button" id="hallSaveSeat" class="hall-button hall-button-gold">XÁC NHẬN</button>
+                </div>
+            </div>
+        </div>
+        <div id="hallSingleSeatTypeDialog" class="hall-seat-type-overlay" role="dialog" aria-modal="true" aria-labelledby="hallSingleSeatTypeTitle" hidden>
+            <div class="hall-single-seat-box">
+                <div class="hall-single-seat-heading">
+                    <h4 id="hallSingleSeatTypeTitle"><i class="fas fa-pen" aria-hidden="true"></i> Sửa loại ghế</h4>
+                    <button type="button" class="hall-button hall-button-outline" data-cancel-single-seat-type aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+                <p>Ghế: <strong id="hallSingleSeatIdentity"></strong></p>
+                <p>Loại hiện tại: <span id="hallSingleSeatCurrentType" class="seat-type-badge"></span></p>
+                <label for="hallSingleSeatTypeTarget">Loại ghế mới</label>
+                <select id="hallSingleSeatTypeTarget" class="hall-control"></select>
+                <p class="hall-data-note">Thay đổi áp dụng vào bản nháp của ghế này.</p>
+                <div class="hall-single-seat-footer">
+                    <button type="button" class="hall-button hall-button-outline" data-cancel-single-seat-type>HỦY</button>
+                    <button type="button" id="hallConfirmSingleSeatType" class="hall-button hall-button-gold"><i class="fas fa-check" aria-hidden="true"></i> XÁC NHẬN</button>
+                </div>
+            </div>
+        </div>
+        <div id="hallBatchSeatTypePanel" class="hall-seat-type-overlay" role="dialog" aria-modal="true" aria-labelledby="hallBatchSeatTypeTitle" hidden>
+            <div class="hall-single-seat-box">
+                <div class="hall-single-seat-heading">
+                    <h4 id="hallBatchSeatTypeTitle">Đổi loại ghế đã chọn</h4>
+                    <button type="button" class="hall-button hall-button-outline" data-cancel-seat-dialog aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+                <label for="hallBatchSeatTypeTarget">Loại ghế cho các ghế đã chọn</label>
+                <select id="hallBatchSeatTypeTarget" class="hall-control"></select>
+                <div class="hall-single-seat-footer">
+                    <button type="button" id="hallCancelBatchSeatType" class="hall-button hall-button-outline">HỦY</button>
+                    <button type="button" id="hallApplyBatchSeatType" class="hall-button hall-button-gold">XÁC NHẬN</button>
+                </div>
+            </div>
+        </div>
+        <div id="hallDeleteSeatDialog" class="hall-seat-type-overlay" role="dialog" aria-modal="true" aria-labelledby="hallDeleteSeatTitle" aria-describedby="hallDeleteSeatDescription" hidden>
+            <div class="hall-single-seat-box">
+                <div class="hall-single-seat-heading">
+                    <h4 id="hallDeleteSeatTitle">Xóa ghế</h4>
+                    <button type="button" class="hall-button hall-button-outline" data-cancel-seat-dialog aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+                <p id="hallDeleteSeatDescription"></p>
+                <p class="hall-data-note">Ghế chỉ được xóa khỏi bản nháp sau khi xác nhận.</p>
+                <div class="hall-single-seat-footer">
+                    <button type="button" id="hallCancelDeleteSeat" class="hall-button hall-button-outline" data-cancel-seat-dialog>HỦY</button>
+                    <button type="button" id="hallConfirmDeleteSeat" class="hall-button hall-button-danger">XÁC NHẬN XÓA</button>
+                </div>
+            </div>
+        </div>
+    }
+</form>

@@ -1,0 +1,139 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model NewsCategoryGetList
+
+<tr class="d-none" aria-hidden="true">
+    <td colspan="8">
+        <input type="hidden" id="hdTotalRecords" value="@(ViewBag.TotalRecords ?? 0)" />
+        <input type="hidden" id="hdPageIndex" value="@(ViewBag.PageIndex ?? 1)" />
+        <input type="hidden" id="hdPageSize" value="@(ViewBag.PageSize ?? 50)" />
+    </td>
+</tr>
+
+@if (!string.IsNullOrWhiteSpace(ViewBag.ErrorMessage as string))
+{
+    <tr>
+        <td colspan="8" class="text-center text-danger p-4">
+            <i class="fas fa-exclamation-circle fa-2x d-block mb-2"></i>
+            @ViewBag.ErrorMessage
+        </td>
+    </tr>
+    return;
+}
+
+@if (Model == null || !Model.NewsCategories.Any())
+{
+    <tr>
+        <td colspan="8" class="text-center text-muted p-4">
+            <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+            Không tìm thấy danh mục nào
+        </td>
+    </tr>
+    return;
+}
+
+@{
+    var pageIndex = ViewBag.PageIndex ?? 1;
+    var pageSize = ViewBag.PageSize ?? 50;
+    var startIndex = (pageIndex - 1) * pageSize;
+}
+
+@foreach (var (item, index) in Model.NewsCategories.Select((value, i) => (value, i)))
+{
+    <tr>
+        @* Cột 1: STT *@
+        <td class="text-center align-middle">@(startIndex + index + 1)</td>
+
+        @* Cột 2: Tên danh mục *@
+        <td class="align-middle">
+            <span class="news-item-name">@item.CategoryName</span>
+        </td>
+
+        @* Cột 3: Tag con *@
+        <td class="text-center align-middle">
+            @{
+                var subTags = (item.SubTags ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            }
+            @if (subTags.Length == 0)
+            {
+                <span class="text-muted">-</span>
+            }
+            else
+            {
+                <div class="news-category-tags">
+                    @foreach (var tag in subTags)
+                    {
+                        <span class="news-category-tag">@tag</span>
+                    }
+                </div>
+            }
+        </td>
+
+        @* Cột 4: Số bài viết *@
+        <td class="text-center align-middle">
+            <span class="badge badge-pill badge-success">@item.ArticleCount bài viết</span>
+        </td>
+
+        @* Cột 5: Trạng thái *@
+        <td class="text-center align-middle">
+            @if (string.Equals(item.Status, "HIDDEN", StringComparison.OrdinalIgnoreCase))
+            {
+                <span class="status-badge badge-inactive">Ẩn</span>
+            }
+            else
+            {
+                <span class="status-badge badge-active">Hiển thị</span>
+            }
+        </td>
+
+        @* Cột 6: Ngày tạo *@
+        <td class="text-center align-middle">
+            @item.CreatedAt.ToString("dd/MM/yyyy")
+        </td>
+
+        @* Cột 7: Người tạo *@
+        <td class="text-center align-middle">
+            @(string.IsNullOrWhiteSpace(item.CreatedBy) ? "-" : item.CreatedBy)
+        </td>
+
+        @* Cột 8: Chức năng *@
+        <td class="text-center align-middle">
+            <div class="action-buttons d-flex justify-content-center">
+                @if (!item.IsProtect)
+                {
+                    @if (string.Equals(item.Status, "HIDDEN", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <button type="button" class="btn cms-table-action cms-action-unlock btn-sm btn-outline-success" title="Hiện danh mục"
+                                onclick="NewsManage.newsCategoryToggleStatus(@item.CategoryID)">
+                            <i class="fas fa-eye"></i>
+                        <span>Hiện</span></button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn cms-table-action cms-action-lock btn-sm btn-outline-secondary" title="Ẩn danh mục"
+                                onclick="NewsManage.newsCategoryToggleStatus(@item.CategoryID)">
+                            <i class="fas fa-eye-slash"></i>
+                        <span>Ẩn</span></button>
+                    }
+
+                    <button type="button" class="btn cms-table-action cms-action-edit btn-sm btn-outline-warning mr-1" title="Chỉnh sửa"
+                            onclick="NewsManage.loadNewsCategory(@item.CategoryID)">
+                        <i class="fas fa-edit"></i>
+                    <span>Sửa</span></button>
+
+                    @if (item.ArticleCount == 0)
+                    {
+                        <button type="button" class="btn cms-table-action cms-action-delete btn-sm btn-outline-danger mr-1" title="Xóa"
+                                onclick="NewsManage.newsCategoryDelete(@item.CategoryID)">
+                            <i class="fas fa-trash-alt"></i>
+                        <span>Xóa</span></button>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted" title="Danh mục được bảo vệ"><i class="fas fa-lock"></i></span>
+                }
+            </div>
+        </td>
+    </tr>
+}

@@ -1,0 +1,1160 @@
+/* Views/BookTicket/_PickSeat.cshtml and the shared booking error dialog in Index.cshtml */
+.book-ticket-page--pick-seat .pick-seat-page {
+    --seat-selection-color: #0aa74e;
+    --seat-unavailable-color: #a1a2a1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 0 48px;
+    color: var(--son-text);
+    font-family: "Manrope", Arial, sans-serif;
+}
+
+.book-ticket-page--pick-seat .pick-seat-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 16px;
+    padding: 16px;
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+    color: var(--son-text);
+}
+
+.book-ticket-page--pick-seat .pick-seat-header__poster {
+    width: 88px;
+    height: 117px;
+    flex: 0 0 88px;
+    object-fit: cover;
+}
+
+.book-ticket-page--pick-seat .pick-seat-header__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.book-ticket-page--pick-seat .pick-seat-header .show-name {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--son-text);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.book-ticket-page--pick-seat .pick-seat-header__meta {
+    display: flex;
+    gap: 24px;
+    font-size: 14px;
+}
+
+.book-ticket-page--pick-seat .pick-seat-header__meta > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.book-ticket-page--pick-seat .pick-seat-header__meta strong {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+}
+
+.book-ticket-page--pick-seat .pick-seat-header__meta > div > span {
+    padding-left: 28px;
+    color: var(--son-muted);
+}
+
+.book-ticket-page--pick-seat .info-time {
+    align-self: flex-end;
+    min-width: 310px;
+    text-align: right;
+}
+
+.book-ticket-page--pick-seat .info-time p {
+    margin: 0;
+    color: var(--son-muted);
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.book-ticket-page--pick-seat .info-time .sale-time {
+    color: var(--son-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.book-ticket-page--pick-seat .box-ticket-container {
+    display: grid;
+    grid-template-columns: minmax(340px, 456px) minmax(0, 1fr);
+    gap: 10px;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.book-ticket-page--pick-seat .sidebar-section,
+.book-ticket-page--pick-seat .seat-map-section {
+    min-width: 0;
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+}
+
+.book-ticket-page--pick-seat .sidebar-section {
+    padding: 16px 32px;
+    color: var(--son-text);
+}
+
+.book-ticket-page--pick-seat .sidebar-section section + section {
+    border-top: 1px solid var(--son-border);
+    margin-top: 24px;
+    padding-top: 24px;
+}
+
+.book-ticket-page--pick-seat .sidebar-section h2 {
+    margin: 0 0 16px;
+    color: var(--son-text);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 28px;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    font-size: 18px;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__month button {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--son-search);
+    cursor: pointer;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__month img { transform: rotate(90deg); }
+.book-ticket-page--pick-seat #seatNextMonth img { transform: rotate(-90deg); }
+
+.book-ticket-page--pick-seat .seat-schedule__dates,
+.book-ticket-page--pick-seat .seat-schedule__times {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__date {
+    display: flex;
+    min-width: 0;
+    min-height: 124px;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 4px;
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+    color: var(--son-text);
+    cursor: pointer;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__date.is-active {
+    border-color: var(--son-accent);
+    background: var(--son-accent);
+    color: #fff;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__date span { font-size: 14px; }
+.book-ticket-page--pick-seat .seat-schedule__date strong { font-size: 28px; font-weight: 800; }
+.book-ticket-page--pick-seat .seat-schedule__date small { color: #3db658; font-size: 12px; }
+.book-ticket-page--pick-seat .seat-schedule__date small::before { content: "• "; }
+.book-ticket-page--pick-seat .seat-schedule__date.is-active small { color: var(--ticket-gold-light); }
+.book-ticket-page--pick-seat .seat-schedule__caption {
+    margin: 16px 0 10px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__times button {
+    min-width: 80px;
+    padding: 10px 6px;
+    border: 1px solid var(--son-accent);
+    border-radius: 8px;
+    background: var(--son-surface);
+    color: var(--son-accent);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.book-ticket-page--pick-seat .seat-schedule__times button.is-active {
+    background: var(--son-accent);
+    color: #fff;
+}
+
+.book-ticket-page--pick-seat .seat-category {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 48px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.book-ticket-page--pick-seat .seat-category:has(input:checked) {
+    background: var(--son-background);
+}
+
+.book-ticket-page--pick-seat .seat-category input {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    margin: 0;
+    appearance: none;
+    background: url("../images/booking/checkbox.svg") center / 32px 32px no-repeat;
+    cursor: pointer;
+}
+.book-ticket-page--pick-seat .seat-category input:checked {
+    background-image: url("../images/booking/checkbox-selected.svg");
+}
+.book-ticket-page--pick-seat .seat-category input:focus-visible {
+    outline: 2px solid var(--son-accent);
+    outline-offset: 2px;
+}
+
+.book-ticket-page--pick-seat .seat-category__dot,
+.book-ticket-page--pick-seat .seat-status__dot {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    border-radius: 50%;
+}
+
+.book-ticket-page--pick-seat .seat-category strong { font-size: 18px; }
+.book-ticket-page--pick-seat .seat-category__price {
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: 18px;
+}
+
+.book-ticket-page--pick-seat .seat-status > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    font-size: 14px;
+    color: var(--son-text);
+}
+
+.book-ticket-page--pick-seat .seat-status__dot { width: 10px; height: 10px; flex-basis: 10px; }
+.book-ticket-page--pick-seat .seat-status__dot--selected { background: var(--seat-selection-color); }
+.book-ticket-page--pick-seat .seat-status__dot--booked { background: var(--seat-unavailable-color); }
+
+.book-ticket-page--pick-seat .seat-map-section {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 0;
+}
+
+.book-ticket-page--pick-seat #map-container {
+    width: 100%;
+    height: 100%;
+    min-height: 630px;
+    aspect-ratio: auto;
+    border: 0;
+}
+
+.book-ticket-page--pick-seat .seat-stage-label {
+    fill: #8d3d25;
+    font-family: "Manrope", Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group.is-filtered {
+    cursor: not-allowed;
+}
+.book-ticket-page--pick-seat #map-container .seat-group.is-filtered:not(.selected):not(.sold):not(.selecting) rect {
+    fill: #626262 !important;
+}
+.book-ticket-page--pick-seat #map-container .seat-group.is-filtered:not(.selected):not(.sold):not(.selecting):hover rect {
+    filter: none;
+    stroke: none;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group.selected rect {
+    fill: var(--seat-selection-color) !important;
+    stroke: none;
+    filter: none;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-selected-icon {
+    display: none;
+    pointer-events: none;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group.selected .seat-selected-icon {
+    display: block;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group.selected .seat-text {
+    visibility: hidden;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group .seat-focus-ring {
+    display: none;
+    fill: none !important;
+    stroke: var(--seat-selection-color);
+    stroke-width: 3px;
+    filter: none;
+    pointer-events: none;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group.is-previewing:not(.sold):not(.selecting):not(.selected) .seat-focus-ring {
+    display: block;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group.is-previewing rect:not(.seat-focus-ring) {
+    stroke: none;
+    filter: none;
+}
+
+.book-ticket-page--pick-seat #map-container .seat-group.sold rect,
+.book-ticket-page--pick-seat #map-container .seat-group.selecting rect {
+    fill: var(--seat-unavailable-color) !important;
+}
+
+.book-ticket-page--pick-seat .seat-map-actions {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.book-ticket-page--pick-seat .seat-map-actions button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff0df;
+    color: var(--son-accent);
+    cursor: pointer;
+}
+.book-ticket-page--pick-seat .seat-map-actions button img { width: 24px; height: 24px; }
+
+.book-ticket-page--pick-seat .seat-popover {
+    position: absolute;
+    z-index: 10;
+    box-sizing: border-box;
+    width: 286px;
+    min-height: 204px;
+    padding: 16px 12px;
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+    color: var(--son-text);
+    box-shadow: 0 8px 24px #00000026;
+}
+.book-ticket-page--pick-seat .seat-popover::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 8px);
+    bottom: -9px;
+    width: 16px;
+    height: 16px;
+    border-right: 1px solid var(--son-border);
+    border-bottom: 1px solid var(--son-border);
+    background: var(--son-surface);
+    transform: rotate(45deg);
+}
+.book-ticket-page--pick-seat .seat-popover--below::after {
+    top: -9px;
+    bottom: auto;
+    transform: rotate(225deg);
+}
+
+.book-ticket-page--pick-seat .seat-popover p { margin: 0 0 8px; }
+.book-ticket-page--pick-seat .seat-popover__type {
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+}
+.book-ticket-page--pick-seat #seatPopoverDot {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+.book-ticket-page--pick-seat .seat-popover__close {
+    float: right;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--son-accent);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+.book-ticket-page--pick-seat .seat-popover__name { display: block; font-size: 36px; }
+.book-ticket-page--pick-seat .seat-popover__price { color: var(--son-text); font-size: 24px; }
+.book-ticket-page--pick-seat .seat-popover__price strong { color: var(--son-accent); }
+.book-ticket-page--pick-seat .seat-popover__book {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--son-brand);
+    color: #fff;
+    cursor: pointer;
+}
+
+.book-ticket-page--pick-seat .seat-popover__book:disabled {
+    cursor: wait;
+    opacity: .75;
+}
+
+.book-ticket-page--pick-seat .seat-popover__book:focus-visible {
+    outline: 2px solid var(--seat-selection-color);
+    outline-offset: 3px;
+}
+
+.book-ticket-page--pick-seat .seat-popover__spinner {
+    display: none;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+}
+
+.book-ticket-page--pick-seat .seat-popover__book[aria-busy="true"] .seat-popover__spinner {
+    display: block;
+    animation: seat-booking-spin .7s linear infinite;
+}
+
+@keyframes seat-booking-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-ticket-page--pick-seat .seat-popover__book[aria-busy="true"] .seat-popover__spinner {
+        animation: none;
+    }
+}
+
+.book-ticket-page--pick-seat .seat-checkout {
+    position: sticky;
+    z-index: 20;
+    bottom: 0;
+    margin-top: 10px;
+    padding: 24px 40px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #950810, #700d0c);
+    color: #fff;
+    box-shadow: 0 -8px 24px #0002;
+}
+
+.book-ticket-page--pick-seat .seat-checkout h2 {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.book-ticket-page--pick-seat #selected-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: calc(100% + 24px);
+    max-height: 168px;
+    padding-right: 16px;
+    overflow-y: auto;
+}
+
+.book-ticket-page--pick-seat #selected-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.book-ticket-page--pick-seat #selected-list::-webkit-scrollbar-track {
+    border-radius: 8px;
+    background: #ffffff4d;
+}
+
+.book-ticket-page--pick-seat #selected-list::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    background: var(--ticket-gold-light);
+}
+
+@supports (-moz-appearance: none) {
+    .book-ticket-page--pick-seat #selected-list {
+        scrollbar-color: var(--ticket-gold-light) #ffffff4d;
+        scrollbar-width: thin;
+    }
+}
+
+.book-ticket-page--pick-seat .ticket-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #ffffff1a;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.book-ticket-page--pick-seat .ticket-item__dot {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+}
+.book-ticket-page--pick-seat .ticket-item__name { font-weight: 700; }
+.book-ticket-page--pick-seat .ticket-item__type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book-ticket-page--pick-seat .ticket-item__price {
+    margin-left: auto;
+    color: var(--ticket-gold-light);
+    white-space: nowrap;
+    font-weight: 700;
+}
+.book-ticket-page--pick-seat .ticket-item .close {
+    margin: 0 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+}
+.book-ticket-page--pick-seat .empty-seat-message {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #fff;
+    text-align: left;
+}
+.book-ticket-page--pick-seat .seat-checkout__bottom {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 16px;
+}
+.book-ticket-page--pick-seat #total-price {
+    color: var(--ticket-gold-light);
+    font-size: 36px;
+    font-weight: 800;
+}
+.book-ticket-page--pick-seat #btnStepNext {
+    flex: 0 0 274px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--ticket-gold-light);
+    color: var(--son-text);
+    font-size: 14px;
+}
+.book-ticket-page--pick-seat #btnStepNext:disabled { opacity: .55; }
+.book-ticket-page--pick-seat .seat-back {
+    margin-top: 16px;
+    border: 0;
+    background: none;
+    color: var(--son-accent);
+    cursor: pointer;
+}
+
+.booking-error-overlay {
+    position: fixed;
+    z-index: 1100;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #0008;
+}
+.booking-error-overlay[hidden],
+.book-ticket-page--pick-seat .seat-popover[hidden] {
+    display: none;
+}
+.booking-error-dialog {
+    position: relative;
+    box-sizing: border-box;
+    width: min(600px, 100%);
+    min-height: 237px;
+    padding: 32px 64px;
+    border-radius: 12px;
+    border-left: 1px solid var(--son-border);
+    background: var(--son-background);
+    color: var(--son-text);
+    text-align: center;
+    box-shadow: 0 8px 24px #0003;
+    overflow: hidden;
+}
+.booking-error-dialog::before {
+    content: "";
+    position: absolute;
+    right: -135px;
+    bottom: -44px;
+    width: 447px;
+    height: 298px;
+    background: url("../images/booking/seat-limit-brush.png") center / contain no-repeat;
+    opacity: .5;
+    pointer-events: none;
+}
+.booking-error-dialog > button {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.booking-error-dialog > button img { display: block; }
+.booking-error-dialog__icon {
+    position: relative;
+    display: block;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 16px;
+}
+.booking-error-dialog h2 {
+    position: relative;
+    margin: 0 0 8px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 30px;
+    line-height: 45px;
+}
+.booking-error-dialog p { position: relative; margin: 0; color: var(--son-muted); font-size: 16px; line-height: 24px; }
+
+@media (max-width: 900px) {
+    .book-ticket-page--pick-seat .pick-seat-page { padding-inline: 16px; }
+    .book-ticket-page--pick-seat .box-ticket-container { grid-template-columns: minmax(280px, 38%) minmax(0, 1fr); }
+    .book-ticket-page--pick-seat .sidebar-section { padding: 16px; }
+    .book-ticket-page--pick-seat .info-time { min-width: 230px; }
+}
+
+@media (max-width: 680px) {
+    .book-ticket-page--pick-seat .pick-seat-header { flex-wrap: wrap; }
+    .book-ticket-page--pick-seat .pick-seat-header .show-name { font-size: 28px; }
+    .book-ticket-page--pick-seat .pick-seat-header__meta { flex-direction: column; gap: 8px; }
+    .book-ticket-page--pick-seat .info-time { width: 100%; text-align: left; }
+    .book-ticket-page--pick-seat .box-ticket-container { grid-template-columns: 1fr; }
+    .book-ticket-page--pick-seat .seat-category { gap: 8px; }
+    .book-ticket-page--pick-seat .seat-category input { width: 28px; height: 28px; flex-basis: 28px; background-size: 28px 28px; }
+    .book-ticket-page--pick-seat .seat-category strong { min-width: 0; font-size: 16px; }
+    .book-ticket-page--pick-seat .seat-category__price { font-size: 14px; }
+    .book-ticket-page--pick-seat #map-container { min-height: 440px; }
+    .book-ticket-page--pick-seat .seat-checkout { padding: 16px; }
+    .book-ticket-page--pick-seat #selected-list {
+        grid-template-columns: 1fr;
+        width: 100%;
+        padding-right: 0;
+    }
+    .book-ticket-page--pick-seat #total-price { font-size: 28px; }
+    .book-ticket-page--pick-seat #btnStepNext { flex-basis: 140px; }
+    .booking-error-dialog { padding: 32px 24px; }
+    .booking-error-dialog h2 { font-size: 26px; line-height: 1.25; }
+    .book-ticket-page--pick-seat #btnStepNext {
+        background: var(--ticket-gold-light) !important;
+        color: var(--son-text) !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .book-ticket-page--pick-seat .pick-seat-page {
+        padding: 24px 16px 40px;
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header {
+        display: grid;
+        grid-template-columns: 102px minmax(0, 1fr);
+        align-items: center;
+        gap: 24px 16px;
+        margin-bottom: 8px;
+        padding: 15px;
+        background: var(--son-surface);
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header__poster {
+        width: 102px;
+        height: 136px;
+        border-radius: 4px;
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header .show-name {
+        margin-bottom: 8px;
+        font-size: 18px;
+        line-height: 22px;
+        overflow-wrap: anywhere;
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header__meta {
+        font-size: 14px;
+        line-height: 24px;
+        color: var(--son-text);
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header__meta img {
+        flex: none;
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header__meta > div > span {
+        color: var(--son-text);
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header__meta > div:first-child img {
+        content: url("../images/booking/mobile-seat-calendar.svg");
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header__meta > div:last-child img {
+        content: url("../images/booking/mobile-seat-place.svg");
+    }
+
+    .book-ticket-page--pick-seat .info-time {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .book-ticket-page--pick-seat .info-time p:last-child {
+        text-align: right;
+    }
+
+    .book-ticket-page--pick-seat .info-time .sale-time {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        gap: 4px;
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .book-ticket-page--pick-seat .info-time p:last-child .sale-time {
+        justify-content: flex-start;
+    }
+
+    .book-ticket-page--pick-seat .box-ticket-container {
+        gap: 8px;
+        padding: 0;
+    }
+
+    .book-ticket-page--pick-seat .sidebar-section {
+        padding: 16px;
+        background: var(--son-surface);
+    }
+
+    .book-ticket-page--pick-seat .sidebar-section h2 {
+        margin-bottom: 8px;
+        font-size: 18px;
+        line-height: 26px;
+    }
+
+    .book-ticket-page--pick-seat .sidebar-section section + section {
+        margin-top: 16px;
+        padding-top: 16px;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__month {
+        margin-bottom: 8px;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__month img {
+        content: url("../images/booking/mobile-pick-date-arrow.svg");
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__date {
+        min-height: 97px;
+        padding: 8px 4px;
+        font-family: inherit;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__date span {
+        font-weight: 400;
+        line-height: 24px;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__date strong {
+        padding-block: 1px;
+        font-size: 20px;
+        line-height: 25px;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__date small {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+        font-weight: 700;
+        line-height: 24px;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__date small::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        background: url("../images/booking/mobile-date-available.svg") center / 5px 5px no-repeat;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__date.is-active small::before {
+        background-image: url("../images/booking/mobile-date-selected.svg");
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__caption {
+        margin: 4px 0 10px;
+        line-height: 24px;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__times {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .book-ticket-page--pick-seat .seat-schedule__times button {
+        min-height: 41px;
+        font: 500 14px/19px "Inter", "Manrope", Arial, sans-serif;
+    }
+
+    .book-ticket-page--pick-seat .seat-category {
+        gap: 10px;
+        min-height: 34px;
+        padding: 4px 8px;
+    }
+
+    .book-ticket-page--pick-seat .seat-category:has(input:checked) {
+        background: transparent;
+    }
+
+    .book-ticket-page--pick-seat .seat-category input {
+        width: 26px;
+        height: 26px;
+        flex-basis: 26px;
+        margin-right: 6px;
+        background: url("../images/booking/mobile-seat-checkbox.svg") center / 26px 26px no-repeat;
+    }
+
+    .book-ticket-page--pick-seat .seat-category input:checked {
+        background-image: url("../images/booking/mobile-seat-checkbox-selected.svg");
+    }
+
+    .book-ticket-page--pick-seat .seat-category strong {
+        font-size: 14px;
+        line-height: 24px;
+    }
+
+    .book-ticket-page--pick-seat .seat-category__price {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 24px;
+    }
+
+    .book-ticket-page--pick-seat .seat-status > div {
+        gap: 10px;
+        margin: 4px 0 0;
+        line-height: 24px;
+    }
+
+    .book-ticket-page--pick-seat .seat-status__dot {
+        width: 16px;
+        height: 16px;
+        flex-basis: 16px;
+    }
+
+    .book-ticket-page--pick-seat .seat-map-section {
+        height: 527px;
+        background: var(--son-surface);
+    }
+
+    .book-ticket-page--pick-seat #map-container {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .book-ticket-page--pick-seat #map-container .seat-group.is-filtered:not(.selected):not(.sold):not(.selecting) rect {
+        fill: var(--seat-unavailable-color) !important;
+    }
+
+    .book-ticket-page--pick-seat .seat-map-actions {
+        top: 19px;
+        right: 19px;
+        gap: 10px;
+    }
+
+    .book-ticket-page--pick-seat .seat-map-actions button {
+        border: 1px solid var(--son-surface);
+        background: var(--son-search);
+    }
+
+    .book-ticket-page--pick-seat #seatZoomIn img {
+        content: url("../images/booking/mobile-seat-zoom-plus.svg");
+    }
+
+    .book-ticket-page--pick-seat #seatZoomOut img {
+        content: url("../images/booking/mobile-seat-zoom-minus.svg");
+    }
+
+    .book-ticket-page--pick-seat #seatZoomReset img {
+        content: url("../images/booking/mobile-seat-zoom-reset.svg");
+    }
+
+    .book-ticket-page--pick-seat .seat-popover {
+        width: min(286px, calc(100% - 16px));
+        padding: 15px 11px;
+        background: var(--son-surface);
+    }
+
+    .book-ticket-page--pick-seat .seat-popover__type {
+        padding-right: 24px;
+        font-size: 18px;
+        line-height: 25px;
+    }
+
+    .book-ticket-page--pick-seat .seat-popover__type strong {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .book-ticket-page--pick-seat #seatPopoverDot {
+        flex: 0 0 16px;
+    }
+
+    .book-ticket-page--pick-seat .seat-popover p {
+        margin-bottom: 4px;
+    }
+
+    .book-ticket-page--pick-seat .seat-popover__name {
+        margin-bottom: 4px;
+        line-height: 49px;
+    }
+
+    .book-ticket-page--pick-seat .seat-popover__price {
+        margin-bottom: 16px;
+        font-size: 24px;
+        line-height: 33px;
+    }
+
+    .book-ticket-page--pick-seat .seat-popover__close {
+        position: absolute;
+        top: 16px;
+        right: 12px;
+        background: url("../images/booking/mobile-seat-popover-close.svg") center / 24px 24px no-repeat;
+    }
+
+    .book-ticket-page--pick-seat .seat-popover__close span {
+        visibility: hidden;
+    }
+
+    .book-ticket-page--pick-seat .seat-popover__book {
+        font: 500 14px/19px "Inter", "Manrope", Arial, sans-serif;
+    }
+
+    .book-ticket-page--pick-seat .seat-checkout {
+        position: relative;
+        bottom: auto;
+        margin-top: 8px;
+        padding: 24px 16px;
+        box-shadow: none;
+    }
+
+    .book-ticket-page--pick-seat .seat-checkout h2 {
+        margin-bottom: 8px;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 27px;
+    }
+
+    .book-ticket-page--pick-seat #selected-list {
+        gap: 8px;
+        max-height: 121px;
+    }
+
+    .book-ticket-page--pick-seat .empty-seat-message {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 19px;
+    }
+
+    .book-ticket-page--pick-seat .ticket-item {
+        min-height: 35px;
+        padding: 8px 16px;
+        font-size: 14px;
+        line-height: 19px;
+    }
+
+    .book-ticket-page--pick-seat .ticket-item__dot {
+        width: 10px;
+        height: 10px;
+        flex-basis: 10px;
+    }
+
+    .book-ticket-page--pick-seat .ticket-item__type {
+        display: none;
+    }
+
+    .book-ticket-page--pick-seat .ticket-item .close {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        margin-left: 22px;
+        background: url("../images/booking/mobile-seat-remove.svg") center / 16px 16px no-repeat;
+        font-size: 0;
+    }
+
+    .book-ticket-page--pick-seat .seat-checkout__bottom {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .book-ticket-page--pick-seat #total-price {
+        display: block;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 36px;
+    }
+
+    .book-ticket-page--pick-seat #btnStepNext {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        max-width: none;
+        height: 44px;
+        min-height: 44px;
+        padding: 8px 16px;
+        background: var(--ticket-gold-light) !important;
+        color: var(--ticket-wine-dark) !important;
+        font: 700 14px/26px "Manrope", Arial, sans-serif;
+    }
+
+    .book-ticket-page--pick-seat #btnStepNext span {
+        width: 16px;
+        height: 16px;
+        background: url("../images/booking/mobile-seat-next.svg") center / 16px 16px no-repeat;
+        font-size: 0;
+    }
+
+    .book-ticket-page--pick-seat #btnStepNext:disabled {
+        background: rgba(244, 197, 66, .5) !important;
+        opacity: 1;
+    }
+
+    .book-ticket-page--pick-seat .seat-back {
+        display: none;
+    }
+
+    .book-ticket-page--pick-seat .step-outer[data-step="1"] .number {
+        font-size: 0 !important;
+    }
+
+    .book-ticket-page--pick-seat .step-outer[data-step="1"] .number::before {
+        display: none;
+    }
+
+    .book-ticket-page--pick-seat .step-outer[data-step="1"] .number::after {
+        content: "";
+        width: 15px;
+        height: 11.5894px;
+        background: url("../images/booking/mobile-step-completed.svg") center / 15px 11.5894px no-repeat;
+    }
+
+    .book-ticket-page--pick-seat.book-ticket-page--seat-map-focus .booking-info-hero,
+    .book-ticket-page--pick-seat.book-ticket-page--seat-map-focus > .container,
+    .book-ticket-page--seat-map-focus .pick-seat-header,
+    .book-ticket-page--seat-map-focus .sidebar-section {
+        display: none;
+    }
+
+    body:has(.book-ticket-page--pick-seat) .booking-error-overlay {
+        padding: 16px;
+    }
+
+    body:has(.book-ticket-page--pick-seat) .booking-error-dialog {
+        min-height: 224px;
+        padding: 32px 24px;
+    }
+
+    body:has(.book-ticket-page--pick-seat) .booking-error-dialog > button {
+        display: none;
+    }
+
+    body:has(.book-ticket-page--pick-seat) .booking-error-dialog__icon {
+        content: url("../images/booking/mobile-seat-limit.svg");
+    }
+
+    body:has(.book-ticket-page--pick-seat) .booking-error-dialog h2 {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 32px;
+        text-transform: uppercase;
+    }
+
+    body:has(.book-ticket-page--pick-seat) .booking-error-dialog p {
+        font: 400 14px/24px "Manrope", Arial, sans-serif;
+    }
+}
+
+@media (max-width: 400px) {
+    .book-ticket-page--pick-seat .pick-seat-header {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 16px 12px;
+        padding: 12px;
+    }
+
+    .book-ticket-page--pick-seat .pick-seat-header__poster {
+        width: 76px;
+        height: auto;
+        aspect-ratio: 3 / 4;
+    }
+
+    .book-ticket-page--pick-seat .seat-category {
+        gap: 6px;
+        padding-inline: 0;
+    }
+
+    .book-ticket-page--pick-seat .seat-category input {
+        margin-right: 2px;
+    }
+}

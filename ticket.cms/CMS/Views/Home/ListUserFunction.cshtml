@@ -1,0 +1,55 @@
+@using CMS.Helpers
+@using DataAccess.AdminAPI.DTO;
+@model List<UserFunction>
+<table class="table table-hover table-striped table-sm m-0 text-center">
+    <thead class="bg-light">
+        <tr>
+            <th class="align-middle border-top-0">Mã User</th>
+            <th class="align-middle border-top-0">Tên User</th>
+            <th class="align-middle text-left border-top-0">Tên chức năng</th>
+            <th class="align-middle border-top-0">Xem</th>
+            <th class="align-middle border-top-0">Thêm</th>
+            <th class="align-middle border-top-0">Sửa</th>
+            <th class="align-middle border-top-0">Xóa</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Count > 0)
+        {
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td class="align-middle">@user.UserID</td>
+                    <td class="align-middle">@user.UserName</td>
+                    <td class="align-middle text-left" data-id-function="@user.FunctionID">@user.FunctionName</td>
+                    <td class="align-middle">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="chk_view_@user.UserID" checked>
+                            <label class="custom-control-label" for="chk_view_@user.UserID"></label>
+                        </div>
+                    </td>
+                    <td class="align-middle">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="chk_add_@user.UserID" @(user.IsInsert ? "checked" : "")>
+                            <label class="custom-control-label" for="chk_add_@user.UserID"></label>
+                        </div>
+                    </td>
+                    <td class="align-middle">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="chk_edit_@user.UserID" @(user.IsUpdate ? "checked" : "")>
+                            <label class="custom-control-label" for="chk_edit_@user.UserID"></label>
+                        </div>
+                    </td>
+                    <td class="align-middle">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="chk_del_@user.UserID" @(user.IsDelete ? "checked" : "")>
+                            <label class="custom-control-label" for="chk_del_@user.UserID"></label>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+        
+        
+    </tbody>
+</table>

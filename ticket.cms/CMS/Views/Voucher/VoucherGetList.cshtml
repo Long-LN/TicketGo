@@ -1,0 +1,161 @@
+@model APIClient.Ticket.Admin.Models.ClientResponse.TicketAPIsAdmin.VoucherGetListResponse
+
+<div class="table-responsive" style="overflow-x: auto; max-width: 100%;">
+    <table id="voucherTable" style="white-space: nowrap;">
+        <thead>
+            <tr class="text-center">
+                <th style="width: 45px;">STT</th>
+                <th style="text-align: left;">TÊN CHƯƠNG TRÌNH</th>
+                <th>MÃ VOUCHER</th>
+                <th>THỜI GIAN ÁP DỤNG</th>
+                <th>LOẠI GIẢM GIÁ</th>
+                <th style="text-align: right;">GIÁ TRỊ</th>
+                <th style="text-align: right;">ĐƠN TỐI THIỂU</th>
+                <th style="text-align: right;">MỨC GIẢM TỐI ĐA</th>
+                <th>TỔNG SỐ LƯỢNG</th>
+                <th>LIMIT/NGÀY</th>
+                <th style="text-align: left;">ĐỐI TƯỢNG</th>
+                <th>TRẠNG THÁI</th>
+                <th>HIỂN THỊ</th>
+                <th>NGƯỜI TẠO</th>
+                <th style="width: 90px;">CHỨC NĂNG</th>
+            </tr>
+        </thead>
+        <tbody class="text-center" id="voucherTableBody">
+            @if (Model != null && Model.Vouchers != null && Model.Vouchers.Count > 0)
+            {
+                foreach (var item in Model.Vouchers)
+                {
+                    <tr data-status="@item.Status">
+                        <td>@item.STT</td>
+                        <td style="text-align: left;">
+                            <b style="color: var(--cms-gold-text);">@item.VoucherName</b>
+                        </td>
+                        <td>
+                            <span class="voucher-code-badge">@item.VoucherCode</span>
+                        </td>
+                        <td>
+                            @(item.StartTime.ToString("dd/MM") == item.EndTime.ToString("dd/MM") ? item.StartTime.ToString("dd/MM/yyyy") : (item.StartTime.ToString("dd/MM") + " - " + item.EndTime.ToString("dd/MM/yyyy")))
+                        </td>
+                        <td>
+                            @(item.DiscountType == "PERCENT" ? "Giảm theo %" : "Giảm theo số tiền")
+                        </td>
+                        <td style="text-align: right;">
+                            @if (item.DiscountType == "PERCENT")
+                            {
+                                <b style="color: var(--cms-success);">@item.DiscountValue%</b>
+                            }
+                            else
+                            {
+                                <b style="color: var(--cms-success);">@item.DiscountValue.ToString("N0") đ</b>
+                            }
+                        </td>
+                        <td style="text-align: right;">
+                            @(item.MinOrderAmount.HasValue && item.MinOrderAmount.Value > 0 ? item.MinOrderAmount.Value.ToString("N0") + " đ" : "—")
+                        </td>
+                        <td style="text-align: right;">
+                            @if (item.DiscountType == "FIXED_AMOUNT")
+                            {
+                                @(item.DiscountValue > 0 ? item.DiscountValue.ToString("N0") + " đ" : "—")
+                            }
+                            else
+                            {
+                                @(item.MaxDiscountAmount.HasValue && item.MaxDiscountAmount.Value > 0 ? item.MaxDiscountAmount.Value.ToString("N0") + " đ" : "—")
+                            }
+                        </td>
+                        <td>
+                            @(item.TotalQuantity > 0 ? item.TotalQuantity.ToString("N0") + " mã" : "Không giới hạn")
+                        </td>
+                        <td>
+                            @(item.DailyLimit.HasValue && item.DailyLimit.Value > 0 ? item.DailyLimit.Value.ToString("N0") + " mã" : "—")
+                        </td>
+                        <td style="text-align: left;">
+                            <span style="font-size: 0.85rem; color: var(--cms-muted);">
+                                @(item.TargetAudience == "CUSTOM_LIST" ? "Theo danh sách" : "Tất cả tài khoản")
+                            </span>
+                        </td>
+                        <td>
+                            @{
+                                string pillClass;
+                                string pillStyle = "";
+                                switch (item.Status)
+                                {
+                                    case "ACTIVE":
+                                    case "ONGOING":
+                                        pillClass = "active";
+                                        break;
+                                    case "INACTIVE":
+                                    case "EXPIRED":
+                                    case "DEPLETED":
+                                    case "ENDED":
+                                        pillClass = "locked";
+                                        break;
+                                    case "UPCOMING":
+                                        pillClass = "pending";
+                                        break;
+                                    default:
+                                        pillClass = "pending";
+                                        break;
+                                }
+                            }
+                            <span class="status-pill @pillClass" style="@pillStyle">@item.StatusLabel</span>
+                        </td>
+                        <td>
+                            @if (item.IsVisible > 0)
+                            {
+                                <i class="fas fa-check-circle" style="color: var(--cms-success); font-size: 1.1rem;" title="Hiển thị"></i>
+                            }
+                            else
+                            {
+                                <i class="fas fa-times-circle" style="color: var(--cms-danger); font-size: 1.1rem;" title="Ẩn"></i>
+                            }
+                        </td>
+                        <td>@item.CreatedBy</td>
+                        <td>
+                            <div class="voucher-action-col">
+                                @if (item.CanEdit == "1")
+                                {
+                                    <button class="btn-tbl-action btn-tbl-edit" onclick="openAddVoucherModal(true, '@item.VoucherID')">
+                                        <i class="fas fa-pen"></i> Sửa
+                                    </button>
+                                }
+                                @if (item.CanViewStats == "1")
+                                {
+                                    <button class="btn-tbl-action btn-tbl-view" onclick="openVoucherStatsModal('@item.VoucherID', '@item.VoucherCode')">
+                                        <i class="fas fa-eye"></i> Xem
+                                    </button>
+                                }
+                                @if (item.CanStop == "1")
+                                {
+                                    <button class="btn-tbl-action btn-tbl-orange" onclick="confirmStopVoucher(this, '@item.VoucherID')">
+                                        <i class="fas fa-stop-circle"></i> Dừng
+                                    </button>
+                                }
+                                @if (item.CanDelete == "1")
+                                {
+                                    <button class="btn-tbl-action btn-tbl-delete" onclick="confirmDeleteVoucher(this, '@item.VoucherID')">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="15" style="padding: 30px; font-style: italic; color: var(--cms-muted);">
+                        <i class="fas fa-inbox" style="font-size: 1.5rem; display: block; margin-bottom: 8px;"></i>
+                        Không tìm thấy mã giảm giá nào
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+    if (typeof TableRenderer !== 'undefined') {
+        TableRenderer.renderPagination(@(Model?.TotalRecords ?? 0), @(ViewBag.PageIndex ?? 1), @(ViewBag.PageSize ?? 20), "#voucherPaginationContainer", "changeVoucherPage");
+    }
+</script>

@@ -1,0 +1,120 @@
+@model CMS.Models.ManageUserListViewModel
+@using System.Globalization
+@using CMS.Helpers
+@using Lib.Utils
+@{
+    var totalPages = Model.PageSize > 0 ? (int)Math.Ceiling((double)Model.TotalRecords / Model.PageSize) : 0;
+}
+
+<div class="table-responsive">
+    <table class="custom-admin-table" id="customerTable">
+        <thead>
+            <tr>
+                <th style="width: 50px; text-align: center;">STT</th>
+                <th style="text-align: left;">HỌ VÀ TÊN</th>
+                <th style="text-align: left;">EMAIL</th>
+                <th style="text-align: center;">SỐ ĐIỆN THOẠI</th>
+                <th style="text-align: center;">GIỚI TÍNH</th>
+                <th style="text-align: center;">NGÀY SINH</th>
+                <th style="text-align: center;">TỔNG SỐ ĐƠN</th>
+                <th style="text-align: center;">TỔNG CHI TIÊU</th>
+                <th style="text-align: center;">GIỚI HẠN MUA 1 LẦN</th>
+                <th style="text-align: center;">TRẠNG THÁI</th>
+                <th style="width: 320px; text-align: center;">THAO TÁC</th>
+            </tr>
+        </thead>
+        <tbody id="customerTableBody">
+            @if (Model.Users != null && Model.Users.Count > 0)
+            {
+                @for (var i = 0; i < Model.Users.Count; i++)
+                {
+                    var user = Model.Users[i];
+                    var stt = (Model.PageIndex - 1) * Model.PageSize + i + 1;
+                    var genderText = !string.IsNullOrEmpty(user.GenderName) ? user.GenderName : (user.Gender == 0 ? "Nữ" : user.Gender == 2 || user.Gender == 3 ? "Khác" : "Nam");
+                    var dobText = user.DoB.HasValue ? user.DoB.Value.ToString("dd/MM/yyyy") : "-";
+                    var userStatus = user.UserStatus ?? 0;
+                    var active = userStatus == 1;
+                    var locked = userStatus == -2;
+                    var statusClass = !string.IsNullOrEmpty(user.StatusCode) ? user.StatusCode.ToLower() : (active ? "active" : locked ? "locked" : "pending");
+                    var statusText = !string.IsNullOrEmpty(user.StatusName) ? user.StatusName : (active ? "Hoạt động" : locked ? "Bị khóa" : "Không hoạt động");
+                    var hasLimit = user.MaxTicketPerOrder.HasValue && user.MaxTicketPerOrder.Value > 0;
+                    var limitType = !string.IsNullOrEmpty(user.LimitType) ? user.LimitType : (hasLimit ? "LIMITED" : "UNLIMITED");
+                    var limitVal = !string.IsNullOrEmpty(user.LimitValue) ? user.LimitValue : (user.MaxTicketPerOrder?.ToString() ?? "");
+
+                    <tr data-user-id="@user.UserId" data-status="@statusClass" data-limit-type="@limitType" data-limit-val="@limitVal" data-created="@(user.CreateAt?.ToString("yyyy-MM-dd") ?? "")">
+                        <td style="text-align: center;">@stt</td>
+                        <td style="text-align: left;"><b class="cust-name">@user.Fullname</b></td>
+                        <td style="text-align: left;" class="cust-email">@user.Email</td>
+                        <td style="text-align: center;"><b class="cust-phone">@user.Phone</b></td>
+                        <td style="text-align: center;" class="cust-gender">@genderText</td>
+                        <td style="text-align: center;" class="cust-dob">@dobText</td>
+                        <td style="text-align: center;">@(user.TotalOrders ?? 0)</td>
+                        <td style="text-align: center;">@((user.TotalSpent ?? 0).ToString("N0")) đ</td>
+                        <td style="text-align: center;" class="cust-limit-cell">
+                            @if (hasLimit)
+                            {
+                                <span class="badge-limit">@(!string.IsNullOrEmpty(user.LimitBadgeText) ? user.LimitBadgeText : (user.MaxTicketPerOrder?.ToString() ?? "0") + " vé")</span>
+                            }
+                            else
+                            {
+                                <span class="badge-limit-unlimited">@(!string.IsNullOrEmpty(user.LimitBadgeText) ? user.LimitBadgeText : "Không giới hạn")</span>
+                            }
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="status-pill @statusClass">@statusText</span>
+                        </td>
+                        <td style="text-align: center; white-space: nowrap;">
+                            <button type="button" class="btn-tbl-action btn-tbl-view" onclick="userManagerOpenInfo(@user.UserId)">
+                                <i class="fas fa-eye"></i> Xem
+                            </button>
+                            <button type="button" class="btn-tbl-action btn-tbl-edit" onclick="userManagerOpenUpdate(@user.UserId)">
+                                <i class="fas fa-pen"></i> Sửa
+                            </button>
+                            <button type="button" class="btn-tbl-action btn-tbl-password" onclick="userManagerOpenResetPassword(@user.UserId)">
+                                <i class="fas fa-key"></i> Đổi MK
+                            </button>
+                            @if (active)
+                            {
+                                <button type="button" class="btn-tbl-action btn-tbl-lock" onclick="userManagerChangeStatus(@user.UserId, -2)">
+                                    <i class="fas fa-lock"></i> Khóa
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-tbl-action btn-tbl-unlock" onclick="userManagerChangeStatus(@user.UserId, 1)">
+                                    <i class="fas fa-lock-open"></i> Mở khóa
+                                </button>
+                            }
+                            <button type="button" class="btn-tbl-action btn-tbl-delete" onclick="userManagerDelete(@user.UserId)">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" style="text-align: center; color: var(--cms-muted); padding: 30px 10px;">
+                        <i class="fas fa-info-circle" style="margin-right: 5px;"></i> Không có dữ liệu khách hàng
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <div class="d-flex justify-content-center mt-3 mb-3">
+        <ul class="pagination pagination-sm mb-0">
+            @for (var p = 1; p <= totalPages; p++)
+            {
+                var activeClass = p == Model.PageIndex ? "active" : "";
+                <li class="page-item @activeClass">
+                    <a class="page-link" href="javascript:void(0)" onclick="userManagerGoToPage(@p)">@p</a>
+                </li>
+            }
+        </ul>
+    </div>
+}

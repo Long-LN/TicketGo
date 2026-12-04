@@ -1,0 +1,114 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model CapabilityGetDetail
+
+@{
+    var info = (Model != null && Model.CapabilityInfo != null)
+        ? Model.CapabilityInfo
+        : new CapabilityInfo();
+    var hasIcon = !string.IsNullOrWhiteSpace(info.Icon);
+    var usedPositions = ViewBag.UsedPositions as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var maxPosition = 10;
+    var isFull = info.CapabilityID <= 0;
+    for (var p = 1; p <= maxPosition; p++)
+    {
+        if (!usedPositions.ContainsKey(p))
+        {
+            isFull = false;
+        }
+    }
+}
+
+<form id="formCapability">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="hfCapabilityID" value="@info.CapabilityID" />
+    <input type="hidden" id="hfCapabilityIcon" value="@info.Icon" />
+    <input type="hidden" id="hfImageRootUrl" value="@ViewBag.ImageRootUrl" />
+
+    <div class="modal-header">
+        <h5 class="modal-title">
+            @if (info.CapabilityID > 0)
+            {
+                <i class="fas fa-edit"></i> <text>Chỉnh sửa thông tin</text>
+            }
+            else
+            {
+                <i class="fas fa-award"></i> <text>Thêm mới năng lực &amp; chứng chỉ</text>
+            }
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+        @if (isFull)
+        {
+            <div class="alert alert-warning">Đã đủ @maxPosition vị trí. Vui lòng sửa hoặc xóa năng lực hiện có.</div>
+        }
+
+        <div class="form-group">
+            <label for="ddlCapabilityPosition">Chọn vị trí (thứ tự hiển thị) <span class="text-danger">*</span></label>
+            <div class="capability-position-select">
+                <select id="ddlCapabilityPosition" class="form-control select2">
+                    <option value="0">Chọn vị trí</option>
+                    @for (var position = 1; position <= maxPosition; position++)
+                    {
+                        var isSelected = info.Position == position;
+                        var isUsed = usedPositions.ContainsKey(position);
+                        var optionText = "Vị trí " + position;
+                        if (isUsed)
+                        {
+                            optionText = optionText + " — đã có: " + usedPositions[position];
+                        }
+                        <option value="@position" selected="@isSelected" disabled="@isUsed">@optionText</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtCapabilityTitle">Tiêu đề <span class="text-danger">*</span></label>
+            <input type="text" id="txtCapabilityTitle" class="form-control" maxlength="200" value="@info.Title" placeholder="VD: Chứng Nhận Thương Hiệu Quốc Gia 2026" />
+        </div>
+
+        <div class="form-group">
+            <label for="txtCapabilityDescription">Nội dung</label>
+            <textarea id="txtCapabilityDescription" class="form-control" rows="3" maxlength="2000" placeholder="Nhập nội dung mô tả chi tiết năng lực / bảo chứng uy tín...">@info.Description</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="txtCapabilityLinkCta">Link URL CTA</label>
+            <input type="text" id="txtCapabilityLinkCta" class="form-control" maxlength="500" value="@info.LinkCta" placeholder="VD: https://localhost/nang-luc/thuong-hieu-tieu-bieu" />
+        </div>
+
+        <div class="form-group mb-0">
+            <label>Tải lên ảnh đại diện</label>
+            <div class="capability-upload">
+                <button type="button" class="btn capability-upload-btn" onclick="$('#fileCapabilityIcon').click()">
+                    <i class="fas fa-upload"></i> Tải ảnh đại diện
+                </button>
+                <input type="file" class="d-none" id="fileCapabilityIcon" accept=".png,.jpg,.jpeg,.svg" onchange="CapabilityManage.uploadImage(this, 'Capability', '#hfCapabilityIcon', '#imgCapabilityPreview', '#capabilityPreviewContainer', '#capabilityEmptyPreview')">
+                <span class="capability-file-name">Chưa chọn file nào</span>
+            </div>
+            <div class="capability-icon-preview" id="capabilityPreviewContainer" style="@(hasIcon ? string.Empty : "display:none;")">
+                <img src="@info.Icon" id="imgCapabilityPreview" alt="Ảnh đại diện" />
+            </div>
+            <div id="capabilityEmptyPreview" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn" data-dismiss="modal">Hủy bỏ</button>
+        <button type="button" class="btn btn-primary" disabled="@isFull" onclick="CapabilityManage.saveCapability(@info.CapabilityID)">Lưu năng lực</button>
+    </div>
+</form>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#ddlCapabilityPosition').select2({
+            theme: 'bootstrap4',
+            width: '100%',
+            dropdownParent: $('#capabilityModal')
+        });
+    });
+</script>

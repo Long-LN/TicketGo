@@ -1,0 +1,16 @@
+@model WEB.Ticket.Models.CareerApplicationFormViewModel
+@{
+    ViewData["Title"] = "Đăng ký ứng tuyển";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "internal-careers-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/internal-careers.css" asp-append-version="true" />
+}
+<main id="main-content" class="career-page">
+    @await Html.PartialAsync("_ApplicationForm", Model)
+    <p class="son-container"><a href="~/tuyen-dung">Quay lại danh sách vị trí tuyển dụng</a></p>
+</main>
+@section Scripts {
+    <script src="~/js/internal-careers.js" asp-append-version="true" defer></script>
+}

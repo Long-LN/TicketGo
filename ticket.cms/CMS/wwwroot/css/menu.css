@@ -1,0 +1,30 @@
+body .main-sidebar .brand-link.cms-brand-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+    padding: 8px 12px;
+    overflow: hidden;
+}
+
+body .main-sidebar .cms-brand-wordmark,
+body .main-sidebar .cms-brand-mark {
+    max-width: 100%;
+    object-fit: contain;
+}
+
+body .main-sidebar .cms-brand-mark {
+    display: none;
+}
+
+.dark-mode .cms-brand-link img { filter: brightness(0) invert(94%) sepia(9%) saturate(774%) hue-rotate(338deg); }
+
+@media (min-width: 992px) {
+    body.sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .cms-brand-wordmark {
+        display: none;
+    }
+
+    body.sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .cms-brand-mark {
+        display: block;
+    }
+}

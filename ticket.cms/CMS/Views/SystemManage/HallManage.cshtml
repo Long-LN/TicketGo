@@ -1,0 +1,81 @@
+@using CMS.Helpers
+@{
+    ViewData["Title"] = "QUẢN LÝ SƠ ĐỒ RẠP";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/system-manage/hall-manage.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/wp1-pagination.css" asp-append-version="true" />
+}
+
+<div id="MainContainer" class="container-fluid hall-manage-list-page">
+    <p class="hall-page-description">Thiết lập sơ đồ rạp, số lượng ghế và tải lên sơ đồ ghế Excel</p>
+    <form id="hallFilters" class="hall-filters">
+        <div class="hall-filter-search">
+            <label for="txtSearch">TÌM KIẾM RẠP</label>
+            <input type="text" id="txtSearch" class="hall-control" placeholder="Tên rạp, địa điểm..." />
+        </div>
+        <div class="hall-filter-date">
+            <input type="hidden" id="seatmapFromDate" value="" />
+            <input type="hidden" id="seatmapToDate" value="" />
+            <label id="hallDateLabel">LỌC THỜI GIAN</label>
+            <button type="button" id="hallDateRange" class="hall-control" aria-labelledby="hallDateLabel hallRangeText">
+                <span><i class="far fa-calendar-alt" aria-hidden="true"></i> <span id="hallRangeText">Tất cả thời gian</span></span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="hall-filter-status">
+            <label for="ddlActive">TRẠNG THÁI RẠP</label>
+            <select id="ddlActive" class="hall-control">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="UNUSED">Chưa sử dụng</option>
+                <option value="IN_USE">Đang sử dụng</option>
+                <option value="CLOSED">Đóng</option>
+            </select>
+        </div>
+        <button type="submit" id="btnSearch" class="hall-button hall-button-gold"><i class="fas fa-search" aria-hidden="true"></i> TÌM KIẾM</button>
+    </form>
+    <div class="table-responsive">
+        <table class="hall-table">
+            <thead>
+                <tr>
+                    <th scope="col">STT</th>
+                    <th scope="col">TÊN RẠP</th>
+                    <th scope="col">TỔNG SỐ GHẾ</th>
+                    <th scope="col">QUY MÔ RẠP</th>
+                    <th scope="col">ĐỊA ĐIỂM</th>
+                    <th scope="col">TRẠNG THÁI</th>
+                    <th scope="col">NGƯỜI CẬP NHẬT</th>
+                    <th scope="col">THỜI GIAN</th>
+                    <th scope="col">GHI CHÚ</th>
+                    <th scope="col">CHỨC NĂNG</th>
+                </tr>
+            </thead>
+            <tbody id="show-table-body"></tbody>
+        </table>
+    </div>
+    <div id="pagination-container" class="wp1-list-pager"></div>
+</div>
+
+<div class="modal fade" id="hallModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hallModalTitle" aria-describedby="hallModalDescription">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" id="hallInfoPartial"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/wp1-pagination.js" asp-append-version="true"></script>
+    <script src="~/js/system-manage/hall-manage.js" asp-append-version="true"></script>
+    <script src="~/js/system-manage/hall-seat-editor.js" asp-append-version="true"></script>
+    <script>
+        var UrlRoot = '@Url.Content("~/")';
+        $(function () { HallManage.initializeList(); });
+    </script>
+}
+
+@section PageActions {
+    @if (IdentityHelper.Permission.IsInsert)
+    {
+        <button type="button" id="btnAddNew" class="hall-button hall-button-gold"><i class="fas fa-plus" aria-hidden="true"></i> TẠO MỚI SƠ ĐỒ RẠP</button>
+    }
+}

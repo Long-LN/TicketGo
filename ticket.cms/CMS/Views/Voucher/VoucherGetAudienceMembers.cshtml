@@ -1,0 +1,72 @@
+@model APIClient.Ticket.Admin.Models.ClientResponse.TicketAPIsAdmin.VoucherGetAudienceMembersResponse
+
+<style>
+    #voucherAudienceTable {
+        font-size: 0.75rem;
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #voucherAudienceTable th {
+        font-size: 0.7rem;
+        padding: 12px 5px;
+        letter-spacing: -0.2px;
+        vertical-align: middle;
+        line-height: 1.2;
+        color: var(--cms-gold-text);
+        background: var(--cms-surface);
+        text-transform: uppercase;
+        font-weight: 800;
+        border-bottom: 2px solid #fde68a;
+        border-top: none;
+    }
+
+    #voucherAudienceTable td {
+        font-size: 0.75rem;
+        padding: 10px 5px;
+        vertical-align: middle;
+        line-height: 1.25;
+        border-bottom: 1px solid var(--cms-border);
+    }
+</style>
+
+<div class="table-responsive" style="overflow-x: auto; max-width: 100%; margin-top: 15px;">
+    <table class="custom-admin-table" id="voucherAudienceTable" style="white-space: nowrap; font-size: 0.75rem;">
+        <thead>
+            <tr>
+                <th style="width: 50px; text-align: center;">STT</th>
+                <th style="text-align: left;">LOẠI TÀI KHOẢN</th>
+                <th style="text-align: left;">THÔNG TIN TÀI KHOẢN (SĐT/EMAIL)</th>
+                <th style="text-align: center;">THỜI GIAN THÊM</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Members != null && Model.Members.Count > 0)
+            {
+                foreach (var item in Model.Members)
+                {
+                    <tr>
+                        <td style="text-align: center;">@item.STT</td>
+                        <td style="text-align: left; font-weight: 600;">@item.MemberTypeLabel</td>
+                        <td style="text-align: left;">@item.AccountIdentifier</td>
+                        <td style="text-align: center;">@item.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted" style="padding: 20px;">Không có dữ liệu đối tượng khách hàng</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div id="voucherAudiencePaginationContainer" class="d-flex justify-content-end mt-2"></div>
+
+<script>
+    if (typeof TableRenderer !== 'undefined') {
+        TableRenderer.renderPagination(@(Model?.TotalRecords ?? 0), @(ViewBag.PageIndex ?? 1), @(ViewBag.PageSize ?? 20), "#voucherAudiencePaginationContainer", "changeVoucherAudiencePage");
+    }
+</script>

@@ -1,0 +1,109 @@
+@inject IHttpContextAccessor httpContextAccessor
+@inject IConfiguration Configuration
+@using Identity.WebTicket
+@using WEB.Ticket.Helpers
+@{
+    var domain = Url.Root();
+    var canonical = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{Context.Request.Path}";
+    var localMode = Configuration.GetValue<bool>("Ticket:Local:Enabled");
+    var bodyClass = ViewData["BodyClass"]?.ToString() ?? "";
+    var description = ViewData["SEODescription"]?.ToString() ?? "Ticket mang đến đa dạng chương trình biểu diễn nghệ thuật đặc sắc dành cho mọi lứa tuổi, với lịch diễn được cập nhật thường xuyên và trải nghiệm đặt vé trực tuyến nhanh chóng, thuận tiện.";
+
+    var ogDescription = ViewData["SEODescription"]?.ToString() ?? "Khám phá thế giới nghệ thuật đầy cảm xúc cùng Ticket với những chương trình biểu diễn nghệ thuật đặc sắc, lịch diễn cập nhật liên tục và đặt vé online nhanh chóng, tiện lợi.";
+
+    var ogImage = Url.PublicContentUrl(ViewData["SEOImage"]?.ToString()) ?? Url.Content("~/images/home/029cd.png");
+    if (Url.IsLocalUrl(ogImage)) ogImage = $"{Context.Request.Scheme}://{Context.Request.Host}{ogImage}";
+
+    var ogTitle = ViewData["SEOTitle"]?.ToString() ?? "Ticket - Đặt vé online";
+
+    var keywords = ViewData["SEOKeyword"]?.ToString() ?? "Ticket, mua vé online Ticket, vé online, đặt vé online";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TicketGO</title>
+    <link rel="canonical" href="@canonical" />
+    @if (localMode || Context.Response.StatusCode >= 400)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    <link rel="icon" type="image/png" href="~/images/ticketgo-mark.png" asp-append-version="true" />
+    <meta name="description" content="@description" />
+    <meta name="keyword" content="@keywords" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="@canonical" />
+    <meta property="og:site_name" content="TicketGO" />
+    <meta property="og:image" content="@ogImage" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="475" />
+    <meta property="og:image:height" content="300" />
+    <meta property="og:title" content="@ogTitle" />
+    <meta property="og:description" content="@ogDescription" />
+
+    @if (ViewData["IsNewHome"] is not true)
+    {
+        <link rel="stylesheet" href="~/css/reset.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/lib/swiper/swiper-bundle.min.css" />
+        <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/subpage.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/lib/sweetalert2/sweetalert2.min.css" />
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/swiper/swiper-bundle.min.js"></script>
+        <script src="~/lib/svg-pan-zoom-3.6.1/dist/svg-pan-zoom.min.js"></script>
+        <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
+        <script src="~/js/site.js"></script>
+    }
+    <link rel="stylesheet" href="~/css/son-layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login-modal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/register-modal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/account-modal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ticket-public.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <script src="~/lib/ClientJS/client.min.js"></script>
+    <script src="~/js/utils.js" asp-append-version="true"></script>
+    <script src="~/js/son-layout.js" asp-append-version="true" defer></script>
+    @if (!Configuration.GetValue<bool>("Ticket:Local:Enabled") && !string.IsNullOrEmpty(Configuration["ReCaptcha:SiteKey"]))
+    {
+        <script src="https://www.google.com/recaptcha/api.js?render=@Configuration["ReCaptcha:SiteKey"]" async defer></script>
+    }
+    <script src="~/js/login-modal.js" asp-append-version="true" defer></script>
+    <script src="~/js/otp-inputs.js" asp-append-version="true" defer></script>
+    @if (!localMode)
+    {
+        <script src="~/js/register-modal.js" asp-append-version="true" defer></script>
+    }
+    <script src="~/js/account-modal.js" asp-append-version="true" defer></script>
+    <script>var UrlRoot = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Url.Content("~/")));</script>
+    @if (!Configuration.GetValue<bool>("Ticket:Local:Enabled"))
+    {
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-P0MQ4N1LJM"></script>
+        <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-P0MQ4N1LJM');</script>
+    }
+
+</head>
+<body class="son-site ticket-public @bodyClass">
+    <a class="son-skip-link" href="#main-content">Đến nội dung chính</a>
+
+    @await Html.PartialAsync("_Header")
+
+    @if (ViewData["IsNewHome"] is true) { @RenderBody() }
+    else { <div id="main-content">@RenderBody()</div> }
+
+    @await Html.PartialAsync("_Footer")
+
+    @await Component.InvokeAsync("LoginModal")
+    @if (!localMode)
+    {
+        @await Component.InvokeAsync("RegisterModal")
+    }
+    <div id="sonAccountModalHost" data-modal-endpoint="@Url.Content("~/modal-tai-khoan/")" data-local-account="@(localMode ? "true" : "false")"></div>
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

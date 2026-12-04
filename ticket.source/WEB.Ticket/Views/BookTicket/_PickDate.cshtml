@@ -1,0 +1,217 @@
+<div class="container pick-schedule">
+    <section aria-labelledby="pickDateHeading">
+        <h2 class="pick-schedule__heading" id="pickDateHeading">Chọn ngày <em>biểu diễn</em></h2>
+        <div class="pick-schedule__month">
+            <button id="prevMonth" type="button" aria-label="Tháng trước"><img src="~/images/booking/arrow-back.svg" alt="" /></button>
+            <span id="monthDisplay"></span>
+            <button id="nextMonth" type="button" aria-label="Tháng sau"><img src="~/images/booking/arrow-back.svg" alt="" /></button>
+        </div>
+        <div class="pick-schedule__date-navigation">
+            <button class="pick-schedule__page-button" id="prevDates" type="button" aria-label="Các ngày trước"><img src="~/images/booking/arrow-back.svg" alt="" /></button>
+            <div class="pick-schedule__date-list" id="scheduleDateList" tabindex="0" aria-label="Các ngày có lịch biểu diễn"></div>
+            <button class="pick-schedule__page-button" id="nextDates" type="button" aria-label="Các ngày tiếp theo"><img src="~/images/booking/arrow-back.svg" alt="" /></button>
+        </div>
+        <p class="pick-schedule__empty" id="scheduleDateEmpty" hidden>Không có lịch diễn trong tháng này.</p>
+    </section>
+    <section class="pick-schedule__venues" aria-labelledby="pickVenueHeading">
+        <h2 class="pick-schedule__heading" id="pickVenueHeading">Chọn địa điểm &amp; khung giờ <em>biểu diễn</em></h2>
+        <div class="pick-schedule__venue-list" id="scheduleVenueList"></div>
+    </section>
+    <div class="pick-schedule__actions button-group">
+        <button class="btn-submit" id="btnPickDateNext" type="button" disabled>TIẾP TỤC CHỌN GHẾ</button>
+    </div>
+</div>
+
+<script>
+    var scheduleData = {};
+    var currentDate = new Date();
+    var selectedDateKey = null;
+    var datePage = 0;
+    var scheduleDetailCache = {};
+    var scheduleDetailRequest = 0;
+    var datesPerPage = 7;
+
+    function getScheduleDateKey(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMonthDates() {
+        return Object.keys(scheduleData).filter(key => {
+            const parts = key.split('-');
+            return Number(parts[0]) === currentDate.getFullYear() && Number(parts[1]) === currentDate.getMonth() + 1;
+        }).sort();
+    }
+
+    function renderScheduleDates() {
+        const dates = getMonthDates();
+        $('#monthDisplay').text(`Tháng ${currentDate.getMonth() + 1} - ${currentDate.getFullYear()}`);
+        $('#scheduleDateEmpty').prop('hidden', dates.length > 0);
+        $('#scheduleDateList').empty();
+        $('#prevDates').prop('disabled', datePage === 0 || dates.length <= datesPerPage);
+        $('#nextDates').prop('disabled', (datePage + 1) * datesPerPage >= dates.length);
+        const mobileDates = window.matchMedia('(max-width: 576px)').matches;
+        const visibleDates = mobileDates ? dates : dates.slice(datePage * datesPerPage, (datePage + 1) * datesPerPage);
+        visibleDates.forEach(key => {
+            const parts = key.split('-').map(Number);
+            const date = new Date(parts[0], parts[1] - 1, parts[2]);
+            const weekday = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][date.getDay()];
+            const active = key === selectedDateKey;
+            const $button = $('<button class="pick-schedule__date" type="button"></button>')
+                .attr('aria-pressed', active ? 'true' : 'false').toggleClass('is-active', active);
+            $('<span class="pick-schedule__weekday"></span>').text(weekday).appendTo($button);
+            $('<strong class="pick-schedule__day"></strong>').text(`${String(parts[2]).padStart(2, '0')}/${String(parts[1]).padStart(2, '0')}`).appendTo($button);
+            $('<span class="pick-schedule__available"></span>').text('Có lịch').appendTo($button);
+            $button.on('click', function() { selectScheduleDate(key); });
+            $('#scheduleDateList').append($button);
+        });
+        if (mobileDates) {
+            const dateList = document.getElementById('scheduleDateList');
+            const activeDate = dateList.querySelector('.is-active');
+            if (activeDate) {
+                dateList.scrollLeft += activeDate.getBoundingClientRect().left - dateList.getBoundingClientRect().left
+                    - (dateList.clientWidth - activeDate.offsetWidth) / 2;
+            }
+        }
+    }
+
+    function renderScheduleVenues(items) {
+        const $list = $('#scheduleVenueList').empty();
+        if (!items.length) {
+            $('<p class="pick-schedule__empty"></p>').text('Chọn ngày có lịch diễn để xem địa điểm và khung giờ.').appendTo($list);
+            return;
+        }
+        const venues = new Map();
+        items.forEach(item => {
+            const name = item.hallName || 'Địa điểm biểu diễn';
+            const key = item.hallId || name;
+            if (!venues.has(key)) venues.set(key, { name: name, items: [] });
+            venues.get(key).items.push(item);
+        });
+        venues.forEach(venue => {
+            const $card = $('<div class="pick-schedule__venue"></div>');
+            const $details = $('<div class="pick-schedule__venue-details"></div>').appendTo($card);
+            $('<h3></h3>').text(venue.name).appendTo($details);
+            const address = venue.items.find(item => item.hallAddress)?.hallAddress;
+            if (address) {
+                $('<p class="pick-schedule__venue-address"></p>').text(address).appendTo($details);
+            }
+            const $times = $('<div class="pick-schedule__times"></div>').appendTo($details);
+            $('<span class="pick-schedule__time-label"></span>').text('Khung giờ chiếu').appendTo($times);
+            const $buttons = $('<div class="pick-schedule__time-buttons"></div>').appendTo($times);
+            venue.items.sort((a, b) => a.startTime - b.startTime).forEach(item => {
+                const active = item.scheduleId === selectedScheduleId;
+                const time = `${String(item.startTime.getHours()).padStart(2, '0')}:${String(item.startTime.getMinutes()).padStart(2, '0')}`;
+                const $button = $('<button class="pick-schedule__time" type="button"></button>')
+                    .text(time).attr('aria-pressed', active ? 'true' : 'false').toggleClass('is-active', active);
+                $button.on('click', function() {
+                    if (selectedScheduleId !== item.scheduleId) {
+                        selectedSeats = [];
+                        otherSelectingSeats = [];
+                    }
+                    selectedScheduleId = item.scheduleId;
+                    $('#btnPickDateNext').prop('disabled', false);
+                    renderScheduleVenues(scheduleData[selectedDateKey]);
+                });
+                $buttons.append($button);
+            });
+            $list.append($card);
+        });
+    }
+
+    function selectScheduleDate(key) {
+        if (selectedDateKey !== key && !(scheduleData[key] || []).some(item => item.scheduleId === selectedScheduleId)) {
+            selectedScheduleId = 0;
+            selectedSeats = [];
+            otherSelectingSeats = [];
+            $('#btnPickDateNext').prop('disabled', true);
+        }
+        selectedDateKey = key;
+        renderScheduleDates();
+        const items = scheduleData[key] || [];
+        renderScheduleVenues(items);
+        const request = ++scheduleDetailRequest;
+        items.forEach(item => {
+            if (scheduleDetailCache[item.scheduleId]) {
+                Object.assign(item, scheduleDetailCache[item.scheduleId]);
+                renderScheduleVenues(items);
+                return;
+            }
+            $.getJSON(bookingRoot + 'dat-ve/GetScheduleDetailJson', { scheduleId: item.scheduleId })
+                .done(function(res) {
+                    const detail = res && res.detail && res.detail.Data;
+                    if (!detail) return;
+                    scheduleDetailCache[item.scheduleId] = { hallId: detail.HallId, hallName: detail.HallName, hallAddress: detail.HallAddress };
+                    Object.assign(item, scheduleDetailCache[item.scheduleId]);
+                    if (request === scheduleDetailRequest) renderScheduleVenues(items);
+                });
+        });
+    }
+
+    function fetchSchedules() {
+        if (typeof showId === 'undefined' || showId <= 0) return;
+        selectedSeats = [];
+        $.getJSON(bookingRoot + 'dat-ve/GetShowSchedulesJson', { showId: showId })
+            .done(function(res) {
+                scheduleData = {};
+                const schedules = res && res.ResponseCode > 0 && Array.isArray(res.Data) ? res.Data : [];
+                schedules.forEach(schedule => {
+                    const startTime = new Date(schedule.StartTime);
+                    if (isNaN(startTime.getTime())) return;
+                    const key = getScheduleDateKey(startTime);
+                    if (!scheduleData[key]) scheduleData[key] = [];
+                    scheduleData[key].push({
+                        scheduleId: schedule.ScheduleId, startTime: startTime,
+                        hallId: schedule.HallId, hallName: schedule.HallName
+                    });
+                });
+                const selected = schedules.find(schedule => schedule.ScheduleId === selectedScheduleId);
+                const first = selected || schedules[0];
+                if (first) {
+                    currentDate = new Date(first.StartTime);
+                    selectedDateKey = getScheduleDateKey(currentDate);
+                    datePage = Math.max(0, Math.floor(getMonthDates().indexOf(selectedDateKey) / datesPerPage));
+                    selectScheduleDate(selectedDateKey);
+                } else {
+                    selectedDateKey = null;
+                    renderScheduleDates();
+                    renderScheduleVenues([]);
+                }
+                $('#btnPickDateNext').prop('disabled', !selected);
+            })
+            .fail(function(err) { console.error('Lỗi khi tải lịch diễn:', err); });
+    }
+
+    function changeMonth(step) {
+        currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + step, 1);
+        const firstDate = getMonthDates()[0] || null;
+        datePage = 0;
+        renderScheduleDates();
+        if (firstDate) selectScheduleDate(firstDate);
+        else {
+            selectedDateKey = null;
+            selectedScheduleId = 0;
+            $('#btnPickDateNext').prop('disabled', true);
+            renderScheduleVenues([]);
+        }
+    }
+
+    $(document).ready(function() {
+        let mobileDates = window.matchMedia('(max-width: 576px)').matches;
+        $(window).off('resize.pickSchedule').on('resize.pickSchedule', function() {
+            const isMobile = window.matchMedia('(max-width: 576px)').matches;
+            if (mobileDates !== isMobile && document.getElementById('scheduleDateList')) {
+                mobileDates = isMobile;
+                datePage = Math.max(0, Math.floor(getMonthDates().indexOf(selectedDateKey) / datesPerPage));
+                renderScheduleDates();
+            }
+        });
+        fetchSchedules();
+        $('#prevMonth').on('click', function() { changeMonth(-1); });
+        $('#nextMonth').on('click', function() { changeMonth(1); });
+        $('#prevDates').on('click', function() { datePage--; renderScheduleDates(); });
+        $('#nextDates').on('click', function() { datePage++; renderScheduleDates(); });
+        $('#btnPickDateNext').on('click', function() {
+            if (selectedScheduleId > 0 && typeof loadStep === 'function') loadStep(2);
+        });
+    });
+</script>

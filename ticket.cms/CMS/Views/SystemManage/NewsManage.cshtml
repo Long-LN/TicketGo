@@ -1,0 +1,227 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@{
+    ViewData["Title"] = "Quản lý tin tức";
+    var categories = ViewBag.Categories as List<NewsCategoryDto> ?? new List<NewsCategoryDto>();
+}
+
+
+<div id="MainContainer" class="news-manage-page">
+    <div id="newsArticleListToken" hidden>@Html.AntiForgeryToken()</div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <p class="news-page-description">Soạn thảo bài viết tin tức, cập nhật ảnh bìa và tối ưu các thẻ SEO, slug chuẩn SEO</p>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.CategoriesError as string))
+            {
+                <div class="alert alert-danger" role="alert">@ViewBag.CategoriesError</div>
+            }
+            <div class="card cms-filter-card card-outline card-primary">
+                <div class="card-body">
+                    <div class="row align-items-end">
+                        <div class="col-md-2">
+                            <label>Tìm kiếm từ khóa</label>
+                            <input type="text" id="txtSearch" class="form-control" placeholder="Nhập tiêu đề hoặc tag con..." maxlength="200">
+                        </div>
+                        <div class="col-md-2">
+                            <label>Danh mục</label>
+                            <select id="ddlCategory" class="form-control select2">
+                                <option value="">Tất cả danh mục</option>
+                                @foreach (var cat in categories)
+                                {
+                                    <option value="@cat.CategoryID">@cat.CategoryName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label>Trạng thái</label>
+                            <select id="ddlActive" class="form-control select2">
+                                <option value="">Tất cả</option>
+                                <option value="ACTIVE">Hiển thị</option>
+                                <option value="HIDDEN">Ẩn</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 news-date-filter">
+                            <label id="newsDateLabel">Thời gian đăng bài tin tức</label>
+                            <div class="news-date-range">
+                                <button type="button" id="newsDateRange" class="form-control news-date-range-trigger" aria-labelledby="newsDateLabel newsDateRangeText" aria-haspopup="dialog">
+                                    <span class="news-date-range-label"><i class="far fa-calendar-alt" aria-hidden="true"></i> <span id="newsDateRangeText">Tất cả thời gian</span></span>
+                                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" id="clearNewsDateRange" class="btn btn-sm btn-outline-secondary news-date-clear d-none" title="Xóa bộ lọc thời gian" aria-label="Xóa bộ lọc thời gian"><i class="fas fa-times" aria-hidden="true"></i></button>
+                                <input type="hidden" id="txtFromDate" value="" />
+                                <input type="hidden" id="txtToDate" value="" />
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-right news-filter-actions">
+                            <button id="btnSearch" class="btn btn-default">
+                                <i class="fas fa-search"></i> Tìm kiếm
+                            </button>
+                            <button id="btnAddNewArticle" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Đăng bài viết mới
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Show Table -->
+            <div class="card shadow-none border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0 table-bordered">
+                            <thead>
+                                <tr class="text-center">
+                                    <th class="align-middle newsmanage-column-0">STT</th>
+                                    <th class="align-middle">Tiêu đề</th>
+                                    <th class="align-middle newsmanage-column-1">Danh mục</th>
+                                    <th class="align-middle">Tag con</th>
+                                    <th class="align-middle newsmanage-column-2">Trạng thái</th>
+                                    <th class="align-middle newsmanage-column-3">Ngày đăng</th>
+                                    <th class="align-middle newsmanage-column-4">Ngày tạo</th>
+                                    <th class="align-middle newsmanage-column-5">Người tạo</th>
+                                    <th class="align-middle newsmanage-column-6">Chức năng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="show-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card-footer clearfix border-top">
+                    <div id="pagination-container">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="modal fade news-article-modal" id="newsArticleModal" tabindex="-1" role="dialog" aria-labelledby="newsArticleModalTitle" data-backdrop="static" data-keyboard="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" id="newsArticleModalContent"></div>
+    </div>
+</div>
+
+<script src="~/js/system-manage/news-manage.js" asp-append-version="true"></script>
+<script src="~/lib/admin-lte/plugins/summernote/lang/summernote-vi-VN.min.js" asp-append-version="true"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        // Sử dụng var để tránh lỗi "already declared" nếu script này bị load lại
+        var UrlRoot = '@Url.Content("~/")';
+
+        $(document).ready(function () {
+            // Gọi nạp dữ liệu lần đầu khi vừa mở trang
+            NewsManage.loadNewsManageData();
+
+            $('.select2').select2({ theme: 'bootstrap4' });
+
+            $('#newsDateRange').daterangepicker({
+                parentEl: '#MainContainer',
+                autoUpdateInput: false,
+                opens: 'left',
+                linkedCalendars: true,
+                startDate: moment().startOf('month'),
+                endDate: moment(),
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    separator: ' - ',
+                    applyLabel: 'Đồng ý',
+                    cancelLabel: 'Hủy',
+                    firstDay: 0,
+                    daysOfWeek: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+                    monthNames: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12']
+                }
+            }).on('apply.daterangepicker', function (event, picker) {
+                var fromDate = picker.startDate.format('DD/MM/YYYY');
+                var toDate = picker.endDate.format('DD/MM/YYYY');
+                $('#txtFromDate').val(fromDate);
+                $('#txtToDate').val(toDate);
+                $('#newsDateRangeText').text(fromDate + ' - ' + toDate);
+                $('#clearNewsDateRange').removeClass('d-none');
+                NewsManage.loadNewsManageData(1);
+            });
+
+            var datePicker = $('#newsDateRange').data('daterangepicker');
+            var $datePicker = datePicker.container.addClass('news-article-date-picker');
+            $datePicker.prepend(
+                '<div class="news-date-picker-heading"><span>Chọn khoảng thời gian đăng bài</span><button type="button" class="news-date-picker-close" aria-label="Đóng lịch"><i class="fas fa-times" aria-hidden="true"></i></button></div>' +
+                '<div class="news-date-picker-fields"><label>Từ ngày<input type="text" class="form-control news-date-picker-start" readonly aria-label="Ngày bắt đầu đã chọn"></label><label>Đến ngày<input type="text" class="form-control news-date-picker-end" readonly aria-label="Ngày kết thúc đã chọn"></label></div>'
+            );
+            var updatePickerFields = function () {
+                $datePicker.find('.news-date-picker-start').val(datePicker.startDate?.format('DD/MM/YYYY') || '');
+                $datePicker.find('.news-date-picker-end').val(datePicker.endDate?.format('DD/MM/YYYY') || '');
+            };
+            $('#newsDateRange').on('show.daterangepicker', updatePickerFields);
+            $datePicker.on('mouseup.newsArticleDate', '.calendar-table td.available', updatePickerFields);
+            $datePicker.on('click.newsArticleDate', '.news-date-picker-close', function () {
+                $datePicker.find('.cancelBtn').trigger('click');
+            });
+
+            $('#clearNewsDateRange').on('click', function () {
+                $('#txtFromDate, #txtToDate').val('');
+                $('#newsDateRangeText').text('Tất cả thời gian');
+                $(this).addClass('d-none');
+                var picker = $('#newsDateRange').data('daterangepicker');
+                picker.setStartDate(moment().startOf('month'));
+                picker.setEndDate(moment());
+                NewsManage.loadNewsManageData(1);
+            });
+
+            $('#btnSearch').click(function() {
+                NewsManage.loadNewsManageData();
+            });
+
+            $('#ddlCategory, #ddlActive').on('change', function() {
+                NewsManage.loadNewsManageData(1);
+            });
+
+             $('#btnAddNewArticle').click(function() {
+                NewsManage.loadNewsArticle(0);
+            });
+
+            if (window.requestIdleCallback) {
+                window.requestIdleCallback(function () {
+                    NewsManage.preloadCreateNewsArticleForm();
+                });
+            } else {
+                window.setTimeout(function () {
+                    NewsManage.preloadCreateNewsArticleForm();
+                }, 0);
+            }
+
+            $('#newsArticleModal').on('hidden.bs.modal', function () {
+                var $articleContent = $('#contentHTML');
+                if ($articleContent.data('summernote'))
+                {
+                    if ($articleContent.summernote('fullscreen.isFullscreen'))
+                    {
+                        $articleContent.summernote('fullscreen.toggle');
+                    }
+                    $articleContent.summernote('destroy');
+                }
+                $(this).off('shown.bs.modal');
+                $(window).off('focus.newsArticleFilePicker');
+                $(window).off('resize.newsArticleDatePicker');
+                $(document).off('mousedown.newsArticleDatePicker');
+                $(document).off('selectionchange.newsArticleEditor');
+                var $publishAtPicker = $('#publistAt');
+                if ($publishAtPicker.data('datetimepicker'))
+                {
+                    $publishAtPicker.datetimepicker('destroy');
+                }
+                if (NewsManage.articleFormRequest) {
+                    NewsManage.articleFormRequest.abort();
+                }
+                $('#newsArticleModalContent').empty();
+            });
+        });
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/system-manage/news-manage.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/system-manage/article-content.css" asp-append-version="true" />
+}

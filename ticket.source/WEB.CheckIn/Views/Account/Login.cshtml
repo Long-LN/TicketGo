@@ -1,0 +1,74 @@
+@using Model.AppCheckIn
+@model GateWebLoginRequestData
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập Check-in - Ticket</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/views/login.css" />
+    <link rel="icon" type="image/png" href="~/local-gate/ui/ticketgo-mark.png" asp-append-version="true" />
+</head>
+<body class="login-body">
+    <main class="login-page">
+        <img class="login-brush" src="~/images/login/brush.png" alt="" aria-hidden="true" />
+
+        <header class="login-header">
+            <img class="login-brand" src="~/local-gate/ui/ticketgo-logo.png" asp-append-version="true" alt="TicketGO" width="224" height="40" />
+            <div class="login-heading">
+                <p class="login-kicker">Hệ thống soát vé cho nhân viên</p>
+                <h1 class="login-title">Check-in</h1>
+            </div>
+        </header>
+
+        <form class="login-card" asp-action="Login" asp-controller="Account" method="post">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="login-error" role="alert">@Html.ValidationSummary(true)</div>
+            }
+
+            <div class="login-fields">
+                <div class="login-field">
+                    <label asp-for="UserName">Số điện thoại hoặc Username <span class="login-required" aria-hidden="true">*</span></label>
+                    <div class="login-input-wrap">
+                        <img src="~/images/login/username.svg" alt="" width="24" height="24" />
+                        <input asp-for="UserName" type="text" placeholder="0987654321" autocomplete="username" required />
+                    </div>
+                </div>
+
+                <div class="login-field login-field-password">
+                    <label asp-for="Password">Mật khẩu <span class="login-required" aria-hidden="true">*</span></label>
+                    <div class="login-input-wrap">
+                        <img src="~/images/login/key.svg" alt="" width="24" height="24" />
+                        <input asp-for="Password" type="password" placeholder="••••••" autocomplete="current-password" required />
+                        <button class="login-password-toggle" type="button" aria-label="Hiện mật khẩu" aria-controls="Password" aria-pressed="false">
+                            <img src="~/images/login/eye.svg" alt="" width="24" height="24" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="login-submit" type="submit">Đăng nhập</button>
+        </form>
+    </main>
+
+    <script>
+        const passwordInput = document.getElementById('Password');
+        const passwordToggle = document.querySelector('.login-password-toggle');
+
+        passwordToggle.addEventListener('click', function () {
+            const isVisible = passwordInput.type === 'password';
+            passwordInput.type = isVisible ? 'text' : 'password';
+            passwordToggle.classList.toggle('is-visible', isVisible);
+            passwordToggle.setAttribute('aria-pressed', String(isVisible));
+            passwordToggle.setAttribute('aria-label', isVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+        });
+    </script>
+</body>
+</html>

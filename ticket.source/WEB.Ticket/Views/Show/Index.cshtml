@@ -1,0 +1,124 @@
+@model WEB.Ticket.Models.ShowIndexViewModel
+@{
+    ViewData["Title"] = "Sự kiện";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "show-index-page";
+    ViewData["SEODescription"] = "Khám phá các chương trình nghệ thuật của Ticket.";
+    var listingCardData = new ViewDataDictionary(ViewData) { ["IsShowListing"] = true };
+    var hasFilters = Model.CategoryID.HasValue || Model.Venue.HasValue || Model.City.HasValue
+        || !string.IsNullOrEmpty(Model.Keyword) || !string.IsNullOrEmpty(Model.FromDate) || !string.IsNullOrEmpty(Model.ToDate);
+    var fallbackImage = Url.Content("~/images/home/media-placeholder.svg");
+    var categoryText = Model.Categories.FirstOrDefault(category =>
+    {
+        return category.CategoryID == Model.CategoryID;
+    })?.CategoryName ?? "Tất cả";
+    var venueText = Model.Venues.FirstOrDefault(venue =>
+    {
+        return venue.VenueID == Model.Venue;
+    })?.VenueName ?? "Tất cả";
+    var cityText = Model.Locations.FirstOrDefault(city =>
+    {
+        return city.ProvinceId == Model.City;
+    })?.ProvinceName ?? "Tất cả";
+    var dateText = DateTime.TryParseExact(Model.FromDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var fromDate)
+        && DateTime.TryParseExact(Model.ToDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var toDate)
+        ? fromDate.ToString("dd/MM/yyyy") + " - " + toDate.ToString("dd/MM/yyyy")
+        : "Tất cả thời gian";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/daterangepicker/daterangepicker.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/show-index.css" asp-append-version="true" />
+}
+<main id="main-content" class="show-index" data-home-media-fallback="@fallbackImage">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.ShowIndex })
+    <section class="show-filters" aria-label="Bộ lọc sự kiện">
+        <form class="son-container show-filters__form" id="show-filter-form" action="@Url.Action("Index", "Show")" method="get" aria-label="Tìm kiếm chương trình nghệ thuật" data-venue-url="@Url.Content("~/san-pham-nghe-thuat/get-venues")">
+            <div class="show-filters__row">
+                <div class="show-filter" data-show-select>
+                    <button class="show-filter__trigger" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="show-category-options" aria-labelledby="show-category-label show-category-value" hidden>
+
+                        <span class="show-filter__description"><span class="show-filter__label" id="show-category-label">Lĩnh vực</span><span class="show-filter__value" id="show-category-value">@categoryText</span></span>
+
+                    </button>
+                    <select name="category" aria-label="Lĩnh vực">
+                        <option value="">Tất cả</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.CategoryID" selected="@(Model.CategoryID == category.CategoryID)">@category.CategoryName</option>
+                        }
+                    </select>
+                    <div class="show-filter__options" id="show-category-options" role="listbox" aria-labelledby="show-category-label" hidden></div>
+                </div>
+                <div class="show-filter" data-show-select>
+                    <button class="show-filter__trigger" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="show-venue-options" aria-labelledby="show-venue-label show-venue-value" hidden>
+
+                        <span class="show-filter__description"><span class="show-filter__label" id="show-venue-label">Chọn rạp</span><span class="show-filter__value" id="show-venue-value">@venueText</span></span>
+
+                    </button>
+                    <select name="venue" aria-label="Chọn rạp">
+                        <option value="">Tất cả</option>
+                        @foreach (var venue in Model.Venues)
+                        {
+                            <option value="@venue.VenueID" selected="@(Model.Venue == venue.VenueID)">@venue.VenueName</option>
+                        }
+                    </select>
+                    <div class="show-filter__options" id="show-venue-options" role="listbox" aria-labelledby="show-venue-label" hidden></div>
+                </div>
+                <div class="show-filter" data-show-select>
+                    <button class="show-filter__trigger" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="show-city-options" aria-labelledby="show-city-label show-city-value" hidden>
+
+                        <span class="show-filter__description"><span class="show-filter__label" id="show-city-label">Địa điểm</span><span class="show-filter__value" id="show-city-value">@cityText</span></span>
+
+                    </button>
+                    <select name="city" aria-label="Địa điểm">
+                        <option value="">Tất cả</option>
+                        @foreach (var city in Model.Locations)
+                        {
+                            <option value="@city.ProvinceId" selected="@(Model.City == city.ProvinceId)">@city.ProvinceName</option>
+                        }
+                    </select>
+                    <div class="show-filter__options" id="show-city-options" role="listbox" aria-labelledby="show-city-label" hidden></div>
+                </div>
+                <div class="show-filter show-filter--date">
+                    <button class="show-filter__trigger" id="show-date-trigger" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="show-date-panel" aria-labelledby="show-date-label show-date-value">
+
+                        <span class="show-filter__description"><span class="show-filter__label" id="show-date-label">Thời gian</span><span class="show-filter__value" id="show-date-value">@dateText</span></span>
+
+                    </button>
+                    <input type="hidden" name="from" id="show-start-time" value="@Model.FromDate" />
+                    <input type="hidden" name="to" id="show-end-time" value="@Model.ToDate" />
+                </div>
+            </div>
+            <div class="show-filters__search"><input name="keyword" value="@Model.Keyword" type="search" maxlength="200" placeholder="Tìm theo chương trình, nghệ sĩ hoặc đạo diễn" aria-label="Tên show diễn, nghệ sĩ hoặc đạo diễn" /><button type="submit">Tìm sự kiện</button></div>
+        </form>
+    </section>
+    <section class="show-list ticket-stage" aria-labelledby="show-results-heading">
+        <div class="son-container show-list__heading">
+            <h2 class="ticket-section-title" id="show-results-heading">@(hasFilters ? "Kết quả tìm kiếm" : "Tất cả sự kiện")</h2>
+            @if (hasFilters)
+            {
+                <a href="@Url.Action("Index", "Show")">Xóa bộ lọc <span aria-hidden="true">×</span></a>
+            }
+        </div>
+        @if (Model.Shows.Items.Count > 0)
+        {
+            <div class="son-container home-show-grid show-list__grid">
+                @foreach (var show in Model.Shows.Items)
+                {
+                    <partial name="~/Views/Home/_ShowCard.cshtml" model="show" view-data="listingCardData" />
+                }
+            </div>
+        }
+        else
+        {
+            <p class="show-list__empty son-container">@(Model.ShowsAvailable ? "Chưa có chương trình phù hợp để hiển thị." : "Chưa tải được danh sách chương trình. Vui lòng thử lại sau.")</p>
+        }
+    </section>
+</main>
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js" defer></script>
+    <script src="~/lib/moment/moment.min.js" asp-append-version="true" defer></script>
+    <script src="~/lib/daterangepicker/daterangepicker.js" asp-append-version="true" defer></script>
+    <script src="~/js/show-index.js" asp-append-version="true" defer></script>
+    <script src="~/js/home-media.js" asp-append-version="true" defer></script>
+}

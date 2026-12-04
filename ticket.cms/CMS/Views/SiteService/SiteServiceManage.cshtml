@@ -1,0 +1,67 @@
+@using CMS.Helpers
+@{
+    ViewData["Title"] = "Quản lý hệ thống dịch vụ";
+    var permission = IdentityHelper.Permission;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/system-manage/site-service-manage.css" asp-append-version="true" />
+}
+<div class="container-fluid site-service-page" id="site-service-page"
+     data-success-code="@Lib.Utils.Enum.EResponseCode.SUCCESS.Id"
+     data-api="@Url.Content("~/SiteService/")"
+     data-update="@permission.IsUpdate.ToString().ToLowerInvariant()"
+     data-delete="@permission.IsDelete.ToString().ToLowerInvariant()">
+    @Html.AntiForgeryToken()
+    <div class="service-heading">
+        <h1>Quản lý hệ thống dịch vụ</h1>
+        <div class="service-heading-actions">
+            @if (permission.IsInsert)
+            {
+                <button type="button" class="btn btn-primary service-add" id="service-add"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Thêm dịch vụ mới</button>
+            }
+        </div>
+        <p>
+            Quản lý các nhóm dịch vụ nghệ thuật và giải pháp doanh nghiệp hiển thị trên Trang chủ &amp; Hệ thống dịch vụ
+            @if (permission.IsUpdate)
+            {
+                <span class="service-sort-hint"><i class="fas fa-arrows-alt" aria-hidden="true"></i> Kéo thả ☰ hoặc dùng nút lên/xuống để đổi thứ tự (tối đa 10 dịch vụ đang hiển thị)</span>
+            }
+        </p>
+    </div>
+    <div id="service-notice" role="status" aria-live="polite"></div>
+    <div class="service-list">
+        <div class="table-responsive"><table class="table table-hover mb-0 service-table">
+            <thead><tr><th scope="col">STT</th><th scope="col">Ảnh đại diện</th><th scope="col">Tiêu đề</th><th scope="col">Mô tả</th><th scope="col">Nội dung</th><th scope="col">Nội dung chi tiết</th><th scope="col">Số hotline</th><th scope="col">Số Zalo</th><th scope="col">Ngày tạo</th><th scope="col">Người tạo</th><th scope="col">Chức năng</th></tr></thead>
+            <tbody id="service-rows"></tbody>
+        </table></div>
+        <div class="service-list-summary" id="service-count" role="status" aria-live="polite">0 dịch vụ</div>
+    </div>
+</div>
+<div class="modal fade" id="service-modal" tabindex="-1" aria-labelledby="service-modal-title" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable"><form class="modal-content" id="service-form">
+        <div class="modal-header"><h2 class="modal-title h5" id="service-modal-title"><i class="fas fa-briefcase" aria-hidden="true"></i> <span id="service-modal-title-text">Thêm mới dịch vụ hệ thống</span></h2><button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button></div>
+        <div class="modal-body">
+            <div id="service-form-error" class="alert alert-danger d-none" role="alert"></div>
+            <input type="hidden" name="ServiceId" />
+            <fieldset id="service-fields">
+                <div class="form-group"><label for="service-title">Tiêu đề <span class="text-danger">*</span></label><input id="service-title" name="Title" class="form-control" required maxlength="200" placeholder="VD: Dịch Vụ Tổ Chức Sự Kiện Doanh Nghiệp Trọn Gói" /></div>
+                <div class="form-group"><label for="service-description">Mô tả</label><textarea id="service-description" name="Description" class="form-control service-description-field" rows="2" aria-describedby="service-description-hint" placeholder="Nhập mô tả ngắn gọn về dịch vụ..."></textarea><small id="service-description-hint" class="form-text text-muted">Mô tả hiển thị trên danh sách dịch vụ.</small></div>
+                <div class="form-group"><label for="service-content">Nội dung</label><textarea id="service-content" name="Content" class="form-control service-content-field" rows="3" aria-describedby="service-content-hint" placeholder="Nhập nội dung hiển thị khi xem chi tiết dịch vụ..."></textarea><small id="service-content-hint" class="form-text text-muted">Hiển thị trong phần xem chi tiết dịch vụ</small></div>
+                <div class="form-group"><label for="service-detail">Nội dung chi tiết</label><textarea id="service-detail" name="DetailContent" class="form-control service-detail-field" rows="4" aria-describedby="service-detail-hint" placeholder="Nhập nội dung chi tiết dịch vụ..."></textarea><small id="service-detail-hint" class="form-text text-muted">Hiển thị tiếp sau Nội dung trong phần xem chi tiết</small></div>
+                <div class="service-navigation"><h3 class="h6"><i class="fas fa-phone mr-1" aria-hidden="true"></i> Tư vấn dịch vụ</h3>
+                <div class="form-group service-register"><div class="custom-control custom-checkbox"><input id="service-register" name="HasRegister" type="checkbox" class="custom-control-input" /><label class="custom-control-label" for="service-register">Cho phép đăng ký tư vấn</label></div></div>
+                <div class="form-group service-contact-option"><label><input type="checkbox" id="service-enable-hotline" /> <i class="fas fa-phone mr-1"></i> Gọi hotline</label><input id="service-hotline" name="Hotline" aria-label="Số hotline" type="tel" maxlength="30" class="form-control" placeholder="Nhập số hotline" /></div>
+                <div class="form-group service-contact-option"><label><input type="checkbox" id="service-enable-zalo" /> <i class="fas fa-comment-dots mr-1"></i> Chat Zalo</label><input id="service-zalo" name="Zalo" aria-label="Số Zalo" type="tel" maxlength="30" class="form-control" placeholder="Nhập số điện thoại Zalo" /></div>
+                </div>
+                <div class="form-group service-image-group"><label for="service-file">Tải lên ảnh đại diện</label><input id="service-icon" name="Icon" type="hidden" /><div class="service-upload-row"><button type="button" id="service-upload" class="btn btn-outline-primary"><i class="fas fa-upload mr-1" aria-hidden="true"></i> Tải ảnh đại diện</button><input type="file" id="service-file" accept="image/png,image/jpeg" class="d-none" aria-label="Chọn ảnh đại diện" /><span id="service-file-name" class="text-muted">Chưa chọn file nào</span></div><img id="service-image-preview" class="d-none" alt="Ảnh đại diện dịch vụ" /><small class="form-text text-muted">Ảnh JPG, JPEG hoặc PNG, tối đa 5 MB.</small></div>
+            </fieldset>
+        </div>
+        <div class="modal-footer service-modal-actions"><button class="btn btn-default" type="button" data-dismiss="modal">Hủy bỏ</button><button class="btn btn-primary" id="service-save" type="submit">Lưu dịch vụ</button></div>
+    </form></div>
+</div>
+@section Scripts {
+    <script src="~/lib/Sortable/Sortable.min.js"></script>
+    <script src="~/lib/admin-lte/plugins/summernote/lang/summernote-vi-VN.min.js" asp-append-version="true"></script>
+    <script src="~/js/system-manage/content-media-uploads.js" asp-append-version="true"></script>
+    <script src="~/js/system-manage/site-service-manage.js" asp-append-version="true"></script>
+}

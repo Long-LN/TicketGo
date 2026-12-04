@@ -1,0 +1,144 @@
+@using APIClient.TicketAPIs.HomePage.IAPIClient
+@using APIClient.TicketAPIs.HomePage.Models
+@using Lib.Utils.Enum
+@inject ITicketClient ticketClient
+@{
+    var order = ViewBag.Order as ClientResponse.CircusAPIs.HomePageOrderGetByIdModel;
+    var tickets = ViewBag.TicketDetails as List<ClientResponse.CircusAPIs.HomePageTicketDetailModel> ?? new List<ClientResponse.CircusAPIs.HomePageTicketDetailModel>();
+    var status = (order?.Status ?? string.Empty).ToUpperInvariant();
+    var isRefunded = status == EPaymentStatus.REFUNDED.Id;
+    var isPending = status == EPaymentStatus.PENDING_REFUND.Id;
+    var isUsed = status == EPaymentStatus.SUCCESS.Id && tickets.Count > 0 && tickets.All(ticket => ticket.CheckInStatus == 1);
+    var isCanceled = isRefunded || isPending;
+    var paymentMethod = order?.PaymentMethod switch
+    {
+        "LegacyPayment" => "Ví điện tử LegacyPayment",
+        "BANKTRANSFERVIRTUAL" => "Chuyển khoản QR Chuyển tiền (VietQR)",
+        "InternationalCard" => "Thẻ quốc tế",
+        "DomesticBank" => "Thẻ ngân hàng nội địa",
+        _ => order?.PaymentMethod ?? "Không xác định"
+    };
+    DateTime? cancelDeadline = null;
+    if ((status == EPaymentStatus.SUCCESS.Id || isCanceled) && order?.ScheduleId > 0)
+    {
+        var scheduleResult = await ticketClient.GetScheduleDetailForSale(new ClientRequest.CircusAPIs.TicketGetScheduleDetailRequest
+        {
+            ScheduleId = order.ScheduleId
+        });
+        cancelDeadline = scheduleResult.Data?.CloseSaleTime?.AddMinutes(-30);
+    }
+}
+
+@if (order != null)
+{
+    <div class="my-ticket__detail @(isUsed ? "my-ticket__detail--used" : string.Empty)">
+        <h2 class="my-ticket__modal-title">CHI TIẾT VÉ CỦA TÔI</h2>
+        @if (isCanceled || isUsed)
+        {
+            <p class="my-ticket__detail-note">
+                @if (isUsed)
+                {
+                    <text>Vé của bạn đã được sử dụng</text>
+                }
+                else
+                {
+                    <text>Vé của bạn đã bị hủy</text>
+                    @if (order.UpdatedAt.HasValue)
+                    {
+                        <text> vào <strong>@order.UpdatedAt.Value.ToString("HH:mm") ngày @order.UpdatedAt.Value.ToString("dd/MM/yyyy")</strong></text>
+                    }
+                    @if (isPending)
+                    {
+                        <text> và đang chờ hoàn tiền</text>
+                    }
+                }
+            </p>
+        }
+
+        <section class="my-ticket__detail-panel" aria-labelledby="ticket-detail-heading">
+            <h3 id="ticket-detail-heading" class="my-ticket__panel-heading"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/ticket-link/mobile-ticket-icon.svg")" /><img src="~/images/my-ticket/panel-ticket.svg" alt="" /></picture>CHI TIẾT VÉ ĐÃ MUA</h3>
+            <div class="my-ticket__detail-columns">
+                <div class="my-ticket__detail-column">
+                    <h4>Thông tin đơn hàng</h4>
+                    <dl class="my-ticket__definition-list">
+                        <div><dt>Mã giao dịch</dt><dd>@order.PaymentCode</dd></div>
+                        <div><dt>Thanh toán</dt><dd>@paymentMethod</dd></div>
+                        <div><dt>Số tiền</dt><dd>@order.TotalAmount.ToString("N0") đ</dd></div>
+                        <div><dt>Thời gian giao dịch</dt><dd>@order.OrderTime.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                    </dl>
+                    @if (cancelDeadline.HasValue)
+                    {
+                        <p class="my-ticket__cancel-deadline @(isCanceled ? "my-ticket__mobile" : string.Empty)"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/home/register-email-alert.svg")" /><img src="~/images/my-ticket/alert.svg" alt="" /></picture><span>@(isCanceled ? "Thời hạn hủy vé trước" : "Bạn có thể hủy vé trước") <strong>@cancelDeadline.Value.ToString("HH:mm") ngày @cancelDeadline.Value.ToString("dd/MM/yyyy")</strong></span></p>
+                    }
+                </div>
+                <div class="my-ticket__detail-column">
+                    <h4>Thông tin vé</h4>
+                    <dl class="my-ticket__definition-list">
+                        <div><dt>Show diễn</dt><dd>@order.ShowName</dd></div>
+                        <div><dt>Địa điểm</dt><dd>@order.HallName</dd></div>
+                        <div><dt>Lịch diễn</dt><dd>@order.ScheduleTime.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                        <div><dt>Vị trí ghế</dt><dd><span class="my-ticket__desktop">@string.Join(", ", tickets.Select(ticket => ticket.SeatLabel))</span><span class="my-ticket__mobile">@string.Join(", ", tickets.Select(ticket => $"{ticket.SeatTypeName} {ticket.SeatLabel}".Trim()))</span></dd></div>
+                        <div><dt>Người mua</dt><dd>@order.CustomerName</dd></div>
+                        <div><dt>Số điện thoại</dt><dd>@order.CustomerPhone</dd></div>
+                        <div><dt>Email</dt><dd>@order.CustomerEmail</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        @if (tickets.Count > 0)
+        {
+            <section class="my-ticket__detail-panel my-ticket__qr-panel" aria-labelledby="ticket-qr-heading">
+                <div class="my-ticket__qr-heading">
+                    <h3 id="ticket-qr-heading" class="my-ticket__panel-heading"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/ticket-link/mobile-qr-icon.svg")" /><img src="~/images/my-ticket/qr-heading.svg" alt="" /></picture>VÉ ĐIỆN TỬ</h3>
+                    <span class="my-ticket__qr-count my-ticket__mobile" data-ticket-qr-count role="status" aria-live="polite" aria-atomic="true" aria-label="Vé 1 trên @tickets.Count">1/@tickets.Count</span>
+                    <p>Đưa mã QR Code này cho nhân viên tại cửa soát vé</p>
+                </div>
+                <div class="my-ticket__qr-slider" data-ticket-qr-slider>
+                    <div class="my-ticket__qr-list">
+                        @foreach (var ticket in tickets)
+                        {
+                            var ticketUsed = isUsed || ticket.CheckInStatus == 1;
+                            var ticketInactive = isCanceled || ticketUsed;
+                            <div class="my-ticket__qr-slide">
+                                <div class="my-ticket__qr-ticket @(ticketInactive ? "is-inactive" : string.Empty)">
+                                    <div class="my-ticket__qr-ticket-top">
+                                        <span class="my-ticket__qr-brand">Ticket</span>
+                                    </div>
+                                    <img class="my-ticket__qr-line my-ticket__mobile" src="~/images/ticket-link/mobile-ticket-line.svg" alt="" />
+                                    <div class="my-ticket__qr-image-wrap">
+                                        @if (!string.IsNullOrWhiteSpace(ticket.QRCodeHash))
+                                        {
+                                            <img class="my-ticket__qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=@Uri.EscapeDataString(ticket.QRCodeHash)" alt="Mã QR ghế @ticket.SeatLabel" />
+                                            <button class="my-ticket__qr-retry" type="button" data-ticket-qr-retry hidden>Thử lại QR</button>
+                                        }
+                                        else
+                                        {
+                                            <span class="my-ticket__qr-missing">Không có mã QR</span>
+                                        }
+                                        @if (ticketInactive)
+                                        {
+                                            <img class="my-ticket__qr-stamp" src="@Url.Content($"~/images/my-ticket/{(ticketUsed && !isCanceled ? "stamp-used.png" : "stamp-canceled.png")}")" alt="@(ticketUsed && !isCanceled ? "Đã sử dụng" : "Hủy vé")" />
+                                        }
+                                    </div>
+                                    <div class="my-ticket__qr-seat"><span>@ticket.SeatTypeName</span><strong>@ticket.SeatLabel</strong></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+
+        <div class="my-ticket__detail-actions">
+            <button class="my-ticket__btn-download" type="button" onclick="window.print()">
+                <img src="~/images/my-ticket/panel-ticket.svg" alt="" width="20" height="20" />
+                <span>TẢI VÉ PDF / LƯU ẢNH VÉ</span>
+            </button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="my-ticket__modal-message">Không tìm thấy thông tin chi tiết vé.</div>
+}

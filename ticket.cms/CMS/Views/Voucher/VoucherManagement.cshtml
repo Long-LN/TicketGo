@@ -1,0 +1,1363 @@
+@using DataAccess.Ticket.DTO
+@{
+    ViewData["Title"] = "Quản lý mã giảm giá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div id="MainContainer">
+    @Html.AntiForgeryToken()
+    <!-- Ẩn header mặc định của AdminLTE -->
+    <style>
+        .content-header { display: none !important; }
+        
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-top: 15px;
+        }
+
+        .page-heading h2 {
+            font-family: 'Times New Roman', Times, serif;
+            color: var(--cms-accent); /* Đỏ chuẩn theo ảnh mẫu */
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 0 0 4px 0;
+        }
+
+        .btn-tbl-view-header {
+            background: #3b82f6; /* Nút màu xanh dương */
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-gold-sm {
+            background: #e46a16; /* Nút màu cam */
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-bar-card {
+            background: var(--cms-card);
+            border: 1px solid var(--cms-border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        
+        .filter-bar-card label {
+            font-size: 0.75rem;
+            color: var(--cms-gold-text); /* Màu vàng Gold */
+            font-weight: 700;
+            display: block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        
+        .filter-control {
+            border: 1px solid var(--cms-border);
+            border-radius: 6px;
+            height: 38px;
+            padding: 0 12px;
+            font-size: 0.85rem;
+            color: var(--cms-text);
+            background: var(--cms-card);
+            width: 100%;
+        }
+
+        .btn-search-gold {
+            background-color: #e46a16;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            height: 38px;
+            font-weight: 700;
+            padding: 0 20px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        /* Table styles matching screenshot exactly */
+        .voucher-table-wrapper {
+            background: var(--cms-card);
+            border-radius: 12px;
+            border: 1px solid var(--cms-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+
+        #voucherTable {
+            font-size: 0.75rem;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #voucherTable th {
+            font-size: 0.7rem;
+            padding: 12px 5px;
+            letter-spacing: -0.2px;
+            vertical-align: middle;
+            line-height: 1.2;
+            color: var(--cms-gold-text);
+            background: var(--cms-surface);
+            text-transform: uppercase;
+            font-weight: 800;
+            border-bottom: 2px solid #fde68a;
+            border-top: none;
+        }
+
+        #voucherTable td {
+            font-size: 0.75rem;
+            padding: 10px 5px;
+            vertical-align: middle;
+            line-height: 1.25;
+            border-bottom: 1px solid var(--cms-border);
+        }
+
+        #voucherTable .voucher-code-badge {
+            color: var(--cms-gold-text);
+            background: rgba(202, 138, 4, 0.15);
+            border: 1px solid rgba(202, 138, 4, 0.3);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        #voucherTable .status-pill {
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        #voucherTable .status-pill.active {
+            color: var(--cms-success);
+            background: rgba(16, 185, 129, .12);
+            border: 1px solid #a7f3d0;
+        }
+
+        #voucherTable .status-pill.locked {
+            color: var(--cms-danger);
+            background: rgba(239, 68, 68, .12);
+            border: 1px solid #fecaca;
+        }
+
+        #voucherTable .status-pill.pending {
+            color: var(--cms-warning);
+            background: var(--cms-surface);
+            border: 1px solid #fcd34d;
+        }
+
+        .voucher-action-col {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-tbl-action {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-tbl-edit {
+            background: #f0fdf4;
+            color: #16a34a;
+            border-color: #bbf7d0;
+        }
+        .btn-tbl-edit:hover { background: #16a34a; color: white; }
+
+        .btn-tbl-view {
+            background: #eff6ff;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+        .btn-tbl-view:hover { background: #2563eb; color: white; }
+
+        .btn-tbl-orange {
+            background: #fff7ed;
+            color: #ea580c;
+            border-color: #fed7aa;
+        }
+        .btn-tbl-orange:hover { background: #ea580c; color: white; }
+
+        .btn-tbl-delete {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        .btn-tbl-delete:hover { background: #dc2626; color: white; }
+
+
+        .modal-overlay {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.55) !important;
+            backdrop-filter: blur(4px) !important;
+            -webkit-backdrop-filter: blur(4px) !important;
+            z-index: 9999 !important;
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 20px !important;
+        }
+
+        .modal-box {
+            background: var(--cms-card);
+            border: 1px solid var(--cms-gold-border);
+            border-top: 4px solid #ef4444;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 620px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .modal-close-btn {
+            position: absolute !important;
+            top: 16px !important;
+            right: 18px !important;
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(202, 138, 4, 0.3) !important;
+            color: var(--cms-muted) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 1.1rem !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+            z-index: 100 !important;
+            line-height: 1 !important;
+        }
+
+        .modal-close-btn:hover {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+            transform: rotate(90deg) !important;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4) !important;
+        }
+        :root {
+            --gold-primary: #b48529;
+            --font-serif: 'Times New Roman', Times, serif;
+            --border-subtle: #e2e8f0;
+            --text-muted: #64748b;
+            --text-primary: #1e293b;
+        }
+
+        .btn-cancel-modal {
+            background: var(--cms-card);
+            color: var(--cms-secondary);
+            border: 1.5px solid var(--cms-border);
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 42px;
+            transition: all 0.2s ease;
+            letter-spacing: 0.3px;
+        }
+        .btn-cancel-modal:hover {
+            background: var(--cms-surface);
+            color: var(--cms-text);
+            border-color: var(--cms-border);
+        }
+        .btn-outline-gold-sm {
+            background: transparent;
+            color: var(--cms-gold-text);
+            border: 1px solid #b48529;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline-gold-sm:hover {
+            background: #b48529;
+            color: #fff;
+        }
+        .btn-danger-sm {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+        }
+        .searchable-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            background: var(--cms-card);
+            border: 1px solid var(--cms-border);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            padding: 10px;
+            z-index: 1050;
+        }
+        .searchable-option-item {
+            padding: 7px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            color: var(--cms-text);
+        }
+        .searchable-option-item:hover, .searchable-option-item.active {
+            background: var(--cms-surface);
+            color: var(--cms-gold-text);
+            font-weight: 600;
+        }
+    </style>
+
+    <section class="content">
+        <div class="container-fluid" style="min-height: calc(100vh - 50px); padding: 20px;">
+            
+            <div class="page-heading">
+                <div>
+                    <h2>QUẢN LÝ MÃ GIẢM GIÁ</h2>
+                    <p style="color: var(--cms-muted); font-size: 0.85rem; margin: 0;">Tạo mã voucher giảm giá, giới hạn ngân sách và thống kê tài khoản sử dụng</p>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-tbl-view-header" onclick="window.location.href= UrlRoot + 'Voucher/VoucherHistory'">
+                        <i class="fas fa-clock-rotate-left"></i> XEM LỊCH SỬ SỬ DỤNG MÃ
+                    </button>
+                    <button class="btn-gold-sm" onclick="openAddVoucherModal(false)">
+                        <i class="fas fa-plus"></i> THÊM MỚI VOUCHER
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-bar-card">
+                <div style="flex: 1; min-width: 180px;">
+                    <label>TÌM CHƯƠNG TRÌNH / MÃ VOUCHER</label>
+                    <input type="text" id="txtKeyword" class="filter-control" placeholder="Tên chương trình, mã voucher...">
+                </div>
+
+                <div style="width: 250px; flex-shrink: 0; position: relative;">
+                    @await Html.PartialAsync("_DateRangePicker", new CMS.Models.DateRangePickerModel {
+                        Label = "HẠN SỬ DỤNG VOUCHER",
+                        ContainerId = "voucherDateRangeContainer",
+                        InputId = "txtVoucherDateRange",
+                        FromDateId = "txtFromDate",
+                        ToDateId = "txtToDate",
+                        FromDate = DateTime.Today.AddDays(-30),
+                        ToDate = DateTime.Today.AddYears(1)
+                    })
+                </div>
+
+                <div style="width: 180px;">
+                    <label>LOẠI GIẢM GIÁ</label>
+                    <select id="ddlDiscountType" class="filter-control">
+                        <option value="ALL">-- Tất cả loại --</option>
+                        <option value="FIXED_AMOUNT">Giảm theo số tiền (VNĐ)</option>
+                        <option value="PERCENT">Giảm theo phần trăm (%)</option>
+                    </select>
+                </div>
+
+                <div style="width: 180px;">
+                    <label>TRẠNG THÁI</label>
+                    <select id="ddlStatus" class="filter-control">
+                        <option value="ALL">-- Tất cả trạng thái --</option>
+                        <option value="UPCOMING">Chưa bắt đầu</option>
+                        <option value="ONGOING">Đang diễn ra</option>
+                        <option value="ENDED">Đã kết thúc</option>
+                        <option value="INACTIVE">Tạm dừng</option>
+                    </select>
+                </div>
+
+                <div style="width: 130px;">
+                    <button id="btnSearch" type="button" class="btn-search-gold" onclick="loadVouchers()">
+                        <i class="fas fa-search"></i> TÌM KIẾM
+                    </button>
+                </div>
+            </div>
+
+            <div class="voucher-table-wrapper">
+                <div id="divVoucherList">
+                    <!-- Partial VoucherGetList.cshtml render vào đây -->
+                </div>
+                <div id="voucherPaginationContainer" style="padding: 10px; background: var(--cms-card); border-top: 1px solid var(--cms-border);"></div>
+            </div>
+
+        </div>
+    </section>
+</div>
+
+<!-- MODAL THÊM MỚI/CẬP NHẬT VOUCHER -->
+<div class="modal-overlay" id="addVoucherModal">
+        <div class="modal-box" style="max-width: 820px; max-height: 90vh; overflow-y: auto;">
+            <button type="button" class="modal-close-btn" onclick="closeModal('addVoucherModal')" title="Đóng"><i
+                    class="fas fa-times"></i></button>
+            <h3 id="addVoucherModalTitle"
+                style="color: var(--cms-gold-text); font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 18px;">
+                <i class="fas fa-ticket"></i> THÊM MỚI MÃ GIẢM GIÁ</h3>
+            <form id="frmSaveVoucher" onsubmit="saveVoucherForm(event)"><input type="hidden" id="vId" value="0" />
+                <!-- ROW 1: TÊN CHƯƠNG TRÌNH & MÃ VOUCHER -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div>
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">TÊN
+                            CHƯƠNG TRÌNH GIẢM GIÁ *</label>
+                        <input type="text" id="voucherFormName" class="filter-control" style="width: 100%;"
+                            placeholder="VD: Tri Ân Mùa Hè 2026" required>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">MÃ
+                            GIẢM GIÁ (VOUCHER CODE) *</label>
+                        <input type="text" id="voucherFormCode" class="filter-control"
+                            style="width: 100%; font-weight: 700; text-transform: uppercase;"
+                            placeholder="VD: SUMMER2026" required>
+                    </div>
+                </div>
+
+                <!-- ROW 2: KHUNG THỜI GIAN ÁP DỤNG NGÀY - GIỜ -->
+                <div
+                    style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700;">KHUNG THỜI GIAN
+                            ÁP DỤNG (NGÀY - GIỜ) *</label>
+                        <button type="button" class="btn-outline-gold-sm" style="padding: 2px 8px; font-size: 0.72rem;"
+                            onclick="addVoucherTimeSlot()"><i class="fas fa-plus"></i> Thêm khung giờ áp
+                            dụng</button>
+                    </div>
+                    <div id="voucherTimeSlotsContainer" style="display: flex; flex-direction: column; gap: 8px;">
+                        <div class="time-slot-row"
+                            style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 30px; gap: 8px; align-items: center;">
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--cms-muted);">Từ ngày:</span>
+                                <input type="date" class="filter-control v-slot-from-date" style="width: 100%;"
+                                    value="@DateTime.Now.ToString("yyyy-MM-dd")" required>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--cms-muted);">Đến ngày:</span>
+                                <input type="date" class="filter-control v-slot-to-date" style="width: 100%;"
+                                    value="@DateTime.Now.AddDays(30).ToString("yyyy-MM-dd")" required>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--cms-muted);">Từ giờ:</span>
+                                <input type="time" class="filter-control v-slot-from-time" style="width: 100%;"
+                                    value="08:00">
+                            </div>
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--cms-muted);">Đến giờ:</span>
+                                <input type="time" class="filter-control v-slot-to-time" style="width: 100%;"
+                                    value="22:00">
+                            </div>
+                            <div style="text-align: center; margin-top: 14px;">
+                                <button type="button" class="btn-danger-sm" style="padding: 4px 6px;"
+                                    onclick="removeVoucherTimeSlot(this)"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 3: LOẠI GIẢM GIÁ & MỨC GIẢM TỐI ĐA -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div>
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">LOẠI
+                            GIẢM GIÁ *</label>
+                        <select id="voucherDiscountType" class="filter-control" style="width: 100%;"
+                            onchange="toggleVoucherDiscountTypeInputs()">
+                            <option value="PERCENT">Giảm theo phần trăm (%)</option>
+                            <option value="FIXED_AMOUNT">Giảm theo số tiền (VNĐ)</option>
+                        </select>
+                    </div>
+
+                    <!-- CONTAINER GIẢM THEO % -->
+                    <div id="vPercentTypeBlock">
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">NHẬP
+                            SỐ % GIẢM *</label>
+                        <input type="number" id="vPercentValue" class="filter-control" style="width: 100%;"
+                            placeholder="VD: 20" value="20" min="1" max="100">
+                        <div style="margin-top: 6px;">
+                            <label
+                                style="font-size: 0.75rem; color: var(--cms-text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" id="vHasMaxDiscountCheck" checked
+                                    onchange="toggleVoucherMaxDiscountInput()">
+                                Có mức giảm tối đa (VNĐ)
+                            </label>
+                            <input type="number" id="vMaxDiscountValue" class="filter-control"
+                                style="width: 100%; margin-top: 4px;" placeholder="Nhập số tiền giảm tối đa (VNĐ)..."
+                                value="200000">
+                        </div>
+                    </div>
+
+                    <!-- CONTAINER GIẢM THEO SỐ TIỀN -->
+                    <div id="vAmountTypeBlock" style="display: none;">
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">NHẬP
+                            SỐ TIỀN GIẢM (VNĐ) *</label>
+                        <input type="number" id="vAmountValue" class="filter-control" style="width: 100%;"
+                            placeholder="VD: 50000">
+                    </div>
+                </div>
+
+                <!-- ROW 4: ĐƠN TỐI THIỂU & SỐ LƯỢNG MÃ -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div>
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">GIÁ
+                            TRỊ ĐƠN HÀNG TỐI THIỂU (VNĐ) *</label>
+                        <input type="number" id="vMinOrderValue" class="filter-control" style="width: 100%;"
+                            placeholder="VD: 500000" value="500000" required>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">SỐ
+                            LƯỢNG MÃ GIẢM GIÁ PHÁT HÀNH *</label>
+                        <input type="number" id="vTotalQuantity" class="filter-control" style="width: 100%;"
+                            placeholder="VD: 1000" value="1000" required>
+                    </div>
+                </div>
+
+                <!-- ROW 5: GIỚI HẠN SỬ DỤNG 1 NGÀY & SỐ LẦN/SỬ DỤNG TÀI KHOẢN -->
+                <div
+                    style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                    <div style="margin-bottom: 10px;">
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <input type="checkbox" id="vHasDailyLimitCheck" checked
+                                onchange="toggleVoucherDailyLimitInput()">
+                            Giới hạn số lượng sử dụng tối đa 1 ngày
+                        </label>
+                        <input type="number" id="vDailyLimitValue" class="filter-control"
+                            style="width: 250px; margin-top: 4px;" placeholder="Nhập số lượng mã tối đa 1 ngày..."
+                            value="50">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div>
+                            <label
+                                style="font-size: 0.75rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">SỐ
+                                LẦN SỬ DỤNG CỦA 1 TÀI KHOẢN CẢ CHƯƠNG TRÌNH</label>
+                            <input type="number" id="vUserTotalLimit" class="filter-control" style="width: 100%;"
+                                placeholder="VD: 1 (Lần)" value="1">
+                        </div>
+                        <div>
+                            <label
+                                style="font-size: 0.75rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">SỐ
+                                LẦN SỬ DỤNG CỦA 1 TÀI KHOẢN TRONG NGÀY</label>
+                            <input type="number" id="vUserDailyLimit" class="filter-control" style="width: 100%;"
+                                placeholder="VD: 1 (Lần)" value="1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 6: CHỌN LỊCH DIỄN ÁP DỤNG (SEARCHABLE DROPDOWN) -->
+                <div style="margin-bottom: 14px;">
+                    <label style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">CHỌN LỊCH DIỄN ÁP DỤNG</label>
+                    <div class="searchable-select-container" id="vApplySchedSelectContainer" style="width: 100%; position: relative;">
+                        <button type="button" id="vApplySchedSelectTrigger" class="filter-control" style="width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.85rem; font-weight: 400; padding: 9px 14px;" onclick="toggleSearchableDropdown('vApplySchedDropdownMenu', 'vApplySchedSearchIn')">
+                            <span id="vApplySchedSelectedText" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400;">-- Tất cả lịch diễn --</span>
+                            <i class="fas fa-chevron-down" style="font-size: 0.72rem; color: var(--cms-gold-text); margin-left: 4px; flex-shrink: 0;"></i>
+                        </button>
+
+                        <div id="vApplySchedDropdownMenu" class="searchable-dropdown-menu" style="width: 100%; z-index: 1050;">
+                            <div style="margin-bottom: 8px; position: relative;">
+                                <i class="fas fa-magnifying-glass" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--cms-gold-text);"></i>
+                                <input type="text" id="vApplySchedSearchIn" class="filter-control" style="width: 100%; padding-left: 28px; font-size: 0.78rem; height: 32px; font-weight: 400;" placeholder="Tìm kiếm nhanh lịch diễn..." onkeyup="filterSearchableDropdownOptions(this, 'vApplySchedOptionsList')">
+                            </div>
+                            <div id="vApplySchedOptionsList" class="searchable-options-list" style="max-height: 200px; overflow-y: auto;">
+                                <div class="searchable-option-item active" data-value="ALL" onclick="selectSearchableOption('vApplySched', 'ALL', '-- Tất cả lịch diễn --')">-- Tất cả lịch diễn --</div>
+                                @if (ViewBag.Schedules != null)
+                                {
+                                    foreach (var sched in ViewBag.Schedules)
+                                    {
+                                        var displayStr = $"{sched.StartTime.ToString("dd/MM/yyyy HH:mm")} ({sched.ShowName} - {sched.VenueName})";
+                                        var jsSafeStr = displayStr.Replace("'", "\\'").Replace("\"", "&quot;");
+                                        <div class="searchable-option-item" data-value="@sched.ScheduleId" onclick="selectSearchableOption('vApplySched', '@sched.ScheduleId', '@jsSafeStr')">@displayStr</div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <input type="hidden" id="vApplySchedFilter" value="ALL">
+                    </div>
+                </div>
+
+                <!-- ROW 7: ĐỐI TƯỢNG ÁP DỤNG & NGOẠI TRỪ -->
+                <div
+                    style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                    <div style="margin-bottom: 12px;">
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">ĐỐI
+                            TƯỢNG ÁP DỤNG *</label>
+                        <select id="vTargetAudience" class="filter-control" style="width: 100%;"
+                            onchange="toggleVoucherTargetFileBlock()">
+                            <option value="ALL">Tất cả tài khoản</option>
+                            <option value="CUSTOM_LIST">Theo danh sách</option>
+                        </select>
+                        <div id="vTargetFileBlock" style="margin-top: 8px; display: none;">
+                            <button type="button" class="btn-outline-gold-sm"
+                                onclick="triggerFileUpload('vTargetFileInput')"><i class="fas fa-file-excel"></i>
+                                Tải file danh sách áp dụng (File mẫu: SĐT, Email)</button>
+                            <input type="file" id="vTargetFileInput" style="display: none;" accept=".xlsx,.xls,.csv"
+                                onchange="handleTargetFileUpload(event)">
+                            <span style="font-size: 0.72rem; color: var(--cms-muted); margin-left: 8px;">File mẫu: cột
+                                SĐT, Email</span>
+                            <span id="vTargetFileStatus" style="font-size: 0.8rem; color: var(--cms-success); font-weight: bold; margin-left: 10px; display: none;"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label
+                            style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">ĐỐI
+                            TƯỢNG NGOẠI TRỪ (NẾU CÓ)</label>
+                        <button type="button" class="btn-outline-gold-sm"
+                            onclick="triggerFileUpload('vExcludeFileInput')"><i class="fas fa-upload"></i> Tải file
+                            danh sách ngoại trừ (File mẫu: SĐT, Email)</button>
+                        <input type="file" id="vExcludeFileInput" style="display: none;" accept=".xlsx,.xls,.csv"
+                            onchange="handleExcludeFileUpload(event)">
+                        <span style="font-size: 0.72rem; color: var(--cms-muted); margin-left: 8px;">File mẫu: cột SĐT,
+                            Email</span>
+                        <span id="vExcludeFileStatus" style="font-size: 0.8rem; color: var(--cms-success); font-weight: bold; margin-left: 10px; display: none;"></span>
+                    </div>
+
+                    <!-- NÚT XEM DANH SÁCH TÀI KHOẢN (Gộp chung thành 1 mục) -->
+                    <div style="margin-top: 12px;">
+                        <label style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">KIỂM TRA DANH SÁCH ĐÃ TẢI LÊN</label>
+                        <button type="button" class="btn-outline-gold-sm" id="btnViewAllAudienceMembers" onclick="viewAudienceMembers('INCLUDE')">
+                            <i class="fas fa-list-ul"></i> Xem chi tiết tài khoản (Bao gồm & Ngoại trừ)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ROW 8: GHI CHÚ BỔ SUNG & TRẠNG THÁI HIỂN THỊ -->
+                <div style="margin-bottom: 14px;">
+                    <label
+                        style="font-size: 0.78rem; color: var(--cms-gold-text); font-weight: 700; display: block; margin-bottom: 4px;">THÔNG
+                        TIN BỔ SUNG, GHI CHÚ</label>
+                    <textarea id="vNotes" class="filter-control" style="width: 100%; height: 70px;"
+                        placeholder="Nhập ghi chú hoặc điều kiện áp dụng bổ sung..."></textarea>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label
+                        style="font-size: 0.8rem; color: var(--cms-text); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="vDisplayStatus" checked>
+                        <b>Hiển thị công khai mã giảm giá</b>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="vActiveStatus" checked /><b>Kích hoạt mã giảm giá</b></label>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 4px;">
+                    <button type="button" class="btn-cancel-modal" style="flex: 1;" onclick="closeModal('addVoucherModal')">
+                        <i class="fas fa-times"></i> HỦY BỎ
+                    </button>
+                    <button type="submit" class="btn-gold-sm" style="flex: 1; justify-content: center; height: 42px; font-size: 0.85rem;">LƯU MÃ GIẢM GIÁ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL VOUCHER 2: VOUCHER STATS MODAL -->
+    
+
+<div class="modal-overlay" id="voucherStatsModal">
+        <div class="modal-box" style="width: 95%; max-width: 1250px; max-height: 90vh; overflow-y: auto;">
+            <button type="button" class="modal-close-btn" onclick="closeModal('voucherStatsModal')" title="Đóng"><i
+                    class="fas fa-times"></i></button>
+            <h3
+                style="color: var(--cms-gold-text); font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 16px;">
+                <i class="fas fa-chart-pie"></i> THỐNG KÊ SỬ DỤNG MÃ GIẢM GIÁ: <span id="lblStatsVoucherCode"
+                    style="color: var(--cms-text);">SUMMER2026</span></h3>
+
+            <div id="voucherStatsModalBody"></div><div id="voucherHistoryPaginationContainer" style="padding: 10px; background: var(--cms-card); border-top: 1px solid var(--cms-border); margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL DANH SÁCH KHÁCH HÀNG ÁP DỤNG -->
+    <div class="modal-overlay" id="voucherAudienceModal">
+        <div class="modal-box" style="width: 95%; max-width: 900px; max-height: 90vh; overflow-y: auto;">
+            <button type="button" class="modal-close-btn" onclick="closeModal('voucherAudienceModal')" title="Đóng"><i
+                    class="fas fa-times"></i></button>
+            <h3
+                style="color: var(--cms-gold-text); font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 16px;">
+                <i class="fas fa-users"></i> DANH SÁCH KHÁCH HÀNG ÁP DỤNG
+            </h3>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <select id="audienceMemberTypeFilter" class="filter-control" style="width: 200px;" onchange="loadVoucherAudience(1)">
+                    <option value="ALL">Tất cả danh sách</option>
+                    <option value="INCLUDE">Danh sách áp dụng</option>
+                    <option value="EXCLUDE">Danh sách ngoại trừ</option>
+                </select>
+                <input type="text" id="audienceKeywordFilter" class="filter-control" style="flex: 1;" placeholder="Tìm theo SĐT/Email..." onkeypress="if(event.keyCode==13) loadVoucherAudience(1)" />
+                <button type="button" class="btn-outline-gold" onclick="loadVoucherAudience(1)">
+                    <i class="fas fa-search"></i> Lọc
+                </button>
+            </div>
+
+            <div id="voucherAudienceModalBody"></div>
+        </div>
+    </div>
+
+    
+@section Scripts {
+    <script src="~/lib/xlsx/xlsx.full.min.js"></script>
+    <script type="text/javascript">
+        $.ajaxPrefilter(function (options, original, xhr) {
+            var target = new URL(options.url, window.location.href);
+            if (target.origin === window.location.origin && target.pathname.includes('/Voucher/') && (options.type || 'GET').toUpperCase() === 'POST') {
+                var token = document.querySelector('#MainContainer [name="__RequestVerificationToken"]');
+                if (token) xhr.setRequestHeader('X-CSRF-TOKEN', token.value);
+            }
+        });
+        window.voucherExcludedAudienceJson = null;
+        window.voucherTargetAudienceJson = null;
+
+        function handleTargetFileUpload(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    var data = e.target.result;
+                    var workbook = XLSX.read(data, { type: 'binary' });
+                    var firstSheetName = workbook.SheetNames[0];
+                    var worksheet = workbook.Sheets[firstSheetName];
+                    
+                    var json = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    var accounts = [];
+                    // Chỉ lấy SĐT mạng VN (03, 05, 07, 08, 09) đúng 10 số
+                    var phoneRegex = /^(\+84|0)(3|5|7|8|9)[0-9]{8}$/;
+                    var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+                    for (var i = 0; i < json.length; i++) {
+                        var row = json[i];
+                        if (row && row.length > 0) {
+                            for (var j = 0; j < row.length; j++) {
+                                if (row[j]) {
+                                    var val = String(row[j]).trim();
+                                    var phoneCheck = val.replace(/\s+/g, '');
+                                    if (phoneRegex.test(phoneCheck)) {
+                                        accounts.push(phoneCheck);
+                                    } else if (emailRegex.test(val)) {
+                                        accounts.push(val);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    accounts = [...new Set(accounts)];
+
+                    if (accounts.length > 0) {
+                        window.voucherTargetAudienceJson = JSON.stringify(accounts);
+                        $('#vTargetFileStatus').text('Đã nhận ' + accounts.length + ' tài khoản').show();
+                        if (typeof bootbox !== 'undefined') {
+                            bootbox.alert('Đã tải thành công ' + accounts.length + ' tài khoản áp dụng!');
+                        } else {
+                            alert('Đã tải thành công ' + accounts.length + ' tài khoản áp dụng!');
+                        }
+                    } else {
+                        window.voucherTargetAudienceJson = null;
+                        $('#vTargetFileStatus').hide();
+                        if (typeof bootbox !== 'undefined') bootbox.alert('File không có dữ liệu hợp lệ!');
+                        else alert('File không có dữ liệu hợp lệ!');
+                    }
+                } catch (err) {
+                    console.error("Lỗi đọc file:", err);
+                    window.voucherTargetAudienceJson = null;
+                    $('#vTargetFileStatus').hide();
+                    if (typeof bootbox !== 'undefined') bootbox.alert('Lỗi khi đọc file Excel/CSV!');
+                    else alert('Lỗi khi đọc file Excel/CSV!');
+                }
+                
+                event.target.value = '';
+            };
+            reader.readAsBinaryString(file);
+        }
+
+        function handleExcludeFileUpload(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    var data = e.target.result;
+                    var workbook = XLSX.read(data, { type: 'binary' });
+                    var firstSheetName = workbook.SheetNames[0];
+                    var worksheet = workbook.Sheets[firstSheetName];
+                    
+                    var json = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    var accounts = [];
+                    // Chỉ lấy SĐT mạng VN (03, 05, 07, 08, 09) đúng 10 số
+                    var phoneRegex = /^(\+84|0)(3|5|7|8|9)[0-9]{8}$/;
+                    var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+                    for (var i = 0; i < json.length; i++) {
+                        var row = json[i];
+                        if (row && row.length > 0) {
+                            for (var j = 0; j < row.length; j++) {
+                                if (row[j]) {
+                                    var val = String(row[j]).trim();
+                                    var phoneCheck = val.replace(/\s+/g, '');
+                                    if (phoneRegex.test(phoneCheck)) {
+                                        accounts.push(phoneCheck);
+                                    } else if (emailRegex.test(val)) {
+                                        accounts.push(val);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    accounts = [...new Set(accounts)];
+
+                    if (accounts.length > 0) {
+                        window.voucherExcludedAudienceJson = JSON.stringify(accounts);
+                        $('#vExcludeFileStatus').text('Đã nhận ' + accounts.length + ' tài khoản ngoại trừ').show();
+                        if (typeof bootbox !== 'undefined') {
+                            bootbox.alert('Đã tải thành công ' + accounts.length + ' tài khoản ngoại trừ!');
+                        } else {
+                            alert('Đã tải thành công ' + accounts.length + ' tài khoản ngoại trừ!');
+                        }
+                    } else {
+                        window.voucherExcludedAudienceJson = null;
+                        $('#vExcludeFileStatus').hide();
+                        if (typeof bootbox !== 'undefined') bootbox.alert('File không có dữ liệu hợp lệ!');
+                        else alert('File không có dữ liệu hợp lệ!');
+                    }
+                } catch (err) {
+                    console.error("Lỗi đọc file:", err);
+                    window.voucherExcludedAudienceJson = null;
+                    $('#vExcludeFileStatus').hide();
+                    if (typeof bootbox !== 'undefined') bootbox.alert('Lỗi khi đọc file Excel/CSV!');
+                    else alert('Lỗi khi đọc file Excel/CSV!');
+                }
+                
+                event.target.value = '';
+            };
+            reader.readAsBinaryString(file);
+        }
+
+        function openVoucherStatsModal(voucherId, voucherCode) {
+            $('#lblStatsVoucherCode').text(voucherCode);
+            $('#lblStatsVoucherCode').attr('data-id', voucherId);
+            $('#voucherStatsModalBody').html('<div style="padding: 40px; text-align: center;"><i class="fas fa-spinner fa-spin fa-2x" style="color: var(--cms-gold-text);"></i><p style="margin-top: 10px; color: var(--cms-muted);">Đang tải dữ liệu thống kê...</p></div>');
+            openModal('voucherStatsModal');
+            
+            $.post(UrlRoot + 'Voucher/VoucherGetUsageHistory', { VoucherID: voucherId, Keyword: voucherCode, PageSize: 10, PageIndex: 1 }, function(res) {
+                $('#voucherStatsModalBody').html(res);
+            }).fail(function() {
+                $('#voucherStatsModalBody').html('<div style="padding: 30px; text-align: center; color: var(--cms-danger);"><i class="fas fa-exclamation-triangle fa-2x"></i><p>Không thể tải dữ liệu thống kê</p></div>');
+            });
+        }
+
+        function changeVoucherHistoryPage(pageIndex) {
+            var voucherCode = $('#lblStatsVoucherCode').text();
+            var voucherId = $('#lblStatsVoucherCode').attr('data-id');
+            if (voucherCode && voucherId) {
+                $('#voucherStatsModalBody').html('<div style="padding: 40px; text-align: center;"><i class="fas fa-spinner fa-spin fa-2x" style="color: var(--cms-gold-text);"></i></div>');
+                $.post(UrlRoot + 'Voucher/VoucherGetUsageHistory', { VoucherID: voucherId, Keyword: voucherCode, PageSize: 10, PageIndex: pageIndex }, function(res) {
+                    $('#voucherStatsModalBody').html(res);
+                });
+            }
+        }
+
+        // Modal functions
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function openAddVoucherModal(isEdit = false, id = 0) {
+            const title = document.getElementById('addVoucherModalTitle');
+            document.getElementById('frmSaveVoucher').reset();
+            $('#vId').val(0);
+            window.voucherExcludedAudienceJson = null;
+            window.voucherTargetAudienceJson = null;
+            $('#vTargetFileStatus').hide();
+            $('#vExcludeFileStatus').hide();
+            
+            if (isEdit) {
+                title.innerHTML = '<i class="fas fa-pen-to-square"></i> CẬP NHẬT MÃ GIẢM GIÁ';
+                $('#vId').val(id);
+                
+                if (typeof Utils !== 'undefined') Utils.Loading();
+                $.get(UrlRoot + 'Voucher/GetById?id=' + id, function (res) {
+                    if (typeof Utils !== 'undefined') Utils.UnLoading();
+                    if (res && res.ResponseCode === 1 && res.Data) {
+                        var d = res.Data.Data || res.Data;
+                        $('#voucherFormName').val(d.VoucherName);
+                        $('#voucherFormCode').val(d.VoucherCode);
+                        
+                        $('#voucherDiscountType').val(d.DiscountType).trigger('change');
+                        if (d.DiscountType === 'PERCENT') {
+                            $('#vPercentValue').val(d.DiscountValue);
+                            if (d.MaxDiscountAmount > 0) {
+                                $('#vHasMaxDiscountCheck').prop('checked', true);
+                                $('#vMaxDiscountValue').val(d.MaxDiscountAmount);
+                            } else {
+                                $('#vHasMaxDiscountCheck').prop('checked', false);
+                            }
+                        } else {
+                            $('#vAmountValue').val(d.DiscountValue);
+                        }
+                        toggleVoucherMaxDiscountInput();
+                        
+                        $('#vMinOrderValue').val(d.MinOrderAmount);
+                        $('#vTotalQuantity').val(d.TotalQuantity || 0);
+                        
+                        if (d.StartTime) {
+                            var startStr = d.StartTime.split('T')[0];
+                            $('.v-slot-from-date').first().val(startStr);
+                        }
+                        if (d.EndTime) {
+                            var endStr = d.EndTime.split('T')[0];
+                            $('.v-slot-to-date').first().val(endStr);
+                        }
+                        
+                        if (d.DailyStartTime) {
+                            $('.v-slot-from-time').first().val(d.DailyStartTime.substring(0, 5));
+                        } else if (d.StartTime) {
+                            $('.v-slot-from-time').first().val(d.StartTime.split('T')[1].substring(0, 5));
+                        }
+
+                        if (d.DailyEndTime) {
+                            $('.v-slot-to-time').first().val(d.DailyEndTime.substring(0, 5));
+                        } else if (d.EndTime) {
+                            $('.v-slot-to-time').first().val(d.EndTime.split('T')[1].substring(0, 5));
+                        }
+                        
+                        if (d.DailyLimit > 0) {
+                            $('#vHasDailyLimitCheck').prop('checked', true);
+                            $('#vDailyLimitValue').val(d.DailyLimit);
+                        } else {
+                            $('#vHasDailyLimitCheck').prop('checked', false);
+                        }
+                        toggleVoucherDailyLimitInput();
+                        
+                        $('#vUserTotalLimit').val(d.MaxUsagePerUser);
+                        $('#vUserDailyLimit').val(d.MaxUsagePerUserDaily);
+                        
+                        if (d.ApplicableSchedules) { 
+                            $('#vApplySchedFilter').val(d.ApplicableSchedules); 
+                            var selectedItem = $('#vApplySchedOptionsList .searchable-option-item[data-value=\"' + d.ApplicableSchedules + '\"]');
+                            if (selectedItem.length > 0) {
+                                $('#vApplySchedSelectedText').text(selectedItem.text());
+                                $('#vApplySchedOptionsList .searchable-option-item').removeClass('active');
+                                selectedItem.addClass('active');
+                            }
+                        }
+                        if (d.TargetAudience === 'CUSTOM_LIST') { 
+                            $('#vTargetAudience').val('CUSTOM_LIST').trigger('change');
+                            $('#vTargetFileStatus').text(`Đã lưu ${d.TotalIncludeMembers > 0 ? d.TotalIncludeMembers : 'danh sách'} tài khoản áp dụng`).show();
+                            window.voucherTargetAudienceJson = d.TargetAudienceJson || null;
+                        } else {
+                            $('#vTargetAudience').val('ALL').trigger('change');
+                        }
+
+                        // We can't know for sure if ExcludedAudienceJson exists unless backend returns a flag.
+                        // Assuming the backend doesn't return it, we clear it for now.
+                        window.voucherExcludedAudienceJson = d.ExcludedAudienceJson || null;
+                        
+                        $('#vNotes').val(d.Description);
+                        $('#vDisplayStatus').prop('checked', d.IsVisible === 1);
+                        $('#vActiveStatus').prop('checked', d.IsActive === 1);
+                        try {
+                            var storedSlots = typeof d.TimeSlotsJson === 'string' ? JSON.parse(d.TimeSlotsJson) : d.TimeSlotsJson;
+                            if (Array.isArray(storedSlots) && storedSlots.length) {
+                                $('#voucherTimeSlotsContainer .time-slot-row').not(':first').remove();
+                                for (var slotIndex = 1; slotIndex < storedSlots.length; slotIndex++) addVoucherTimeSlot();
+                                document.querySelectorAll('#voucherTimeSlotsContainer .time-slot-row').forEach(function (row, index) {
+                                    var slot = storedSlots[index];
+                                    row.querySelector('.v-slot-from-date').value = slot.fromDate.slice(0, 10);
+                                    row.querySelector('.v-slot-to-date').value = slot.toDate.slice(0, 10);
+                                    row.querySelector('.v-slot-from-time').step = 1;
+                                    row.querySelector('.v-slot-to-time').step = 1;
+                                    row.querySelector('.v-slot-from-time').value = slot.fromTime.slice(0, 8);
+                                    row.querySelector('.v-slot-to-time').value = slot.toTime.slice(0, 8);
+                                });
+                            }
+                        } catch { alert('Chưa đọc được khung giờ của mã. Vui lòng tải lại trước khi sửa.'); return; }
+                        
+                        openModal('addVoucherModal');
+
+                    } else {
+                        if (typeof bootbox !== 'undefined') bootbox.alert("Không thể tải thông tin mã giảm giá.");
+                        else alert("Không thể tải thông tin mã giảm giá.");
+                    }
+                }).fail(function () {
+                    if (typeof Utils !== 'undefined') Utils.UnLoading();
+                    if (typeof bootbox !== 'undefined') bootbox.alert("Lỗi kết nối.");
+                    else alert("Lỗi kết nối.");
+                });
+            } else {
+                title.innerHTML = '<i class="fas fa-ticket"></i> THÊM MỚI MÃ GIẢM GIÁ';
+
+                $('#voucherTimeSlotsContainer .time-slot-row').not(':first').remove();
+                var now = new Date();
+                var todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+                var nextMonth = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30);
+                var nextMonthStr = nextMonth.getFullYear() + '-' + String(nextMonth.getMonth() + 1).padStart(2, '0') + '-' + String(nextMonth.getDate()).padStart(2, '0');
+
+                $('.v-slot-from-date').first().val(todayStr);
+                $('.v-slot-to-date').first().val(nextMonthStr);
+                $('.v-slot-from-time').first().val('08:00');
+                $('.v-slot-to-time').first().val('22:00');
+
+                toggleVoucherDiscountTypeInputs();
+                toggleVoucherMaxDiscountInput();
+                toggleVoucherDailyLimitInput();
+                openModal('addVoucherModal');
+            }
+        }
+
+        function toggleVoucherDiscountTypeInputs() {
+            const type = document.getElementById('voucherDiscountType').value;
+            if (type === 'PERCENT') {
+                document.getElementById('vPercentTypeBlock').style.display = 'block';
+                document.getElementById('vAmountTypeBlock').style.display = 'none';
+            } else {
+                document.getElementById('vPercentTypeBlock').style.display = 'none';
+                document.getElementById('vAmountTypeBlock').style.display = 'block';
+            }
+        }
+
+        function toggleVoucherMaxDiscountInput() {
+            const checked = document.getElementById('vHasMaxDiscountCheck').checked;
+            document.getElementById('vMaxDiscountValue').style.display = checked ? 'block' : 'none';
+        }
+
+        function toggleVoucherDailyLimitInput() {
+            const checked = document.getElementById('vHasDailyLimitCheck').checked;
+            document.getElementById('vDailyLimitValue').style.display = checked ? 'block' : 'none';
+        }
+
+        function saveVoucherForm(event) {
+            event.preventDefault();
+            if (window.voucherSavePending) return;
+            
+            var discountType = $('#voucherDiscountType').val();
+            var discountValue = discountType === 'PERCENT' ? $('#vPercentValue').val() : $('#vAmountValue').val();
+            var fromTime = $('.v-slot-from-time').first().val() || '00:00';
+            var toTime = $('.v-slot-to-time').first().val() || '23:59';
+            if (fromTime.length === 5) fromTime += ':00';
+            if (toTime.length === 5) toTime += ':00';
+            
+            var formData = {
+                VoucherID: $('#vId').val(),
+                VoucherName: $('#voucherFormName').val(),
+                VoucherCode: $('#voucherFormCode').val(),
+                DiscountType: discountType,
+                DiscountValue: discountValue,
+                MaxDiscountAmount: discountType === 'PERCENT' ? ($('#vHasMaxDiscountCheck').is(':checked') ? $('#vMaxDiscountValue').val() : null) : null,
+                MinOrderAmount: $('#vMinOrderValue').val() || 0,
+                
+                StartTime: $('.v-slot-from-date').first().val() + 'T' + fromTime,
+                EndTime: $('.v-slot-to-date').first().val() ? ($('.v-slot-to-date').first().val() + 'T' + toTime) : null,
+                TimeSlotsJson: JSON.stringify(Array.from(document.querySelectorAll('#voucherTimeSlotsContainer .time-slot-row')).map(row => ({ fromDate: row.querySelector('.v-slot-from-date').value, toDate: row.querySelector('.v-slot-to-date').value, fromTime: row.querySelector('.v-slot-from-time').value || '00:00:00', toTime: row.querySelector('.v-slot-to-time').value || '23:59:59' }))),
+                
+                DailyStartTime: $('.v-slot-from-time').first().val() ? $('.v-slot-from-time').first().val() + ':00' : null,
+                DailyEndTime: $('.v-slot-to-time').first().val() ? $('.v-slot-to-time').first().val() + ':00' : null,
+                
+                MaxUsage: $('#vTotalQuantity').val() == '0' ? null : $('#vTotalQuantity').val(),
+                DailyLimit: $('#vHasDailyLimitCheck').is(':checked') ? $('#vDailyLimitValue').val() : null,
+                
+                MaxUsagePerUser: $('#vUserTotalLimit').val() || 1,
+                MaxUsagePerUserDaily: $('#vUserDailyLimit').val() || 1,
+                
+                ApplicableSchedules: ['ALL', '0', ''].includes($('#vApplySchedFilter').val()) ? '' : $('#vApplySchedFilter').val(),
+                TargetAudience: $('#vTargetAudience').val(),
+                TargetAudienceJson: window.voucherTargetAudienceJson || null,
+                ExcludedAudienceJson: window.voucherExcludedAudienceJson || null,
+                Description: $('#vNotes').val(),
+                IsVisible: $('#vDisplayStatus').is(':checked') ? 1 : 0,
+                IsActive: $('#vActiveStatus').is(':checked') ? 1 : 0
+            };
+
+            if (typeof Utils !== 'undefined') Utils.Loading();
+            
+            window.voucherSavePending = true;
+            $.post(UrlRoot + 'Voucher/SaveVoucher', formData, function (res) {
+                window.voucherSavePending = false;
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+                if (res && res.ResponseCode === 1) {
+                    if (typeof bootbox !== 'undefined') {
+                        bootbox.alert("Lưu mã giảm giá thành công!", function() {
+                            closeModal('addVoucherModal');
+                            loadVouchers(1);
+                        });
+                    } else {
+                        alert("Lưu mã giảm giá thành công!");
+                        closeModal('addVoucherModal');
+                        loadVouchers(1);
+                    }
+                } else {
+                    var msg = res && res.Description ? res.Description : "Có lỗi xảy ra, vui lòng thử lại!";
+                    if (typeof bootbox !== 'undefined') bootbox.alert(msg);
+                    else alert(msg);
+                }
+            }).fail(function () {
+                window.voucherSavePending = false;
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+                if (typeof bootbox !== 'undefined') bootbox.alert("Lỗi kết nối server.");
+                else alert("Lỗi kết nối server.");
+            });
+        }
+
+        $(document).ready(function () {
+            loadVouchers();
+        });
+
+        function loadVouchers(pageIndex) {
+            if (typeof Utils !== 'undefined') Utils.Loading();
+
+            var params = {
+                Keyword: $('#txtKeyword').val(),
+                FromDate: $('#txtFromDate').val(),
+                ToDate: $('#txtToDate').val(),
+                DiscountType: $('#ddlDiscountType').val(),
+                Status: $('#ddlStatus').val(),
+                PageIndex: pageIndex || 1,
+                PageSize: 20
+            };
+
+            $.post(UrlRoot + 'Voucher/VoucherGetList', params, function (res) {
+                $('#divVoucherList').html(res);
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+            }).fail(function () {
+                $('#divVoucherList').html('<div style="padding: 30px; text-align: center; color: var(--cms-danger);"><i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>Có lỗi xảy ra khi tải danh sách. Vui lòng thử lại.</div>');
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+            });
+        }
+
+        function changeVoucherPage(pageIndex) {
+            loadVouchers(pageIndex);
+        }
+
+        function confirmDeleteVoucher(btn, id) {
+            if (typeof bootbox !== 'undefined') {
+                bootbox.confirm("Bạn có chắc chắn muốn xóa mã giảm giá này không?", function (result) {
+                    if (result) {
+                        executeDeleteVoucher(id);
+                    }
+                });
+            } else {
+                if (confirm("Bạn có chắc chắn muốn xóa mã giảm giá này không?")) {
+                    executeDeleteVoucher(id);
+                }
+            }
+        }
+
+        function executeDeleteVoucher(id) {
+            if (typeof Utils !== 'undefined') Utils.Loading();
+            $.post(UrlRoot + 'Voucher/Delete', { VoucherID: id }, function (res) {
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+                if (res && res.ResponseCode === 1) {
+                    loadVouchers();
+                } else {
+                    var msg = res && res.Description ? res.Description : "Xóa thất bại!";
+                    if (typeof bootbox !== 'undefined') bootbox.alert(msg);
+                    else alert(msg);
+                }
+            }).fail(function () {
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+                if (typeof bootbox !== 'undefined') bootbox.alert("Lỗi kết nối server.");
+                else alert("Lỗi kết nối server.");
+            });
+        }
+
+        function confirmStopVoucher(btn, id) {
+            if (typeof bootbox !== 'undefined') {
+                bootbox.confirm("Bạn có chắc chắn muốn dừng/khóa mã giảm giá này không?", function (result) {
+                    if (result) {
+                        executeChangeStatusVoucher(id, 'ENDED');
+                    }
+                });
+            } else {
+                if (confirm("Bạn có chắc chắn muốn dừng/khóa mã giảm giá này không?")) {
+                    executeChangeStatusVoucher(id, 'ENDED');
+                }
+            }
+        }
+
+        function executeChangeStatusVoucher(id, status) {
+            if (typeof Utils !== 'undefined') Utils.Loading();
+            $.post(UrlRoot + 'Voucher/ChangeStatus', { VoucherID: id, Status: status }, function (res) {
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+                if (res && res.ResponseCode === 1) {
+                    loadVouchers();
+                } else {
+                    var msg = res && res.Description ? res.Description : "Đổi trạng thái thất bại!";
+                    if (typeof bootbox !== 'undefined') bootbox.alert(msg);
+                    else alert(msg);
+                }
+            }).fail(function () {
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+                if (typeof bootbox !== 'undefined') bootbox.alert("Lỗi kết nối server.");
+                else alert("Lỗi kết nối server.");
+            });
+        }
+    
+        function addVoucherTimeSlot() {
+            var container = document.getElementById('voucherTimeSlotsContainer');
+            var newRow = document.createElement('div');
+            newRow.className = 'time-slot-row';
+            newRow.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 30px; gap: 8px; align-items: center; margin-top: 8px;';
+            newRow.innerHTML = '<div><span style="font-size: 0.7rem; color: var(--cms-muted);">T\u1eeb ng\u00e0y:</span><input type="date" class="filter-control v-slot-from-date" style="width: 100%;" required></div>' +
+                '<div><span style="font-size: 0.7rem; color: var(--cms-muted);">\u0110\u1ebfn ng\u00e0y:</span><input type="date" class="filter-control v-slot-to-date" style="width: 100%;" required></div>' +
+                '<div><span style="font-size: 0.7rem; color: var(--cms-muted);">T\u1eeb gi\u1edd:</span><input type="time" class="filter-control v-slot-from-time" style="width: 100%;"></div>' +
+                '<div><span style="font-size: 0.7rem; color: var(--cms-muted);">\u0110\u1ebfn gi\u1edd:</span><input type="time" class="filter-control v-slot-to-time" style="width: 100%;"></div>' +
+                '<div style="text-align: center; margin-top: 14px;"><button type="button" class="btn-danger-sm" style="padding: 4px 6px;" onclick="removeVoucherTimeSlot(this)"><i class="fas fa-trash"></i></button></div>';
+            container.appendChild(newRow);
+        }
+        function removeVoucherTimeSlot(btn) {
+            if (document.querySelectorAll('.time-slot-row').length > 1) {
+                btn.closest('.time-slot-row').remove();
+            } else {
+                if(typeof bootbox !== 'undefined') bootbox.alert('Phải có ít nhất 1 khung giờ áp dụng.'); else alert('Phải có ít nhất 1 khung giờ áp dụng.');
+            }
+        }
+        function toggleSearchableDropdown(menuId, inputId) {
+            const menu = document.getElementById(menuId);
+            if (menu.style.display === 'block') {
+                menu.style.display = 'none';
+            } else {
+                document.querySelectorAll('.searchable-dropdown-menu').forEach(el => el.style.display = 'none');
+                menu.style.display = 'block';
+                if (inputId) {
+                    setTimeout(() => document.getElementById(inputId).focus(), 100);
+                }
+            }
+        }
+        function filterSearchableDropdownOptions(input, listId) {
+            const filter = input.value.toLowerCase();
+            const list = document.getElementById(listId);
+            const options = list.getElementsByClassName('searchable-option-item');
+            for (let i = 0; i < options.length; i++) {
+                const text = options[i].textContent || options[i].innerText;
+                if (text.toLowerCase().indexOf(filter) > -1) {
+                    options[i].style.display = "";
+                } else {
+                    options[i].style.display = "none";
+                }
+            }
+        }
+        function selectSearchableOption(baseId, value, text) {
+            document.getElementById(baseId + 'SelectedText').innerText = text;
+            document.getElementById(baseId + 'Filter').value = value;
+            document.getElementById(baseId + 'DropdownMenu').style.display = 'none';
+            const options = document.getElementById(baseId + 'OptionsList').getElementsByClassName('searchable-option-item');
+            for (let i = 0; i < options.length; i++) {
+                options[i].classList.remove('active');
+                if (options[i].getAttribute('data-value') === value) {
+                    options[i].classList.add('active');
+                }
+            }
+        }
+        function triggerFileUpload(inputId) {
+            document.getElementById(inputId).click();
+        }
+        function toggleVoucherTargetFileBlock() {
+            const type = document.getElementById('vTargetAudience').value;
+            document.getElementById('vTargetFileBlock').style.display = type === 'CUSTOM_LIST' ? 'block' : 'none';
+        }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.searchable-select-container')) {
+                document.querySelectorAll('.searchable-dropdown-menu').forEach(el => el.style.display = 'none');
+            }
+        });
+
+        function viewAudienceMembers(defaultType) {
+            var voucherId = $('#vId').val();
+            if (!voucherId || voucherId <= 0) {
+                if (typeof bootbox !== 'undefined') bootbox.alert('Vui lòng lưu voucher trước khi xem danh sách khách hàng.');
+                else alert('Vui lòng lưu voucher trước khi xem danh sách khách hàng.');
+                return;
+            }
+            $('#audienceMemberTypeFilter').val(defaultType || 'ALL');
+            $('#audienceKeywordFilter').val('');
+            openModal('voucherAudienceModal');
+            loadVoucherAudience(1);
+        }
+
+        function loadVoucherAudience(pageIndex) {
+            var voucherId = $('#vId').val();
+            if (!voucherId || voucherId <= 0) return;
+            var type = $('#audienceMemberTypeFilter').val();
+            var keyword = $('#audienceKeywordFilter').val();
+            
+            $('#voucherAudienceModalBody').html('<div style="padding: 40px; text-align: center;"><i class="fas fa-spinner fa-spin fa-2x" style="color: var(--cms-gold-text);"></i></div>');
+            $.post(UrlRoot + 'Voucher/GetAudienceMembers', { VoucherID: voucherId, MemberType: type, Keyword: keyword, PageIndex: pageIndex, PageSize: 10 }, function (res) {
+                $('#voucherAudienceModalBody').html(res);
+            }).fail(function () {
+                $('#voucherAudienceModalBody').html('<div style="padding: 20px; color: red; text-align: center;">Lỗi tải dữ liệu.</div>');
+            });
+        }
+
+        function changeVoucherAudiencePage(pageIndex) {
+            loadVoucherAudience(pageIndex);
+        }
+
+    </script>
+}

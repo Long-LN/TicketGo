@@ -1,0 +1,159 @@
+@using CMS.Helpers
+@using Model.Admin.Enums
+@using static APIClient.Ticket.Admin.Models.ClientResponse.TicketAPIsAdmin
+@model ShowGetList
+@{
+    var listStatus = EStatusShow.GetAll();
+    var permission = IdentityHelper.Permission;
+    var page = (int)ViewBag.PageIndex;
+    var pageSize = (int)ViewBag.PageSize;
+    var total = Model?.TotalRecords ?? 0;
+    var pages = Math.Max(1, (int)Math.Ceiling((double)total / pageSize));
+    var rowIndex = 0;
+}
+
+<div class="table-responsive">
+<table class="table table-hover table-striped table-bordered show-list-table">
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th class="show-image-column">Ảnh</th>
+            <th>Tên show diễn</th>
+            <th>Thể loại</th>
+            <th>Đối tượng</th>
+            <th>Thời gian diễn</th>
+            <th class="show-schedule-column">Suất diễn</th>
+            <th class="text-center">Trạng thái</th>
+            <th class="text-center">Chức năng</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model == null || Model.TotalRecords == 0)
+        {
+            <tr>
+                <td colspan="9" class="text-center">Không có dữ liệu</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model.Shows)
+            {
+                var currentStatus = string.IsNullOrEmpty(item.Status) ? null : EStatusShow.GetById(item.Status);
+
+                <tr>
+                    <td>@((page - 1) * pageSize + ++rowIndex)</td>
+                    <td class="show-image-column">
+                        @if (!string.IsNullOrEmpty(item.AvatarUrl))
+                        {
+                            <img src="@item.AvatarUrl" class="show-list-image" alt="@item.ShowName" />
+                        }
+                        else
+                        {
+                            <span class="show-image-placeholder" role="img" aria-label="Chưa có ảnh đại diện"><i class="far fa-image" aria-hidden="true"></i></span>
+                        }
+                    </td>
+                    <td>
+                        <div class="show-list-name">@item.ShowName</div>
+                        <div class="show-list-code">Mã: @item.ShowCode</div>
+                        @if (!string.IsNullOrEmpty(item.PerformanceStatus))
+                        {
+                            var performanceLabel = item.PerformanceStatus switch
+                            {
+                                "RUNNING" => "Đang công diễn",
+                                "OPEN_SALE" => "Đang mở bán",
+                                "UPCOMING" => "Sắp công diễn",
+                                "ENDED" => "Đã kết thúc công diễn",
+                                _ => "Chưa có lịch công diễn"
+                            };
+                            <div class="show-list-code" data-performance-status="@item.PerformanceStatus">@performanceLabel</div>
+                        }
+                    </td>
+                    <td>
+                        @foreach (var cate in item.CategoryNames)
+                        {
+                            <span class="show-list-category">@cate</span>
+                        }
+                    </td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Audience) ? "—" : item.Audience)</td>
+                    <td class="show-performance-time">
+                        @if (item.FirstScheduleTime == null && item.LastScheduleTime == null)
+                        {
+                            <span>—</span>
+                        }
+                        else
+                        {
+                            <span class="show-performance-range">
+                                @if (item.FirstScheduleTime.HasValue)
+                                {
+                                    <span>@item.FirstScheduleTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                }
+                                @if (item.LastScheduleTime.HasValue && item.LastScheduleTime != item.FirstScheduleTime)
+                                {
+                                    @if (item.FirstScheduleTime.HasValue)
+                                    {
+                                        <span class="show-time-separator">–</span>
+                                    }
+                                    <span>@item.LastScheduleTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                }
+                            </span>
+                        }
+                    </td>
+                    <td class="show-schedule-column"><span class="show-schedule-count @(item.ScheduleCount > 0 ? "has-schedules" : "")">@(item.ScheduleCount.HasValue ? item.ScheduleCount.Value.ToString() : "Chưa có dữ liệu")</span></td>
+
+                    <td>
+                        <div class="card-tools responsive-select-width show-status-control">
+                            @if (currentStatus == null)
+                            {
+                                <span class="show-status-pill">Trạng thái đã lưu: @item.Status</span>
+                            }
+                            else
+                            {
+                                <select aria-label="Trạng thái @item.ShowName" class="form-control status-show" data-status-mode="list" data-id-show="@item.ShowID" data-current-status="@item.Status" disabled="@(!permission.IsUpdate || !listStatus.Any(target => target.Id != item.Status && EStatusShow.CanChangeStatus(item.Status, target.Id)))">
+                                    @foreach (var status in listStatus.Where(target => target.Id == item.Status || EStatusShow.CanChangeStatus(item.Status, target.Id)))
+                                    {
+                                        <!option value="@status.Id" @(status.Id == item.Status ? "selected disabled" : "")>@status.Name</!option>
+                                    }
+                                </select>
+                            }
+                        </div>
+                    </td>
+                    <td class="text-center action-btns">
+                        <div class="show-row-actions">
+                        <button class="btn cms-table-action cms-action-view btn-primary text-white" onclick="editShow(@item.ShowID, true)" title="Xem chi tiết">
+                            <i class="fas fa-eye"></i>
+                        <span>Xem</span>
+                        </button>
+                        @if (permission.IsUpdate)
+                        {
+                        <button class="btn cms-table-action cms-action-edit btn-primary text-white" onclick="editShow(@item.ShowID, false)" title="Sửa">
+                            <i class="fas fa-edit"></i>
+                        <span>Sửa</span>
+                        </button>
+                        }
+                        @if (permission.IsDelete)
+                        {
+                            var scheduleCount = item.LifetimeScheduleCount ?? item.ScheduleCount;
+                            var canDelete = scheduleCount == 0;
+                            var deleteTitle = canDelete ? "Xóa" : scheduleCount > 0
+                                ? "Không thể xóa Show đã có lịch diễn."
+                                : "Chưa xác định được số lịch diễn của Show.";
+                        <button type="button" class="btn cms-table-action cms-action-delete btn-danger text-white" disabled="@(!canDelete)" onclick="@(canDelete ? $"deleteShow({item.ShowID}, this)" : null)" title="@deleteTitle">
+                            <i class="fas fa-trash"></i>
+                        <span>Xóa</span>
+                        </button>
+                        }
+                        </div>
+                    </td>
+                </tr>
+            }
+
+        }
+    </tbody>
+</table>
+</div>
+<div class="show-paging wp1-list-pager" data-current-page="@(page)" data-pages="@pages" data-total="@total"></div>
+<script>
+    $(document).ready(function(){
+        $('.status-show').each(function () { initShowStatusControl(this); });
+    });
+</script>

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../MySQLHelpers/MySQLHelpers.csproj" />
+    <ProjectReference Include="../../../Lib.Utils/Lib.Utils.csproj" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <Compile Include="../../../DataAccess.AdminAPI/DTO/CmsProcedureDTO.cs" Link="CmsProcedureDTO.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/BaseActionResponse.cs" Link="ContentDtos/BaseActionResponse.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/StaffDTO.Response.cs" Link="ContentDtos/StaffDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/SponsorDTO.Response.cs" Link="ContentDtos/SponsorDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/SitePartnerDTO.Response.cs" Link="ContentDtos/SitePartnerDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/CapabilityDTO.Response.cs" Link="ContentDtos/CapabilityDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/BusinessSectorDTO.cs" Link="ContentDtos/BusinessSectorDTO.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/SiteServiceDTO.cs" Link="ContentDtos/SiteServiceDTO.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/BannerDTO.Response.cs" Link="ContentDtos/BannerDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/BannerCategoryDTO.cs" Link="ContentDtos/BannerCategoryDTO.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/SystemManageDTO.cs" Link="ContentDtos/SystemManageDTO.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/ContactDTO.Response.cs" Link="ContentDtos/ContactDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/ContactSubmissionDTO.Response.cs" Link="ContentDtos/ContactSubmissionDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/AboutDTO.Response.cs" Link="ContentDtos/AboutDTO.Response.cs" />
+    <Compile Include="../../../../ticket.source/DataAccess.Ticket/DTO/SP_Partner_News.cs" Link="ContentDtos/PublicNewsDtos.cs" />
+    <Compile Include="../../../../ticket.source/Lib.Utils/Models/PagingResponse.cs" Link="ContentDtos/PublicPagingResponse.cs" />
+    <None Include="../p1-contracts.json" Link="p1-contracts.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../p2-contracts.json" Link="p2-contracts.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/VenueDTO.cs" Link="PerformanceDtos/VenueDTO.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/ShowDTO.Response.cs" Link="PerformanceDtos/ShowDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/ScheduleDTOResponse.cs" Link="PerformanceDtos/ScheduleDTOResponse.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/CategoryDTO.Response.cs" Link="PerformanceDtos/CategoryDTO.Response.cs" />
+    <Compile Include="../../../DataAccess.Ticket/DTO/ItemDTO.Response.cs" Link="PerformanceDtos/ItemDTO.Response.cs" />
+    <ProjectReference Include="../../../../ticket.source/DataAccess.Ticket/DataAccess.Ticket.csproj" Aliases="PublicDtos" />
+  </ItemGroup>
+</Project>

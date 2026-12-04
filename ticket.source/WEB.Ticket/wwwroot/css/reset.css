@@ -1,0 +1,59 @@
+/* 1. Box sizing rule: Giúp kiểm soát kích thước element chuẩn hơn (bao gồm cả padding/border) */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* 2. Loại bỏ margin mặc định của tất cả các thẻ */
+* {
+    margin: 0;
+    padding: 0;
+}
+
+/* 3. Cấu hình cho body: Giúp cuộn mượt và hiển thị chữ đẹp hơn */
+body {
+    min-height: 100vh;
+    text-rendering: optimizeSpeed;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden; /* Ngăn chặn lỗi vỡ layout ngang khi làm responsive */
+}
+
+/* 4. Reset cho danh sách (thường dùng cho Menu/Nav) */
+ul,
+ol {
+    list-style: none;
+}
+
+/* 5. Reset cho thẻ liên kết */
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* 6. Tối ưu hiển thị hình ảnh */
+picture,
+svg {
+    max-width: 100%;
+    display: block;
+}
+
+/* 7. Reset cho các thẻ Input và Button */
+button,
+input,
+select,
+textarea {
+    outline: none;
+    border: none;
+    background-color: transparent;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* 8. Loại bỏ hiệu ứng focus mặc định gây mất thẩm mỹ nhưng vẫn giữ Accessibility */
+:focus {
+    outline: none;
+}

@@ -1,0 +1,205 @@
+@using Model.Admin.Enums
+@model APIClient.Ticket.Admin.Models.ClientResponse.TicketAPIsAdmin.ScheduleGetList
+
+@{
+    ViewData["Title"] = "ScheduleGetList";
+    var totalRecord = Model.TotalRecords;
+    var listData = Model.Schedules;
+    var pageIndex = (int)ViewBag.PageIndex;
+    var pageSize = (int)ViewBag.PageSize;
+    var listStatus = EStatusSchedule.GetAll();
+    var rowNumber = (pageIndex - 1) * pageSize;
+    var localOperations = Config.configuration.GetValue<bool>("Ticket:Local:Enabled");
+    var permission = IdentityHelper.Permission;
+}
+
+<!-- TABLE VIEW -->
+@if (localOperations)
+{
+    <div class="alert alert-info" data-summary-sold="@Model.SalesSummary.TotalSoldSeats" data-summary-saleable="@Model.SalesSummary.TotalSaleableSeats">
+        Toàn bộ lịch theo bộ lọc: @Model.SalesSummary.TotalSoldSeats vé bán / @Model.SalesSummary.TotalSaleableSeats ghế mở bán · @Model.SalesSummary.FillRate.ToString("N2")%
+    </div>
+}
+<div>
+    <div class="card shadow-none border-0">
+        <div class="card-body p-0">
+
+            <table id="scheduleTable" class="table table-hover table-striped table-bordered">
+                <thead>
+                    <tr class="text-center">
+                        <th class="text-center">ID</th>
+                        <th class="text-left">Show diễn</th>
+                        <th>Ngày diễn</th>
+                        <th>Giờ biểu diễn</th>
+                        <th>Thời lượng</th>
+                        <th>Tỷ lệ lấp đầy (Vé bán / Ghế mở bán)</th>
+                        <th>Trạng thái</th>
+                        <th>Chức năng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var item in listData)
+                    {
+                        var fillClass = item.FillRate <= 0 ? "empty" : item.FillRate <= 50 ? "low" : item.FillRate < 100 ? "high" : "full";
+                        var endTime = item.EndTime ?? (item.Duration.HasValue ? item.StartTime.AddMinutes(item.Duration.Value) : (DateTime?)null);
+                        <tr class="text-center" role="button" data-schedule-id="@item.ScheduleId">
+                            <td class="text-center">
+                                @item.ScheduleId
+                            </td>
+                            <td class="text-left">
+                                <div class="schedule-show-name">@item.ShowName</div>
+                                <div class="schedule-hall-name">@item.HallName</div>
+                            </td>
+                            <td data-order="@item.StartTime.Ticks" class="schedule-date">
+                                @item.StartTime.ToString("dd/MM/yyyy")
+                            </td>
+                            <td class="schedule-time">
+                                @item.StartTime.ToString("HH:mm")
+                                @if (endTime.HasValue)
+                                {
+                                    <text> - @endTime.Value.ToString("HH:mm")</text>
+                                }
+                            </td>
+                            <td>
+                                @(item.Duration.HasValue ? $"{item.Duration} phút" : "—")
+                            </td>
+                            <td data-order="@item.FillRate.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                <span class="schedule-fill-rate" data-fill-level="@fillClass">@(localOperations ? item.SoldSeats : item.SoldSeats + item.BlockedSeats) / @(localOperations ? item.TotalSeats - item.BlockedSeats : item.TotalSeats) vé (@item.FillRate.ToString("0.##")%)</span>
+                                @if (Config.configuration.GetValue<bool>("Ticket:Local:Enabled") && item.BlockedSeats > 0)
+                                {
+                                    <span class="d-block text-muted">Ghế khóa: @item.BlockedSeats</span>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    var eStatus = EStatusSchedule.GetById(item.Status);
+                                }
+                                <span class="schedule-status" data-status="@item.Status">@(eStatus?.ToString() ?? item.Status)</span>
+                            </td>
+                            <td>
+                                <button class="btn cms-table-action cms-action-view btn-primary text-white" onclick="editView(@item.ScheduleId, true)" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                <span>Xem</span></button>
+                                @if (!localOperations || (permission.IsUpdate && item.CanEditMetadata == true))
+                                {
+                                <button class="btn cms-table-action cms-action-edit btn-primary text-white" onclick="editView(@item.ScheduleId, false)" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                <span>Sửa</span></button>
+                                }
+                                @if (eStatus == EStatusSchedule.PAUSED && (!localOperations || permission.IsUpdate))
+                                {
+                                    <button class="btn cms-table-action cms-action-unlock btn-success text-white" title="Mở bán lại" onclick="changeStatus(@item.ScheduleId, '@EStatusSchedule.OPEN_SALE.Id')">
+                                        <i class="fas fa-redo"></i>
+                                    <span>Mở bán lại</span></button>
+                                }
+                                @if (eStatus == EStatusSchedule.OPEN_SALE && (!localOperations || permission.IsUpdate))
+                                {
+                                    <button class="btn cms-table-action cms-action-lock btn-danger text-white" title="Tạm dừng bán" onclick="changeStatus(@item.ScheduleId, '@EStatusSchedule.PAUSED.Id')">
+                                        <i class="fas fa-pause"></i>
+                                    <span>Tạm dừng bán</span></button>
+                                    @if (!Config.configuration.GetValue<bool>("Ticket:Local:Enabled"))
+                                    {
+                                        <button class="btn cms-table-action cms-action-cancel btn-danger text-white" title="Hủy lịch diễn" onclick="openModalReason(@item.ScheduleId)">
+                                            <i class="fas fa-ban"></i>
+                                            <span>Hủy lịch diễn</span>
+                                        </button>
+                                    }
+
+                                }
+                                @if (localOperations && permission.IsUpdate && item.CanCancel == true)
+                                {
+                                    <button class="btn cms-table-action cms-action-cancel btn-danger text-white" title="Hủy lịch chưa có đơn/giữ ghế" onclick="openModalReason(@item.ScheduleId)"><i class="fas fa-ban"></i><span>Hủy lịch diễn</span></button>
+                                }
+                                @if (!localOperations || (permission.IsDelete && item.CanDelete == true))
+                                {
+                                <button class="btn cms-table-action cms-action-delete btn-danger text-white" onclick="deleteItem(@item.ScheduleId)" title="Xóa">
+                                    <i class="fas fa-trash"></i>
+                                <span>Xóa</span></button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <!-- Custom Pagination Footer -->
+        <div class="card-footer border-top-0 d-flex justify-content-between align-items-center">
+            <div id="tableInfo" class="text-muted small"></div>
+            <nav>
+                <ul class="pagination pagination-sm m-0" id="customPagination">
+                    <!-- Các nút trang sẽ được render động -->
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+    <script>
+        // STATE PHÂN TRANG
+        state = {
+            pageIndex: @Html.Raw(pageIndex),
+            pageSize: @Html.Raw(pageSize),
+            totalRecords: @Html.Raw(totalRecord)
+        };
+        $(document).ready(function(){
+            $(document).off('click.schedulePage', '#customPagination .page-link').on('click.schedulePage', '#customPagination .page-link', function(e) {
+              e.preventDefault();
+              const page = $(this).data('page');
+              if (page && page !== state.pageIndex) {
+                state.pageIndex = page;
+                loadList();
+              }
+            });
+
+            initDataTableUI();
+            renderPagination();
+        });
+
+        function initDataTableUI() {
+            if (dataTable) {
+                dataTable.destroy();
+            }
+            dataTable = $('#scheduleTable').DataTable({
+                "paging": false,
+                "info": false,
+                "destroy": true,
+                "searching": false,
+                "ordering": true,
+                "language": @(Html.Raw(localOperations ? "{emptyTable:'Không có dữ liệu',zeroRecords:'Không tìm thấy lịch diễn',loadingRecords:'Đang tải...',processing:'Đang xử lý...'}" : "{url:'//cdn.datatables.net/plug-ins/1.11.5/i18n/vi.json'}"))
+            });
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(state.totalRecords / state.pageSize);
+            if(totalPages < 2){
+                $('#customPagination').html('');
+                return;
+            }
+            let html = `<li class="page-item ${state.pageIndex === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" data-page="${state.pageIndex - 1}"><i class="fas fa-chevron-left"></i></a>
+                        </li>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= state.pageIndex - 1 && i <= state.pageIndex + 1)) {
+                    html += `<li class="page-item ${i === state.pageIndex ? 'active' : ''}">
+                            <a class="page-link" href="#" data-page="${i}">${i}</a>
+                            </li>`;
+                }
+                else
+                if (i === state.pageIndex - 2 || i === state.pageIndex + 2) {
+                    html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+
+            html += `<li class="page-item ${state.pageIndex === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" data-page="${state.pageIndex + 1}"><i class="fas fa-chevron-right"></i></a>
+                    </li>`;
+
+            $('#customPagination').html(html);
+
+            // Update Info Text
+            const start = (state.pageIndex - 1) * state.pageSize + 1;
+            const end = Math.min(state.pageIndex * state.pageSize, state.totalRecords);
+            $('#tableInfo').text(`Đang hiển thị ${start} đến ${end} của ${state.totalRecords} bản ghi`);
+        }
+    </script>

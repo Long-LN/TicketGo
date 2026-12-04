@@ -1,0 +1,47 @@
+<footer class="son-footer" id="lien-he-tu-van" tabindex="-1">
+    <img class="son-footer__mark" src="~/images/home/footer-mark.png" alt="" aria-hidden="true" loading="lazy" />
+    <div class="son-container">
+        <div class="son-footer__grid">
+            <div class="son-footer__company">
+                <div class="son-footer__brand">
+                    <a href="~/"><img class="son-footer__logo" src="~/images/ticketgo-logo.png" asp-append-version="true" alt="TicketGO" width="224" height="40" /></a>
+                    <div class="son-social son-social--mobile">
+                        <a class="son-social__mail" href="mailto:congtytnhhticketgo@gmail.com" aria-label="Gửi email"><img src="~/images/home/e750e.svg" alt="" width="24" height="24" /></a>
+                        <a class="son-social__phone" href="tel:0999999999" aria-label="Gọi hotline"><img src="~/images/home/8bba6.svg" alt="" width="23" height="23" /></a>
+                    </div>
+                </div>
+                <address>
+                    <p><img class="son-icon" src="~/images/home/dae01.svg" alt="" /><span><span class="son-footer__contact-label">Địa chỉ: </span>Mộ Lao, Hà Đông, Hà Nội, Việt Nam</span></p>
+                    <p><img class="son-icon" src="~/images/home/a783d.svg" alt="" /><a href="tel:0999999999"><span class="son-footer__contact-label">Hotline: </span><strong>0999999999</strong></a></p>
+                    <p><img class="son-icon" src="~/images/home/e750e.svg" alt="" /><a href="mailto:congtytnhhticketgo@gmail.com"><span class="son-footer__contact-label">Mail: </span>congtytnhhticketgo@gmail.com</a></p>
+                </address>
+            </div>
+            <div class="son-footer__connect">
+                <h2>Về TicketGO</h2>
+                <nav class="son-footer__links" aria-label="Thông tin về TicketGO">
+                    <a href="~/ve-chung-toi">Về chúng tôi</a>
+                    <a href="~/he-thong-dich-vu">Hệ thống dịch vụ</a>
+                    <a href="~/hoat-dong-noi-bo">Nội bộ &amp; Tuyển dụng</a>
+                </nav>
+            </div>
+            <div class="son-footer__consultation">
+                <h2>Gửi đăng ký tư vấn</h2>
+                <partial name="_ConsultationForm" />
+            </div>
+        </div>
+    </div>
+</footer>
+<div class="son-consultation-overlay" data-consultation-success role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="consultation-success-title" aria-describedby="consultation-success-description">
+    <div class="son-consultation-modal">
+        <img class="son-consultation-modal__brush" src="~/images/home/login-brush.png" alt="" aria-hidden="true" />
+        <div class="son-consultation-modal__content">
+            <picture>
+                <source media="(max-width: 800px)" srcset="~/images/home/mobile-register-success.svg" />
+                <img class="son-consultation-modal__icon" src="~/images/home/register-success.svg" width="80" height="80" alt="" />
+            </picture>
+            <h2 id="consultation-success-title">Gửi thông tin thành công!</h2>
+            <p id="consultation-success-description">Cảm ơn bạn đã đăng ký. Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất để hỗ trợ và tư vấn chi tiết.</p>
+            <button class="son-button" type="button" data-consultation-close>ĐÓNG</button>
+        </div>
+    </div>
+</div>

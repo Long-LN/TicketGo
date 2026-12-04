@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Quản lý nhân sự, đối tác";
+}
+
+
+
+<div id="MainContainer" class="staff-sponsor-page">
+    <section class="content">
+        <div class="container-fluid">
+            <p class="staff-page-description">Quản lý danh sách đội ngũ nhân sự/nghệ sĩ và đối tác tiêu biểu hiển thị trên hệ thống</p>
+            <div class="staff-sponsor-section-bar">
+                <h3 class="staff-sponsor-section-title">1. Đội ngũ nhân sự &amp; nghệ sĩ</h3>
+                <button id="btnAddNewStaff" class="btn btn-success staff-sponsor-add-btn">
+                    <i class="fas fa-plus"></i> Thêm nhân sự mới
+                </button>
+            </div>
+            <div class="card card-outline card-primary mb-4">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped mb-0 staff-sponsor-table">
+                            <thead>
+                                <tr class="text-center">
+                                    <th class="staff-index-column">STT</th>
+                                    <th class="align-middle staff-position-column">Vị trí</th>
+                                    <th class="align-middle text-left">Tên</th>
+                                    <th class="align-middle text-left">Chức vụ</th>
+                                    <th class="align-middle text-left staff-info-column">Thông tin</th>
+                                    <th class="align-middle">Ảnh đại diện</th>
+                                    <th class="align-middle staff-date-column">Ngày tạo</th>
+                                    <th class="align-middle text-left staff-date-column">Người tạo</th>
+                                    <th class="align-middle staff-action-column">Chức năng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="staff-sponsor-section-bar">
+                <h3 class="staff-sponsor-section-title">2. Đối tác tiêu biểu</h3>
+                <button id="btnAddNewSponsor" class="btn btn-success staff-sponsor-add-btn">
+                    <i class="fas fa-plus"></i> Thêm đối tác mới
+                </button>
+            </div>
+            <div class="card card-outline card-primary">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped mb-0 staff-sponsor-table">
+                            <thead>
+                                <tr class="text-center">
+                                    <th class="staff-index-column">STT</th>
+                                    <th class="align-middle staff-position-column">Vị trí</th>
+                                    <th class="align-middle text-left">Đối tác</th>
+                                    <th class="align-middle">Logo</th>
+                                    <th class="align-middle staff-date-column">Ngày tạo</th>
+                                    <th class="align-middle text-left staff-date-column">Người tạo</th>
+                                    <th class="align-middle staff-action-column">Chức năng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sponsor-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal fade" id="staffModal" data-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered staff-sponsor-modal" role="document">
+            <div class="modal-content" id="staffModalContent"></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="sponsorModal" data-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered staff-sponsor-modal" role="document">
+            <div class="modal-content" id="sponsorModalContent"></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteStaffSponsorModal" data-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered staff-sponsor-modal-sm" role="document">
+            <div class="modal-content staff-sponsor-delete-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Xác nhận xóa thông tin</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Bạn có chắc muốn xóa thông tin này không?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" data-dismiss="modal">Hủy bỏ</button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmDeleteStaffSponsor">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/system-manage/staff-sponsor-manage.js" asp-append-version="true"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        var UrlRoot = '@Url.Content("~/")';
+
+        $(document).ready(function () {
+            StaffSponsorManage.loadStaffData();
+            StaffSponsorManage.loadSitePartnerData();
+
+            $('#btnAddNewStaff').click(function () {
+                StaffSponsorManage.loadStaffInfo(0);
+            });
+
+            $('#btnAddNewSponsor').click(function () {
+                StaffSponsorManage.loadSitePartnerInfo(0);
+            });
+
+            $('#staffModal, #sponsorModal').on('hidden.bs.modal', function () {
+                $(this).find('.modal-content').html('');
+            });
+        });
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/system-manage/staff-sponsor-manage.css" asp-append-version="true" />
+}

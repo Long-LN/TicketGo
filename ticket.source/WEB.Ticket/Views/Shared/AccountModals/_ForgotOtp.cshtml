@@ -1,0 +1,26 @@
+<div class="son-account-overlay" role="dialog" aria-modal="true" aria-labelledby="sonAccountModalTitle" data-account-modal="forgot-otp">
+    <div class="son-account-modal">
+        <img class="son-account-modal__brush" src="~/images/home/login-brush.png" alt="" aria-hidden="true" />
+        <button class="son-account-modal__close" type="button" data-account-modal-close aria-label="Đóng"><img src="~/images/home/login-close.svg" width="48" height="48" alt="" /></button>
+        <div class="son-account-modal__content">
+            <h2 id="sonAccountModalTitle">NHẬP OTP</h2>
+            <p class="son-account-modal__intro">Vui lòng nhập mã xác thực OTP đã gửi về số <strong>0987654321</strong> của bạn</p>
+            <label class="son-account-modal__otp-label" for="sonForgotOtp1">Nhập mã xác thực <span>*</span></label>
+            <div class="son-account-modal__otp" data-otp-inputs>
+                <input id="sonForgotOtp1" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 1" autocomplete="one-time-code" />
+                <input inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 2" />
+                <input inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 3" />
+                <input inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 4" />
+                <input inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 5" />
+                <input inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 6" />
+            </div>
+            <p class="son-account-modal__resend"><span>Còn <span id="sonForgotOtpSeconds">59</span> s</span><span class="son-account-modal__divider" aria-hidden="true"><span class="son-account-modal__desktop-divider">|</span><img class="son-account-modal__mobile-divider" src="~/images/home/mobile-register-email-divider.svg" width="18" height="1" alt="" /></span> <button type="button" id="sonForgotOtpResend" disabled>Gửi lại mã OTP</button></p>
+            <p class="son-account-modal__notice"><img src="~/images/home/register-email-alert.svg" width="20" height="20" alt="" /><span>Mỗi số điện thoại chỉ nhận được tối đa 3 mã trong 1 ngày</span></p>
+            <div class="son-account-modal__actions">
+                <button class="son-account-modal__secondary" type="button" data-account-modal-redirect="forgot">QUAY LẠI</button>
+                <button id="btnForgotOtpSubmit" class="son-account-modal__primary" type="button">TIẾP TỤC</button>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,13 @@
+@model WEB.Ticket.Models.CareerApplicationReceiptViewModel
+@{
+    ViewData["Title"] = "Ứng tuyển thành công";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "internal-careers-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/internal-careers.css" asp-append-version="true" />
+}
+<main id="main-content" class="career-page">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.ApplicationResult })
+    @await Html.PartialAsync("_ApplicationResult", Model)
+</main>

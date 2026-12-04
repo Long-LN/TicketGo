@@ -1,0 +1,578 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model NewsArticleGetById
+
+@{
+    var info = Model?.NewsArticle ?? new NewsArticleDto();
+    var categories = ViewBag.Categories as List<NewsCategoryDto> ?? new List<NewsCategoryDto>();
+    var isEdit = info.ArticleID > 0;
+    var selectedCategory = isEdit ? info.CategoryID?.ToString() ?? string.Empty : string.Empty;
+    var usesCoverForSeoImage = string.IsNullOrWhiteSpace(info.SeoImage) || info.SeoImage == info.ThumbnailUrl;
+    var seoImageUrl = usesCoverForSeoImage ? info.ThumbnailUrl : info.SeoImage;
+}
+
+@if (!string.IsNullOrWhiteSpace(ViewBag.ErrorMessage as string))
+{
+    <div class="alert alert-danger m-3" role="alert">@ViewBag.ErrorMessage <button type="button" class="close" aria-label="Đóng" onclick="NewsManage.closeArticleEditor()"><span aria-hidden="true">&times;</span></button></div>
+}
+
+<div class="news-article-editor" style="@(string.IsNullOrWhiteSpace(ViewBag.ErrorMessage as string) ? "" : "display:none")">
+    <div class="news-article-editor-header">
+        <h3 id="newsArticleModalTitle"><i class="fas @(isEdit ? "fa-edit" : "fa-newspaper")" aria-hidden="true"></i> @(isEdit ? "Chỉnh sửa bài viết" : "Soạn thảo bài viết mới")</h3>
+        <button type="button" class="news-article-editor-close" title="Đóng" aria-label="Đóng biểu mẫu" onclick="NewsManage.closeArticleEditor()"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+
+    <form id="form-news-info">
+        @Html.AntiForgeryToken()
+        <div class="news-article-field-grid news-article-main-grid">
+            <div class="news-article-field">
+                <label for="txtTitle">Tiêu đề bài viết <span class="text-danger">*</span></label>
+                <input type="text" id="txtTitle" class="form-control" placeholder="Nhập tiêu đề bài viết..." value="@info.Title" maxlength="300" required>
+            </div>
+            <div class="news-article-field">
+                <label for="ddlArticleCategory">Chuyên mục <span class="text-danger">*</span></label>
+                <select id="ddlArticleCategory" class="form-control select2" data-dropdown-css-class="news-article-category-dropdown" data-original-category="@selectedCategory" required>
+                    <option value="">Chọn chuyên mục</option>
+                    @foreach (var category in categories.Where(category => category.Status == "ACTIVE" || category.StatusCode == "ACTIVE" || (isEdit && category.CategoryID == info.CategoryID)))
+                    {
+                        <option value="@category.CategoryID" data-subtags="@category.SubTags">@category.CategoryName@(category.Status == "HIDDEN" || category.StatusCode == "HIDDEN" ? " (đã ẩn)" : "")</option>
+                    }
+                    @if (isEdit && info.CategoryID.HasValue && !categories.Any(category => category.CategoryID == info.CategoryID))
+                    {
+                        <option value="@info.CategoryID" data-subtags="">@(string.IsNullOrWhiteSpace(info.CategoryName) ? $"Chuyên mục #{info.CategoryID}" : info.CategoryName) (không còn trong danh sách)</option>
+                    }
+                </select>
+            </div>
+            <div class="news-article-field">
+                <label for="ddlSubTag">Chọn tag con</label>
+                <select id="ddlSubTag" class="form-control" data-original-subtag="@info.SubTag"></select>
+            </div>
+        </div>
+
+        <div class="news-article-field-grid news-article-media-grid">
+            <div class="news-article-field">
+                <label for="txtPublishAt">Ngày đăng <span class="text-danger">*</span></label>
+                <div class="input-group date" id="publistAt" data-target-input="nearest">
+                    <input type="text" id="txtPublishAt" class="form-control datetimepicker-input" data-target="#publistAt" placeholder="mm/dd/yyyy --:-- --" value="@(info.PublishedAt?.ToString("MM/dd/yyyy hh:mm tt", System.Globalization.CultureInfo.InvariantCulture))" autocomplete="off" required />
+                    <div class="input-group-append" data-target="#publistAt" data-toggle="datetimepicker">
+                        <div class="input-group-text"><i class="far fa-calendar-alt" aria-hidden="true"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="news-article-field">
+                <label for="fileThumbnail">UPDATE ẢNH BÌA BÀI VIẾT <span class="text-danger">*</span></label>
+                <div class="news-article-file-picker">
+                    <label for="fileThumbnail" class="news-article-file-button"><i class="fas fa-upload" aria-hidden="true"></i> Chọn ảnh bìa</label>
+                    <input type="file" id="fileThumbnail" class="news-article-file-input" onchange="NewsManage.uploadImage(this)" accept="image/*">
+                    <span id="labelThumbnail" class="news-article-file-name">@(string.IsNullOrWhiteSpace(info.ThumbnailUrl) ? "Chưa chọn file" : "Ảnh hiện tại")</span>
+                </div>
+                <input type="hidden" id="hfThumbnailUrl" value="@info.ThumbnailUrl" />
+            </div>
+        </div>
+        <div id="previewContainer" class="news-article-image-preview" style="@(string.IsNullOrWhiteSpace(info.ThumbnailUrl) ? "display:none" : "")">
+            <img src="@info.ThumbnailUrl" id="imgPreview" alt="Xem trước ảnh bìa" />
+        </div>
+
+        <div class="news-article-field">
+            <label for="txtDescription">Mô tả tóm tắt bài viết <span class="text-danger">*</span></label>
+            <textarea id="txtDescription" class="form-control" name="txtDescription" maxlength="500" rows="3" placeholder="Nhập mô tả tóm tắt ngắn..." required>@info.Description</textarea>
+        </div>
+
+        <div class="news-article-field">
+            <label for="contentHTML">NỘI DUNG CHI TIẾT BÀI VIẾT <span class="text-danger">*</span></label>
+            <textarea id="contentHTML" name="contentHTML" class="form-control news-article-content" placeholder="Nhập nội dung bài viết hoặc chèn ảnh bằng thanh công cụ..." required>@Lib.Utils.ContentSecurity.SanitizeHtml(info.ContentHTML)</textarea>
+        </div>
+
+        <section class="news-article-seo-panel" aria-labelledby="newsArticleSeoTitle">
+            <div class="news-article-seo-header">
+                <h4 id="newsArticleSeoTitle"><i class="fas fa-search" aria-hidden="true"></i> Cấu hình chuẩn SEO (SEO Metadata)</h4>
+                <button type="button" id="btnFillData" class="news-article-slug-button"><i class="fas fa-magic" aria-hidden="true"></i> Tự động tạo Slug từ Tiêu đề</button>
+            </div>
+            <div class="news-article-field-grid news-article-seo-grid">
+                <div class="news-article-field">
+                    <label for="txtSeoTitle">SEO Title</label>
+                    <input type="text" id="txtSeoTitle" class="form-control" placeholder="Nhập SeoTitle..." value="@info.SeoTitle" maxlength="160">
+                </div>
+                <div class="news-article-field">
+                    <label for="txtSlug">URL Slug</label>
+                    <input type="text" id="txtSlug" class="form-control" placeholder="Để trống để hệ thống tự tạo" value="@info.Slug" maxlength="300">
+                </div>
+                <div class="news-article-field">
+                    <label for="txtSeoKeyword">SEO Keyword</label>
+                    <input type="text" id="txtSeoKeyword" class="form-control" placeholder="VD: ticket, đại kịch, rạp xiếc..." value="@info.SeoKeyword" maxlength="500">
+                </div>
+                <div class="news-article-field">
+                    <label for="fileSeoImage">SEO Image (ảnh chia sẻ social)</label>
+                    <div class="news-article-file-picker">
+                        <label for="fileSeoImage" class="news-article-file-button"><i class="fas fa-upload" aria-hidden="true"></i> Chọn ảnh SEO</label>
+                        <input type="file" id="fileSeoImage" class="news-article-file-input" onchange="NewsManage.uploadSeoImage(this)" accept="image/*">
+                        <span id="labelSeoImage" class="news-article-file-name">@(usesCoverForSeoImage ? "Mặc định theo ảnh bìa" : "Ảnh SEO hiện tại")</span>
+                    </div>
+                    <input type="hidden" id="hfSeoImage" value="@(usesCoverForSeoImage ? string.Empty : info.SeoImage)" />
+                    <div id="previewSeoImage" class="news-article-image-preview" style="@(string.IsNullOrWhiteSpace(seoImageUrl) ? "display:none" : "")">
+                        <img src="@seoImageUrl" id="imgPreviewSeo" alt="Xem trước ảnh SEO" />
+                    </div>
+                </div>
+                <div class="news-article-field news-article-seo-description">
+                    <label for="txtSeoDescription">SEO Description</label>
+                    <textarea id="txtSeoDescription" class="form-control" name="txtSeoDescription" maxlength="300" rows="2" placeholder="Nhập mô tả SEO cho công cụ tìm kiếm Google...">@info.SeoDescription</textarea>
+                </div>
+            </div>
+        </section>
+
+        @if (isEdit && info.Status != "ACTIVE" && info.Status != "HIDDEN")
+        {
+            <div class="news-article-field">
+                <label for="ddlArticleStatus">Trạng thái</label>
+                <select id="ddlArticleStatus" class="form-control select2" data-original-status="@info.Status">
+                    <option value="ACTIVE">Hiển thị</option>
+                    <option value="HIDDEN">Ẩn</option>
+                    <option value="@info.Status" disabled selected>@(string.IsNullOrWhiteSpace(info.Status) ? "Trạng thái không xác định" : info.Status)</option>
+                </select>
+            </div>
+        }
+        else
+        {
+            <label class="news-article-status-option" for="chkArticleActive">
+                <input type="checkbox" id="chkArticleActive" checked="@(!isEdit || info.Status == "ACTIVE")">
+                <span>Kích hoạt và cho phép hiển thị công khai bài viết này</span>
+            </label>
+        }
+
+        <div class="news-article-editor-actions">
+            <button type="button" class="news-article-cancel-button" onclick="NewsManage.closeArticleEditor()">Hủy bỏ</button>
+            <button type="button" id="btnSaveArticle" class="news-article-save-button" onclick="NewsManage.saveNewsArticle(@info.ArticleID)">Lưu bài viết</button>
+        </div>
+    </form>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var $form = $('#form-news-info');
+        if (!$form.is(':visible'))
+        {
+            return;
+        }
+
+        $('#contentHTML').summernote({
+            lang: 'vi-VN',
+            height: 240,
+            minHeight: 160,
+            dialogsInBody: true,
+            placeholder: 'Nhập nội dung bài viết hoặc chèn ảnh bằng thanh công cụ...',
+            fontNames: ['Times New Roman', 'Arial', 'Arial Black', 'Comic Sans MS', 'Courier New', 'Georgia', 'Impact', 'Tahoma', 'Verdana'],
+            fontNamesIgnoreCheck: ['Times New Roman'],
+            fontSizes: ['8', '9', '10', '11', '12', '14', '16', '18', '20', '24', '28', '32', '36', '48', '64', '72'],
+            toolbar: [
+                ['style', ['style']],
+                ['font', ['bold', 'underline', 'clear']],
+                ['fontname', ['fontname']],
+                ['fontsize', ['fontsize']],
+                ['height', ['height']],
+                ['color', ['color']],
+                ['para', ['ul', 'ol', 'paragraph']],
+                ['table', ['table']],
+                ['insert', ['link', 'picture', 'video']],
+                ['view', ['fullscreen', 'codeview', 'help']]
+            ]
+        });
+
+        var $articleContent = $('#contentHTML');
+        var $articleEditor = $articleContent.next('.note-editor');
+        var articleEditable = $articleEditor.find('.note-editable').addClass('article-content')[0];
+        var articleEditorModule = $articleContent.data('summernote').modules.editor;
+        var getFullySelectedArticleBlocks = function (nativeRange) {
+            var fullBlocks = [];
+            if (!nativeRange.collapsed)
+            {
+                articleEditable.querySelectorAll('p, div, li, h1, h2, h3, h4, h5, h6, td, th').forEach(function (block) {
+                    if (!nativeRange.intersectsNode(block))
+                    {
+                        return;
+                    }
+                    var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+                    var textNode;
+                    var hasText = false;
+                    var isFullySelected = true;
+                    while ((textNode = walker.nextNode()))
+                    {
+                        if (!textNode.textContent.trim() || textNode.parentElement.closest('p, div, li, h1, h2, h3, h4, h5, h6, td, th') !== block)
+                        {
+                            continue;
+                        }
+                        hasText = true;
+                        if (nativeRange.comparePoint(textNode, 0) !== 0 || nativeRange.comparePoint(textNode, textNode.length) !== 0)
+                        {
+                            isFullySelected = false;
+                            break;
+                        }
+                    }
+                    var isEmptySelectedBlock = !hasText && !block.querySelector('table, p, div, li') &&
+                        nativeRange.comparePoint(block, 0) === 0 && nativeRange.comparePoint(block, block.childNodes.length) === 0;
+                    if ((hasText && isFullySelected) || isEmptySelectedBlock)
+                    {
+                        fullBlocks.push(block);
+                    }
+                });
+            }
+            return fullBlocks;
+        };
+        articleEditorModule.fontSize = articleEditorModule.wrapCommand(function (value) {
+            var currentSnapshot = this.history.stack[this.history.stackOffset];
+            if (!currentSnapshot || currentSnapshot.contents !== this.$editable.html())
+            {
+                this.history.recordUndo();
+            }
+            var fullBlocks = getFullySelectedArticleBlocks(this.getLastRange().nativeRange());
+            // A paragraph's own font creates a minimum line box even when every
+            // child span is smaller. Resize it only when all its text is selected.
+            fullBlocks.forEach(function (block) {
+                var computed = window.getComputedStyle(block);
+                if (/px$|pt$/.test(block.style.lineHeight))
+                {
+                    block.style.lineHeight = (parseFloat(computed.lineHeight) / parseFloat(computed.fontSize)).toString();
+                }
+                block.style.fontSize = value + 'px';
+            });
+            this.fontStyling('font-size', value + 'px');
+        });
+        articleEditorModule.removeFormat = articleEditorModule.wrapCommand(function () {
+            var fullBlocks = getFullySelectedArticleBlocks(this.getLastRange().nativeRange());
+            document.execCommand('removeFormat', false, null);
+            fullBlocks.forEach(function (block) {
+                ['font-size', 'font-family', 'font-weight', 'font-style', 'line-height', 'color', 'background-color', 'text-decoration'].forEach(function (property) {
+                    block.style.removeProperty(property);
+                });
+            });
+        });
+        var updateArticleSelectionToolbar = function () {
+            var selection = window.getSelection();
+            if (!articleEditable || !articleEditable.isConnected || !selection.rangeCount ||
+                !articleEditable.contains(selection.anchorNode) || !articleEditable.contains(selection.focusNode) ||
+                $articleContent.summernote('codeview.isActivated'))
+            {
+                return;
+            }
+
+            var range = selection.getRangeAt(0);
+            var selectedElements = [];
+            if (range.collapsed)
+            {
+                var caretNode = range.startContainer;
+                if (caretNode.nodeType === Node.ELEMENT_NODE && caretNode.childNodes.length)
+                {
+                    caretNode = caretNode.childNodes[Math.min(range.startOffset, caretNode.childNodes.length - 1)];
+                }
+                selectedElements.push(caretNode.nodeType === Node.TEXT_NODE ? caretNode.parentElement : caretNode);
+            }
+            else
+            {
+                var walker = document.createTreeWalker(articleEditable, NodeFilter.SHOW_TEXT);
+                var textNode;
+                while ((textNode = walker.nextNode()))
+                {
+                    if (!range.intersectsNode(textNode))
+                    {
+                        continue;
+                    }
+                    var startOffset = textNode === range.startContainer ? range.startOffset : 0;
+                    var endOffset = textNode === range.endContainer ? range.endOffset : textNode.length;
+                    if (endOffset > startOffset)
+                    {
+                        selectedElements.push(textNode.parentElement);
+                    }
+                }
+            }
+            if (!selectedElements.length)
+            {
+                return;
+            }
+
+            var styles = selectedElements.map(function (element) {
+                var computed = window.getComputedStyle(element);
+                var isUnderlined = false;
+                for (var ancestor = element; ancestor && articleEditable.contains(ancestor); ancestor = ancestor.parentElement)
+                {
+                    if (window.getComputedStyle(ancestor).textDecorationLine.indexOf('underline') >= 0)
+                    {
+                        isUnderlined = true;
+                        break;
+                    }
+                }
+                return {
+                    fontName: computed.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+                    fontSize: parseFloat(computed.fontSize).toString(),
+                    bold: range.collapsed ? document.queryCommandState('bold') : parseInt(computed.fontWeight, 10) >= 600,
+                    underline: range.collapsed ? document.queryCommandState('underline') : isUnderlined
+                };
+            });
+            // Keep Summernote's range and other toolbar controls in sync, then
+            // show a common value only when all selected text has that format.
+            $articleContent.summernote('editor.setLastRange');
+            $articleContent.summernote('buttons.updateCurrentStyle');
+            var $toolbar = $articleEditor.find('.note-toolbar');
+            var firstStyle = styles[0];
+            var hasSameFont = styles.every(function (style) { return style.fontName === firstStyle.fontName; });
+            var hasSameSize = styles.every(function (style) { return style.fontSize === firstStyle.fontSize; });
+            $toolbar.find('.note-current-fontname').text(hasSameFont ? firstStyle.fontName : '')
+                .css('font-family', hasSameFont ? firstStyle.fontName : '')
+                .attr('title', hasSameFont ? firstStyle.fontName : 'Vùng chọn có nhiều phông chữ');
+            $toolbar.find('.note-current-fontsize').text(hasSameSize ? firstStyle.fontSize : '')
+                .attr('title', hasSameSize ? firstStyle.fontSize + 'px' : 'Vùng chọn có nhiều cỡ chữ');
+            $toolbar.find('.dropdown-fontname a').each(function () {
+                $(this).toggleClass('checked', hasSameFont && $(this).attr('data-value') === firstStyle.fontName);
+            });
+            $toolbar.find('.dropdown-fontsize a').each(function () {
+                $(this).toggleClass('checked', hasSameSize && $(this).attr('data-value') === firstStyle.fontSize);
+            });
+            ['bold', 'underline'].forEach(function (format) {
+                var allActive = styles.every(function (style) { return style[format]; });
+                var someActive = styles.some(function (style) { return style[format]; });
+                $toolbar.find('.note-btn-' + format).toggleClass('active', allActive)
+                    .toggleClass('is-mixed', someActive && !allActive)
+                    .attr('aria-pressed', someActive && !allActive ? 'mixed' : allActive.toString());
+            });
+        };
+        $(document).off('selectionchange.newsArticleEditor').on('selectionchange.newsArticleEditor', updateArticleSelectionToolbar);
+        $articleContent.on('summernote.keyup summernote.mouseup summernote.change summernote.focus', updateArticleSelectionToolbar);
+        $articleEditor.find('.note-toolbar').on('mousedown.newsArticleEditor', '.note-btn, .dropdown-item', function (event) {
+            var selection = window.getSelection();
+            if (selection.rangeCount && articleEditable.contains(selection.anchorNode) && articleEditable.contains(selection.focusNode))
+            {
+                $articleContent.summernote('editor.setLastRange');
+            }
+            // Toolbar interaction must keep the complete selection in the editor.
+            if (!$(this).is('input'))
+            {
+                event.preventDefault();
+            }
+        });
+
+        var restoreArticleFormScroll = function () {
+            var scrollTop = $form.data('newsArticleFilePickerScrollTop');
+            if (typeof scrollTop !== 'number')
+            {
+                return;
+            }
+
+            window.requestAnimationFrame(function () {
+                $form.scrollTop(scrollTop);
+            });
+        };
+        $form.on('pointerdown.newsArticleFilePicker', '.news-article-file-button', function () {
+            $form.data('newsArticleFilePickerScrollTop', $form.scrollTop());
+        });
+        $form.on('change.newsArticleFilePicker', '.news-article-file-input', function () {
+            restoreArticleFormScroll();
+            window.setTimeout(restoreArticleFormScroll, 0);
+        });
+        $(window).off('focus.newsArticleFilePicker').on('focus.newsArticleFilePicker', restoreArticleFormScroll);
+
+        $form.find('.select2').select2({
+            theme: 'bootstrap4',
+            width: '100%',
+            dropdownParent: $('#newsArticleModal').hasClass('show') ? $('#newsArticleModal') : $(document.body)
+        });
+        var $category = $('#ddlArticleCategory');
+        $category.val($category.attr('data-original-category')).trigger('change.select2');
+        NewsManage.updateArticleSubTags($('#ddlSubTag').attr('data-original-subtag'));
+        $category.on('change.newsArticle', function () { NewsManage.updateArticleSubTags(null); });
+
+        if ($('#ddlArticleStatus').length)
+        {
+            $('#ddlArticleStatus').val($('#ddlArticleStatus').attr('data-original-status')).trigger('change.select2');
+        }
+
+        var generateSlugFromTitle = !$.trim($('#txtSlug').val() || '');
+        $('#txtTitle').on('input.newsArticle', function () {
+            if (generateSlugFromTitle)
+            {
+                $('#txtSlug').val(NewsManage.generateSlug(this.value));
+            }
+        });
+        $('#txtSlug').on('input.newsArticle', function () { generateSlugFromTitle = false; });
+
+        var $publishAtPicker = $('#publistAt');
+        $publishAtPicker.datetimepicker({
+            format: 'MM/DD/YYYY hh:mm A',
+            useCurrent: false,
+            sideBySide: true,
+            allowInputToggle: true,
+            focusOnShow: false,
+            toolbarPlacement: 'bottom',
+            buttons: {
+                showToday: true,
+                showClear: true,
+                showClose: false
+            },
+            icons: {
+                time: 'far fa-clock',
+                date: 'far fa-calendar-alt',
+                up: 'fas fa-chevron-up',
+                down: 'fas fa-chevron-down',
+                previous: 'fas fa-chevron-left',
+                next: 'fas fa-chevron-right',
+                today: 'far fa-calendar-check',
+                clear: 'far fa-trash-alt',
+                close: 'fas fa-times'
+            },
+            tooltips: {
+                today: 'Chọn hôm nay',
+                clear: 'Xóa ngày đăng',
+                close: 'Đóng bộ chọn ngày giờ',
+                selectTime: 'Chọn giờ',
+                selectDate: 'Chọn ngày'
+            }
+        });
+        var renderTimeSelector = function () {
+            var picker = $publishAtPicker.data('datetimepicker');
+            var selectedDate = picker.date();
+            var currentDate = selectedDate ? selectedDate.clone() : moment();
+            var $timePicker = $publishAtPicker.find('.bootstrap-datetimepicker-widget .timepicker');
+            if (!$timePicker.length)
+            {
+                return;
+            }
+
+            var $selector = $('<div>', { class: 'news-article-time-selector' });
+            var addTimeLane = function (component, values, selectedValue) {
+                var $lane = $('<div>', { class: 'news-article-time-lane', 'data-component': component });
+                values.forEach(function (value) {
+                    $('<button>', { type: 'button', text: value, 'data-value': value })
+                        .addClass('news-article-time-option')
+                        .toggleClass('is-selected', value === selectedValue)
+                        .appendTo($lane);
+                });
+                $selector.append($lane);
+            };
+            var hours = Array.from({ length: 12 }, function (_, index) { return String(index + 1).padStart(2, '0'); });
+            var minutes = Array.from({ length: 60 }, function (_, index) { return String(index).padStart(2, '0'); });
+
+            addTimeLane('hours', hours, selectedDate ? currentDate.format('hh') : null);
+            addTimeLane('minutes', minutes, selectedDate ? currentDate.format('mm') : null);
+            addTimeLane('period', ['AM', 'PM'], selectedDate ? currentDate.format('A') : null);
+            $timePicker.empty().append($selector);
+
+            $selector.find('.news-article-time-lane').each(function () {
+                var $lane = $(this);
+                var $selectedOption = $lane.find('.is-selected');
+                if ($selectedOption.length)
+                {
+                    $lane.scrollTop($selectedOption.position().top - (($lane.innerHeight() - $selectedOption.outerHeight()) / 2));
+                }
+            });
+        };
+        var setTimeValue = function (component, value) {
+            var picker = $publishAtPicker.data('datetimepicker');
+            var currentDate = picker.date() || moment();
+            if (component === 'hours')
+            {
+                var selectedHour = Number(value);
+                currentDate.hours(currentDate.hours() >= 12 ? (selectedHour % 12) + 12 : selectedHour % 12);
+            }
+            else if (component === 'minutes')
+            {
+                currentDate.minutes(Number(value));
+            }
+            else
+            {
+                currentDate.hours(value === 'PM' ? (currentDate.hours() % 12) + 12 : currentDate.hours() % 12);
+            }
+            picker.date(currentDate);
+        };
+        var positionPublishAtPicker = function () {
+            var $picker = $publishAtPicker.find('.bootstrap-datetimepicker-widget');
+            if (!$picker.length)
+            {
+                return;
+            }
+
+            // The form scrolls inside a fixed modal. Document offsets can make the
+            // plugin open above the input and get clipped by the form's overflow.
+            var inputBounds = $publishAtPicker[0].getBoundingClientRect();
+            var viewportHeight = document.documentElement.clientHeight;
+            var viewportWidth = document.documentElement.clientWidth;
+            var edgeSpacing = 12;
+            $picker.css({
+                position: 'fixed',
+                margin: 0,
+                maxHeight: viewportHeight - (edgeSpacing * 2),
+                maxWidth: viewportWidth - (edgeSpacing * 2),
+                overflowY: 'auto'
+            });
+            var pickerHeight = $picker.outerHeight();
+            var pickerWidth = $picker.outerWidth();
+            var fitsAbove = inputBounds.top - pickerHeight - 8 >= edgeSpacing;
+            var opensAbove = inputBounds.bottom + pickerHeight + 8 > viewportHeight - edgeSpacing && fitsAbove;
+            var top = opensAbove ? inputBounds.top - pickerHeight - 8 : inputBounds.bottom + 8;
+            $picker.toggleClass('top', opensAbove).toggleClass('bottom', !opensAbove).removeClass('float-right');
+            $picker.css({
+                top: Math.max(edgeSpacing, Math.min(top, viewportHeight - pickerHeight - edgeSpacing)),
+                left: Math.max(edgeSpacing, Math.min(inputBounds.left, viewportWidth - pickerWidth - edgeSpacing)),
+                bottom: 'auto',
+                right: 'auto'
+            });
+        };
+        $publishAtPicker.on('show.datetimepicker', function () {
+            var $picker = $(this).find('.bootstrap-datetimepicker-widget');
+            $picker.find('[data-action="today"]').text('Today');
+            $picker.find('[data-action="clear"]').text('Clear');
+            renderTimeSelector();
+            positionPublishAtPicker();
+            // Register after the plugin's resize handler so the final position
+            // remains relative to the viewport rather than the page scroll offset.
+            $(window).off('resize.newsArticleDatePicker').on('resize.newsArticleDatePicker', positionPublishAtPicker);
+            $picker.off('click.newsArticleTime', '.news-article-time-option')
+                .on('click.newsArticleTime', '.news-article-time-option', function () {
+                    setTimeValue($(this).parent().data('component'), $(this).data('value'));
+                });
+            $picker.off('wheel.newsArticleTime', '.news-article-time-lane')
+                .on('wheel.newsArticleTime', '.news-article-time-lane', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    var now = Date.now();
+                    if (now - ($picker.data('lastWheelAt') || 0) < 80)
+                    {
+                        return;
+                    }
+                    $picker.data('lastWheelAt', now);
+
+                    var component = $(this).data('component');
+                    if (component === 'period')
+                    {
+                        return;
+                    }
+                    var picker = $publishAtPicker.data('datetimepicker');
+                    var currentDate = picker.date() || moment();
+                    var direction = event.originalEvent.deltaY < 0 ? 1 : -1;
+                    picker.date(currentDate.clone().add(direction, component));
+                });
+        });
+        $publishAtPicker.on('change.datetimepicker', renderTimeSelector);
+        $form.on('scroll.newsArticleDatePicker', function () {
+            $publishAtPicker.datetimepicker('hide');
+        });
+        $(document).off('mousedown.newsArticleDatePicker').on('mousedown.newsArticleDatePicker', function (event) {
+            if (!$(event.target).closest('#publistAt').length)
+            {
+                $publishAtPicker.datetimepicker('hide');
+            }
+        });
+
+        $form.on('submit.newsArticle', function (event) {
+            event.preventDefault();
+            NewsManage.saveNewsArticle(@info.ArticleID);
+        });
+
+        $('#btnFillData').on('click', function () {
+            var title = $('#txtTitle').val();
+            if (!title)
+            {
+                bootbox.alert('Vui lòng nhập Tiêu đề trước khi tạo Slug');
+                return;
+            }
+            $('#txtSlug').val(NewsManage.generateSlug(title));
+            generateSlugFromTitle = true;
+        });
+    });
+</script>

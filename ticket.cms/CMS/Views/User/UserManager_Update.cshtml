@@ -1,0 +1,268 @@
+@using Lib.Utils
+@using CMS.Helpers
+@model CMS.Models.ManageUserFormViewModel  
+@{ 
+    ViewData["Title"] = "Sửa tài khoản"; 
+    var statusText = Model.UserStatus == 1 ? "Đang hoạt động" : Model.UserStatus == -2 ? "Bị khóa" : "Không hoạt động"; 
+    var statusClass = Model.UserStatus == 1 ? "badge-success" : Model.UserStatus == -2 ? "badge-danger" : "badge-secondary"; 
+} 
+<div class="container-fluid"> 
+    <div class="card card-outline card-primary"> 
+        <div class="card-header d-flex justify-content-between"><h3 class="card-title">Thông tin cá nhân</h3><span class="badge @statusClass">@statusText</span></div> 
+        <div class="card-body"> 
+            <form id="frmUpdateUser" novalidate autocomplete="off"> 
+                <input type="hidden" id="UserId" value="@Model.UserId" /> 
+                <input type="hidden" id="OriginalGender" value="@Model.Gender" />
+                <div class="row"> 
+                    <div class="col-md-6"> 
+                        <div class="form-group">
+                            <label>Họ và tên <span class="text-danger">*</span></label>
+                            <input id="Fullname" class="form-control" value="@Model.Fullname" maxlength="50" />
+                            <span id="FullnameError" class="text-danger small d-none"></span>
+                        </div> 
+                        <div class="form-group">
+                            <label>Email <span class="text-danger">*</span></label>
+                            <input id="Email" class="form-control" value="@Model.Email" maxlength="100" />
+                            <span id="EmailError" class="text-danger small d-none"></span>
+                        </div> 
+                        <div class="form-group">
+                            <label>Số điện thoại <span class="text-danger">*</span></label>
+                            <input id="Phone" class="form-control" value="@Model.Phone" maxlength="10" inputmode="numeric" />
+                            <span id="PhoneError" class="text-danger small d-none"></span>
+                        </div> 
+                    </div> 
+                    <div class="col-md-6"> 
+                        <div class="form-group"><label>Giới tính</label> 
+                            <div class="d-flex pt-2"> 
+                                <div class="mr-3"><input type="radio" name="Gender" value="0" @(Model.Gender == 0 ? "checked" : "") /> Nữ</div> 
+                                <div class="mr-3"><input type="radio" name="Gender" value="1" @(Model.Gender == 1 ? "checked" : "") /> Nam</div> 
+                                <div><input type="radio" name="Gender" value="2" @(Model.Gender == 2 ? "checked" : "") /> Khác</div> 
+                            </div> 
+                            <span id="GenderError" class="text-danger small d-none"></span>
+                        </div> 
+                        <div class="form-group"><label>Ngày sinh</label> 
+                            <div class="input-group date" id="dobPicker" data-target-input="nearest"> 
+                                <input id="DoB" type="text" class="form-control datetimepicker-input" data-target="#dobPicker" value="@Model.DoB" placeholder="Chọn ngày sinh" autocomplete="off" /> 
+                                <div class="input-group-append" data-target="#dobPicker" data-toggle="datetimepicker"><div class="input-group-text"><i class="fa fa-calendar"></i></div></div> 
+                            </div> 
+                            <span id="DoBError" class="text-danger small d-none"></span>
+                        </div> 
+                    </div> 
+                </div> 
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Giới hạn mua vé / 1 lần</label>
+                            <input id="MaxTicketPerOrder" type="number" class="form-control" min="1" max="9999"
+                                   value="@Model.MaxTicketPerOrder" placeholder="Để trống = không giới hạn" />
+                            <small class="form-text text-muted font-italic">Số vé tối đa khách có thể mua trong 1 lần đặt</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Mật khẩu mới <small class="text-muted">(tùy chọn - để trống nếu không muốn đổi)</small></label>
+                            <input id="NewPassword" type="password" class="form-control" minlength="6"
+                                   placeholder="Nhập mật khẩu mới nếu muốn đổi" autocomplete="new-password" />
+                            <small class="form-text text-muted font-italic">Tối thiểu 6 ký tự. Để trống = giữ nguyên mật khẩu cũ</small>
+                            <span id="NewPasswordError" class="text-danger small d-none"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3"> 
+                    <button type="button" class="btn btn-info mr-2" onclick="saveUpdateUser()">Lưu lại</button> 
+                    <button type="button" class="btn btn-success mr-2" onclick="window.location.reload()">Làm mới</button> 
+                    <a class="btn btn-outline-secondary" href="@(Url.Root())User/UserManager">Quay lại</a> 
+                </div> 
+            </form> 
+        </div> 
+    </div> 
+</div> 
+@section Scripts { 
+    <script> 
+        $(document).ready(function(){
+            $('#dobPicker').datetimepicker({
+                format: 'DD/MM/YYYY',
+                maxDate: moment(),
+                useCurrent: false
+            });
+
+            if (!($('#DoB').val() || '').trim()) {
+                $('#dobPicker').datetimepicker('clear');
+            }
+            syncUpdateGenderSelection();
+            bindUpdateUserValidation();
+        });
+
+        function syncUpdateGenderSelection() {
+            var gender = ($('#OriginalGender').val() || '').trim();
+            if (!gender) {
+                gender = '1';
+            }
+
+            $('input[name="Gender"]').prop('checked', false);
+            $('input[name="Gender"][value="' + gender + '"]').prop('checked', true);
+        }
+
+        function bindUpdateUserValidation() {
+            $('#Fullname, #Email, #Phone, #DoB').on('input change blur', function () {
+                clearUpdateUserFieldError(this.id);
+            });
+
+            $('input[name="Gender"]').on('change', function () {
+                clearUpdateUserFieldError('Gender');
+            });
+        }
+
+        function showUpdateUserFieldError(fieldId, message) {
+            var $field = $('#' + fieldId);
+            var $error = $('#' + fieldId + 'Error');
+            $field.addClass('is-invalid');
+            $error.text(message).removeClass('d-none');
+        }
+
+        function clearUpdateUserFieldError(fieldId) {
+            $('#' + fieldId).removeClass('is-invalid');
+            $('#' + fieldId + 'Error').addClass('d-none').text('');
+        }
+
+        function clearUpdateUserErrors() {
+            ['Fullname', 'Email', 'Phone', 'Gender', 'DoB'].forEach(clearUpdateUserFieldError);
+        }
+
+        function parseDobText(value) {
+            if (!value) {
+                return null;
+            }
+
+            var parts = value.split('/');
+            if (parts.length !== 3) {
+                return null;
+            }
+
+            var day = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10) - 1;
+            var year = parseInt(parts[2], 10);
+            var parsed = new Date(year, month, day);
+
+            if (parsed.getFullYear() !== year || parsed.getMonth() !== month || parsed.getDate() !== day) {
+                return null;
+            }
+
+            return parsed;
+        }
+
+        function isValidUpdateEmail(value) {
+            if (!value || value.indexOf(' ') >= 0) {
+                return false;
+            }
+
+            var atChar = String.fromCharCode(64);
+            var parts = value.split(atChar);
+            if (parts.length !== 2 || !parts[0] || !parts[1]) {
+                return false;
+            }
+
+            return parts[1].indexOf('.') > 0 && !parts[1].endsWith('.');
+        }
+
+        function validateUpdateUser(req) {
+            clearUpdateUserErrors();
+            var isValid = true;
+
+            if (!req.Fullname) {
+                showUpdateUserFieldError('Fullname', 'Vui lòng nhập họ và tên.');
+                isValid = false;
+            }
+
+            if (!req.Email) {
+                showUpdateUserFieldError('Email', 'Vui lòng nhập email.');
+                isValid = false;
+            } else if (!isValidUpdateEmail(req.Email)) {
+                showUpdateUserFieldError('Email', 'Email không đúng định dạng.');
+                isValid = false;
+            }
+
+            if (!req.Phone) {
+                showUpdateUserFieldError('Phone', 'Vui lòng nhập số điện thoại.');
+                isValid = false;
+            } else if (!/^\d{10}$/.test(req.Phone)) {
+                showUpdateUserFieldError('Phone', 'Số điện thoại không đúng định dạng (10 chữ số).');
+                isValid = false;
+            }
+
+            if (!req.Gender) {
+                showUpdateUserFieldError('Gender', 'Vui lòng chọn giới tính.');
+                isValid = false;
+            }
+
+            if (req.DoB) {
+                var parsedDob = parseDobText(req.DoB);
+                if (!parsedDob) {
+                    showUpdateUserFieldError('DoB', 'Ngày sinh không hợp lệ. Định dạng dd/MM/yyyy.');
+                    isValid = false;
+                } else {
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    if (parsedDob > today) {
+                        showUpdateUserFieldError('DoB', 'Ngày sinh không được lớn hơn ngày hiện tại.');
+                        isValid = false;
+                    }
+                }
+            }
+
+            return isValid;
+        }
+
+        function getAjaxErrorMessage(xhr, fallbackMessage){ 
+            if (xhr && xhr.responseJSON) { 
+                return xhr.responseJSON.Description || xhr.responseJSON.message || fallbackMessage; 
+            } 
+
+            if (xhr && xhr.responseText) { 
+                try { 
+                    var response = JSON.parse(xhr.responseText); 
+                    return response.Description || response.message || fallbackMessage; 
+                } catch (error) { 
+                } 
+            } 
+
+            return fallbackMessage; 
+        } 
+
+        function saveUpdateUser(){ 
+            var req = { 
+                UserId: ($('#UserId').val() || '').trim(), 
+                Fullname: ($('#Fullname').val() || '').trim(), 
+                Email: ($('#Email').val() || '').trim(), 
+                Phone: ($('#Phone').val() || '').trim(), 
+                DoB: ($('#DoB').val() || '').trim(), 
+                Gender: $('input[name="Gender"]:checked').val(),
+                MaxTicketPerOrder: $('#MaxTicketPerOrder').val() ? parseInt($('#MaxTicketPerOrder').val(), 10) : null,
+                Password: ($('#NewPassword').val() || '').trim()
+            }; 
+
+            if (!validateUpdateUser(req)) {
+                return;
+            }
+
+            $.ajax({ 
+                type: 'POST', 
+                url: UrlRoot + 'User/UserManager_SaveUpdate', 
+                data: req 
+            }).done(function(res){ 
+                if(res && res.ResponseCode >= 0){ 
+                    Swal.fire('Thành công','Cập nhật thành công','success').then(function(){ window.location.href = UrlRoot + 'User/UserManager'; }); 
+                    return; 
+                } 
+
+                Swal.fire('Lỗi', res ? res.Description : 'Không thể cập nhật', 'error'); 
+            }).fail(function(xhr){ 
+                Swal.fire('Lỗi', getAjaxErrorMessage(xhr, 'Không thể cập nhật tài khoản. Vui lòng thử lại.'), 'error'); 
+            }); 
+        } 
+    </script> 
+} 
+
+
+
+

@@ -1,0 +1,456 @@
+.ticket-public {
+    overflow-x: clip;
+    --son-background: #fbf5e9;
+    --son-surface: #fffcf5;
+    --son-text: #2d1d20;
+    --son-muted: #665456;
+    --son-accent: #882a3b;
+    --son-border: #dcc8bb;
+    --son-line: #eadbcf;
+    --son-search: #f3e4d8;
+    --son-focus: #96283c;
+    --son-brand: #882a3b;
+    --home-night: #260d17;
+    --home-gold: #d4a971;
+    --home-cream: #fff0dc;
+    --ticket-wine-dark: #531d2b;
+    --ticket-gold-light: #f2d5ab;
+    --ticket-body-font: 'Manrope', Arial, sans-serif;
+    --home-display-font: 'Playfair Display', Georgia, serif;
+    --home-gutter: clamp(16px, 5vw, 40px);
+    --home-content-width: 1640px;
+    --ticket-content-span: calc(100% - 2 * var(--home-gutter));
+    font-family: var(--ticket-body-font);
+}
+
+.ticket-public :where(.son-header__inner, .son-footer > .son-container),
+.ticket-public:not(:where(.ticket-checkout)) main :where(.son-container) {
+    width: var(--ticket-content-span);
+    max-width: var(--home-content-width);
+}
+
+#lien-he-tu-van, #main-content { scroll-margin-top: 80px; }
+
+@media (min-width: 1050px) {
+    .ticket-public { --home-gutter: 6%; }
+}
+
+.ticket-public :is(.son-login-decor, .son-consultation-modal__brush, .son-register-brush, .son-account-modal__brush) { display: none; }
+.ticket-public .son-button--yellow { background: var(--ticket-gold-light); color: var(--ticket-wine-dark); }
+
+@media (max-width: 800px) {
+    .ticket-public .son-navigation::before,
+    .ticket-public .son-header--member:has(.son-account[open])::after { background: #260d17f2; }
+    .ticket-public .son-navigation > a:is(:hover, [aria-current='page']),
+    .ticket-public .son-account__menu a:is(:hover, :focus-visible, [aria-current='page']) { color: var(--ticket-gold-light); }
+    .ticket-public .son-navigation > a[aria-current='page']::before,
+    .ticket-public .son-account__menu a:is(:hover, :focus-visible, [aria-current='page'])::before { background: var(--home-gold); }
+    .ticket-public .son-header--member .son-account__menu :is(a, button).son-account__logout { background: var(--son-brand); color: #fff; }
+}
+
+.home-show-card,
+.home-news-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--son-surface);
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.home-show-card {
+    color: var(--son-text);
+    border-color: #e3b780;
+    box-shadow: 0 9px 22px #1d070f47;
+}
+
+.home-show-card__poster,
+.home-news-card__image {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    background: var(--son-line);
+}
+
+.home-show-card__poster img,
+.home-news-card__image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-show-card__poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#250c1566, transparent 28%);
+    pointer-events: none;
+}
+
+.home-show-card__poster:focus-visible,
+.home-news-card__image:focus-visible {
+    z-index: 1;
+    outline-offset: -4px;
+}
+
+.home-show-card__status {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1;
+    max-width: calc(100% - 20px);
+    padding: 5px 9px;
+    border: 1px solid #f3d5ac80;
+    border-radius: 999px;
+    background: #341522;
+    color: #fff7eb;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.home-show-card__status--open {
+    background: #23523e;
+}
+
+.home-show-card__body,
+.home-news-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(12px, 1.25vw, 20px);
+}
+
+.home-show-card :is(h2, h3),
+.home-news-card h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    font-family: var(--home-display-font);
+    font-size: clamp(1.04rem, 1.28vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.home-show-card :is(h2, h3) a:hover,
+.home-news-card h3 a:hover {
+    color: var(--son-accent);
+}
+
+.home-show-card :is(h2, h3) {
+    min-height: 2lh;
+}
+
+.home-show-card__body {
+    --show-card-gap: 8px;
+    gap: var(--show-card-gap);
+}
+
+.home-show-card__description {
+    display: -webkit-box;
+    min-height: 2lh;
+    margin: 0;
+    color: var(--son-muted);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.home-show-card__meta,
+.home-news-card__body p,
+.home-news-card__body time {
+    color: var(--son-muted);
+    font-size: .88rem;
+    overflow-wrap: anywhere;
+}
+
+.home-show-card__meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--show-card-gap);
+    line-height: 1.45;
+}
+
+.home-show-card__fact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 1lh;
+}
+
+.home-show-card__fact svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--son-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.home-show-card__venue span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-show-card__meta time,
+.home-news-card__body time {
+    color: var(--son-accent);
+    font-weight: 700;
+}
+
+.home-show-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+    margin-top: auto;
+}
+
+.home-show-card__actions .son-button {
+    flex: 1 1 70px;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: .82rem;
+}
+
+.home-show-card__actions .son-button--outline:only-child {
+    background: #f7e8df;
+    border-color: #dfb7b4;
+}
+
+.home-show-card__actions .son-button--outline:only-child:hover {
+    background: #f0d7cf;
+}
+
+.ticket-public .son-footer {
+    color: var(--home-cream);
+    background: var(--ticket-wine-dark);
+    border-top: 3px solid var(--son-accent);
+}
+
+.ticket-public .son-footer::before,
+.ticket-public .son-footer::after,
+.ticket-public .son-footer__mark {
+    display: none;
+}
+
+.ticket-public .son-footer h2,
+.ticket-public .son-footer__logo,
+.ticket-public .son-footer h2 span {
+    color: var(--ticket-gold-light);
+}
+
+.ticket-public .son-footer__company,
+.ticket-public .son-footer__connect {
+    border-color: color-mix(in srgb, var(--home-gold) 45%, transparent);
+}
+
+.ticket-public .son-footer__grid > div {
+    padding-inline-start: 0;
+}
+
+.ticket-public .son-footer__consultation {
+    padding-inline-end: 0;
+}
+
+.ticket-public .son-consultation input {
+    border-color: var(--son-border);
+    background: var(--son-surface);
+    color: var(--son-text);
+}
+
+.ticket-public .son-consultation input::placeholder {
+    color: var(--son-muted);
+}
+
+.ticket-public .son-consultation__hint { color: var(--home-cream); }
+
+.ticket-public .son-consultation .son-button {
+    background: var(--ticket-gold-light);
+    color: var(--ticket-wine-dark);
+}
+
+.ticket-public .son-footer :where(a, button, input):focus-visible {
+    outline-color: var(--home-gold);
+}
+
+.ticket-public .son-footer__links {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin: 16px 0 0;
+}
+
+.ticket-public .son-footer__links a:hover {
+    text-decoration: underline;
+}
+
+
+@media (max-width: 800px) {
+    .ticket-public .son-footer__connect { display: block; }
+    .ticket-public .son-footer__connect > :not(.son-footer__links) { display: none; }
+    .ticket-public .son-footer__links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+}
+
+.ticket-public .son-consultation-modal .son-button {
+    background: var(--son-brand);
+}
+
+.ticket-public main .ticket-banner {
+    position: relative;
+    isolation: isolate;
+    background: radial-gradient(ellipse at 92% 10%, #692438, transparent 60%), var(--home-night);
+    color: var(--home-cream);
+}
+
+.ticket-public main .ticket-banner.banner {
+    height: auto;
+    display: block;
+    min-height: 0;
+}
+
+.ticket-public main .ticket-banner .banner__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-items: center;
+    width: var(--ticket-content-span);
+    max-width: var(--home-content-width);
+    min-height: clamp(205px, 22vw, 330px);
+    height: auto;
+    padding-block: clamp(32px, 4.5vw, 72px);
+    box-sizing: border-box;
+}
+
+.ticket-public main .ticket-banner .banner__photo {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: center;
+}
+
+.ticket-public main .ticket-banner .banner__shade {
+    background: linear-gradient(90deg, #260d17f2, #260d17db 35%, #35131d6b 80%), linear-gradient(0deg, #260d17b3, transparent 60%);
+}
+
+.ticket-public main .ticket-banner .banner__content {
+    max-width: min(780px, 73%);
+    text-align: left;
+}
+
+.ticket-public main .ticket-banner .banner__heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.ticket-public main .ticket-banner .banner__eyebrow {
+    margin: 0;
+    color: #f2d5ab;
+    font: 700 .9rem/1.5 'Manrope', Arial, sans-serif;
+    letter-spacing: .025em;
+    text-transform: none;
+}
+
+.ticket-public main .ticket-banner .banner__eyebrow a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ticket-public main .ticket-banner .banner__eyebrow a:hover {
+    text-decoration: underline;
+}
+
+.ticket-public main .ticket-banner h1 {
+    margin: 0;
+    color: #fff7ec;
+    font: 700 clamp(2.35rem, 5vw, 4.75rem)/1.12 var(--home-display-font);
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+
+.ticket-public main .ticket-banner:is(.banner--show-details, .banner--news-detail, .banner--account-profile, .banner--internal-careers-details) h1 {
+    font-size: clamp(1.85rem, 3.7vw, 3.5rem);
+}
+
+.ticket-public main .ticket-banner h1 em { color: var(--ticket-gold-light); }
+
+.ticket-public .ticket-banner__description {
+    margin: 0;
+    color: var(--home-cream);
+    font: 500 clamp(.95rem, 1.45vw, 1.15rem)/1.6 'Manrope', Arial, sans-serif;
+}
+
+.ticket-public main .ticket-banner :focus-visible {
+    outline-color: var(--home-gold);
+}
+
+.ticket-section-title {
+    margin: 0 0 clamp(16px, 2vw, 24px);
+    padding-inline-start: .45em;
+    border-inline-start: 3px solid var(--home-gold);
+    font: 700 clamp(1.55rem, 3vw, 2.65rem)/1.15 var(--home-display-font);
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+
+.ticket-stage {
+    position: relative;
+    isolation: isolate;
+    color: var(--home-cream);
+    background: radial-gradient(ellipse at 91% 12%, #692438, transparent 48%),
+        linear-gradient(154deg, #431724, var(--home-night) 57%, #39111f);
+}
+
+@media (max-width: 800px) {
+    .ticket-public main .ticket-banner .banner__content {
+        max-width: 100%;
+    }
+}
+
+.ticket-page-content {
+    box-sizing: border-box;
+    width: min(var(--ticket-content-span), 860px);
+    margin-inline: auto;
+    padding-block: clamp(32px, 5vw, 72px);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.ticket-page-copy {
+    padding: clamp(16px, 3vw, 32px);
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+}
+
+.ticket-page-copy :is(img, video, iframe) { max-width: 100%; }
+.ticket-page-copy img { height: auto; }
+.ticket-page-copy a { color: var(--son-accent); }
+.ticket-page-copy table { display: block; max-width: 100%; overflow-x: auto; }
+
+.ticket-message-page { text-align: center; }
+.ticket-message-page h1 {
+    margin: 0;
+    color: var(--ticket-wine-dark);
+    font: 700 clamp(1.85rem, 4vw, 3.25rem)/1.2 var(--home-display-font);
+}
+.ticket-message-page p { margin: 16px auto 24px; max-width: 52ch; color: var(--son-muted); }
+.ticket-message-page .son-button { box-sizing: border-box; text-decoration: none; }

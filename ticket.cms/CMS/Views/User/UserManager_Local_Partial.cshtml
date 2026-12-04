@@ -1,0 +1,39 @@
+@model CMS.Models.ManageUserListViewModel
+@using CMS.Helpers
+@{
+    var permission = IdentityHelper.Permission;
+    var pages = (int)Math.Ceiling((double)Model.TotalRecords / Model.PageSize);
+}
+<div class="table-responsive" data-customer-total="@Model.TotalRecords" data-customer-page="@Model.PageIndex">
+    <table class="table table-bordered table-hover" id="customerTable">
+        <thead><tr><th>Chọn</th><th>Họ tên</th><th>Email</th><th>SĐT</th><th>Giới tính</th><th>Ngày sinh</th><th>Đơn</th><th>Chi tiêu</th><th>Vé/đơn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+        @foreach (var customer in Model.Users)
+        {
+            <tr data-user-id="@customer.UserId">
+                <td>@if (permission.IsUpdate) { <input type="checkbox" class="customer-select" value="@customer.UserId" aria-label="Chọn khách @customer.UserId" /> }</td>
+                <td>@customer.Fullname</td><td>@customer.Email</td><td>@customer.Phone</td><td>@(string.IsNullOrEmpty(customer.GenderName) ? "Chưa cung cấp" : customer.GenderName)</td><td>@(customer.DoB?.ToString("dd/MM/yyyy") ?? "—")</td>
+                <td>@(customer.TotalOrders ?? 0)</td><td>@((customer.TotalSpent ?? 0).ToString("N0")) đ</td><td>@customer.MaxTicketPerOrder</td><td>@customer.StatusName</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-info" href="@Url.Action("UserManager_Info", new { userId = customer.UserId })">Xem</a>
+                    @if (permission.IsUpdate)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("UserManager_Update", new { userId = customer.UserId })">Sửa</a>
+                        <button type="button" class="btn btn-sm btn-outline-warning" data-customer-action="status" data-id="@customer.UserId" data-status="@(customer.UserStatus == 1 ? -2 : 1)">@(customer.UserStatus == 1 ? "Khóa" : "Mở khóa")</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-customer-action="reset" data-id="@customer.UserId">Đổi mật khẩu</button>
+                    }
+                    @if (permission.IsDelete) { <button type="button" class="btn btn-sm btn-outline-danger" data-customer-action="delete" data-id="@customer.UserId">Xóa</button> }
+                </td>
+            </tr>
+        }
+        @if (Model.Users.Count == 0) { <tr><td colspan="11">Không có khách hàng phù hợp.</td></tr> }
+        </tbody>
+    </table>
+</div>
+<div class="d-flex align-items-center justify-content-between">
+    <span>Tổng @Model.TotalRecords khách hàng · Trang @Model.PageIndex / @Math.Max(1, pages)</span>
+    <div>
+        @if (Model.PageIndex > 1) { <button type="button" class="btn btn-sm btn-outline-primary" data-customer-page="@(Model.PageIndex - 1)">Trước</button> }
+        @if (Model.PageIndex < pages) { <button type="button" class="btn btn-sm btn-outline-primary" data-customer-page="@(Model.PageIndex + 1)">Sau</button> }
+    </div>
+</div>

@@ -1,0 +1,46 @@
+@using CMS.Helpers
+@using CMS.Models
+@using DataAccess.AdminAPI.DTO
+
+@model List<Functions>
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a href="/" class="brand-link cms-brand-link" aria-label="TicketGO - Trang chủ">
+        <img class="cms-brand-wordmark" src="~/images/ticketgo-logo.png" asp-append-version="true" alt="" width="224" height="40" />
+        <img class="cms-brand-mark" src="~/images/ticketgo-mark.png" asp-append-version="true" alt="" width="40" height="40" />
+    </a>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- SidebarSearch Form -->
+        <div class="form-inline mt-3">
+            <div class="input-group" data-widget="sidebar-search">
+                <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+                <div class="input-group-append">
+                    <button class="btn btn-sidebar">
+                        <i class="fas fa-search fa-fw"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-3">
+            @if (Model != null && Model.Count > 0)
+            {
+                var fathers = Model.FindAll(f => f.ParentID == 0);
+                fathers.Sort((f1, f2) => f1.Order.CompareTo(f2.Order));
+                <ul class="nav nav-pills nav-sidebar flex-column text-sm nav-child-indent nav-flat" data-widget="treeview" role="menu" data-accordion="false">
+                    <li class="nav-header">CHỨC NĂNG</li>
+                    @foreach (var father in fathers)
+                    {
+                        @await Component.InvokeAsync("MenuChild", new MenuChildModel { Func = father, AllFunctions = Model })
+                    }
+                </ul>
+            }
+        </nav>
+        <!-- /.sidebar-menu -->
+    </div>
+    <!-- /.sidebar -->
+</aside>
+

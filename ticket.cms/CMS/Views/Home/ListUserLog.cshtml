@@ -1,0 +1,30 @@
+@using DataAccess.AdminAPI.DTO;
+@model List<UsersLog>
+<thead>
+    <tr class="info">
+        <th class="col-lg-1">Thời gian</th>
+        <th class="col-lg-1">UserID</th>
+        <th class="col-lg-1">Username</th>
+        <th class="col-lg-1">Họ Tên</th>
+        <th class="col-lg-2">Tên chức năng</th>
+        <th class="col-lg-6">Mô tả</th>
+        <th class="col-lg-1">ClientIP</th>
+    </tr>
+</thead>
+<tbody>
+    @if (Model.Count > 0)
+    {
+        foreach (var obj in Model)
+        {
+            <tr>
+                <td>@string.Format("{0:dd/MM/yyyy HH:mm:ss}", obj.CreatedTime)</td>
+                <td>@obj.UserID</td>
+                <td>@obj.Username</td>
+                <td>@obj.Fullname</td>
+                <td>@obj.FunctionName</td>
+                <td>@obj.Description</td>
+                <td>@obj.ClientIP</td>
+            </tr>
+        }
+    }
+</tbody>

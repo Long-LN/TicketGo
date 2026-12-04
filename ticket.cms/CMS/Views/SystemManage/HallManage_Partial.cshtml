@@ -1,0 +1,89 @@
+@using CMS.Helpers
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model HallManageGetList
+@{
+    var pageIndex = (int?)ViewBag.PageIndex ?? 1;
+    var pageSize = (int?)ViewBag.PageSize ?? 10;
+    var stt = (pageIndex - 1) * pageSize;
+    var permission = IdentityHelper.Permission;
+}
+@if (!string.IsNullOrWhiteSpace(ViewBag.ErrorMessage as string))
+{
+    <tr><td colspan="10" class="hall-error" role="alert" data-response-code="@ViewBag.ResponseCode">@ViewBag.ErrorMessage</td></tr>
+}
+else if (Model?.HallManages == null || !Model.HallManages.Any())
+{
+    <tr><td colspan="10" class="hall-empty">Không tìm thấy dữ liệu
+        <input type="hidden" id="hdTotalRecords" value="@(Model?.TotalRecords ?? 0)" />
+        <input type="hidden" id="hdPageIndex" value="@pageIndex" />
+        <input type="hidden" id="hdPageSize" value="@pageSize" />
+    </td></tr>
+}
+else
+{
+    @foreach (var obj in Model.HallManages)
+    {
+        stt++;
+        var isUnused = obj.DisplayStatus == "UNUSED" || obj.DisplayStatus == "CHUA_SD";
+        var isInUse = obj.DisplayStatus == "IN_USE" || obj.DisplayStatus == "DANG_SD";
+        var isClosed = obj.DisplayStatus == "CLOSED" || obj.DisplayStatus == "DONG";
+        var status = !string.IsNullOrWhiteSpace(obj.DisplayStatusText) ? obj.DisplayStatusText
+            : isInUse ? "Đang sử dụng" : isUnused ? "Chưa sử dụng" : isClosed ? "Đóng" : "Chưa xác định";
+        var statusClass = isInUse ? "active" : isUnused ? "warning" : isClosed ? "locked" : "";
+        var updaterParts = (obj.UpdatedBy ?? obj.CreatedBy ?? string.Empty).Split('_');
+        var actions = obj.AllowedActions == null
+            ? (isUnused ? "VIEW,EDIT,DELETE" : isInUse ? "VIEW,CLOSE" : isClosed ? "VIEW,OPEN" : "VIEW").Split(',')
+            : obj.AllowedActions.Split(',').Select(action => action.Trim().ToUpperInvariant()).ToArray();
+        <tr data-hall-id="@obj.HallId" data-status="@obj.DisplayStatus">
+            <td>
+                @stt
+                @if (stt == (pageIndex - 1) * pageSize + 1)
+                {
+                    <input type="hidden" id="hdTotalRecords" value="@Model.TotalRecords" />
+                    <input type="hidden" id="hdPageIndex" value="@pageIndex" />
+                    <input type="hidden" id="hdPageSize" value="@pageSize" />
+                }
+            </td>
+            <td class="hall-name"><strong>@obj.HallName</strong></td>
+            <td class="hall-seat-count">@obj.TotalSeats.ToString("N0") ghế</td>
+            <td>@(string.IsNullOrWhiteSpace(obj.Scale) ? "Chưa có dữ liệu" : obj.Scale)</td>
+            <td>@(string.IsNullOrWhiteSpace(obj.VenueName) ? "Chưa có dữ liệu" : obj.VenueName)</td>
+            <td><span class="hall-status @statusClass">@status</span></td>
+            <td>@for (var partIndex = 0; partIndex < updaterParts.Length; partIndex++)
+                {
+                    if (partIndex > 0)
+                    {
+                        <text>_<wbr /></text>
+                    }
+                    @updaterParts[partIndex]
+                }</td>
+            <td><time class="hall-updated-time" datetime="@((obj.UpdatedDate ?? obj.CreatedDate).ToString("s"))"><span>@((obj.UpdatedDate ?? obj.CreatedDate).ToString("dd/MM/yyyy"))</span><span>@((obj.UpdatedDate ?? obj.CreatedDate).ToString("HH:mm"))</span></time></td>
+            <td><span class="hall-note" title="@obj.Note">@obj.Note</span></td>
+            <td>
+                <div class="hall-actions">
+                    <button type="button" class="hall-action hall-action-view" data-mode="3" data-id="@obj.HallId"><i class="fas fa-eye" aria-hidden="true"></i> Xem</button>
+                    @if (permission.IsUpdate && !actions.Contains("EDIT") && string.Equals(Lib.Utils.Config.configuration?["Ticket:Local:Enabled"], "true", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <button type="button" class="hall-action hall-action-edit" data-hall-meta="@obj.HallId"><i class="fas fa-pen" aria-hidden="true"></i> Sửa tên/ghi chú</button>
+                    }
+                    @if (permission.IsUpdate && actions.Contains("EDIT"))
+                    {
+                        <button type="button" class="hall-action hall-action-edit" data-mode="2" data-id="@obj.HallId"><i class="fas fa-edit" aria-hidden="true"></i> Sửa</button>
+                    }
+                    @if (permission.IsDelete && actions.Contains("DELETE"))
+                    {
+                        <button type="button" class="hall-action hall-action-delete" data-action="DELETE" data-id="@obj.HallId"><i class="fas fa-trash-alt" aria-hidden="true"></i> Xóa</button>
+                    }
+                    @if (permission.IsUpdate && actions.Contains("CLOSE"))
+                    {
+                        <button type="button" class="hall-action hall-action-lock" data-action="CLOSE" data-id="@obj.HallId"><i class="fas fa-lock" aria-hidden="true"></i> Đóng rạp</button>
+                    }
+                    @if (permission.IsUpdate && actions.Contains("OPEN"))
+                    {
+                        <button type="button" class="hall-action hall-action-unlock" data-action="OPEN" data-id="@obj.HallId"><i class="fas fa-lock-open" aria-hidden="true"></i> Mở rạp</button>
+                    }
+                </div>
+            </td>
+        </tr>
+    }
+}

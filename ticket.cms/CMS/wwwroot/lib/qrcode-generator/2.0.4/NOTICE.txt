@@ -1,0 +1,5 @@
+QR Code Generator for JavaScript, version 2.0.4.
+Copyright (c) 2009 Kazuhiko Arase.
+MIT license, as attributed in qrcode.js.
+Reused from the existing workspace asset in ticket.source/WEB.Ticket.
+No remote service is required for rendering ticket QR codes.

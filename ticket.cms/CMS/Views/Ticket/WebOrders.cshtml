@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Đơn web local";
+}
+<main class="container" id="localWebOrders" data-vnpay-enabled="@(ViewBag.VnpayOfflineEnabled == true ? "true" : "false")">
+    <h1>Đơn web local</h1>
+    <p><a href="@Url.Action("TicketManager", "Ticket")">Về quản lý vé</a></p>
+    <p>Xác nhận vận hành local. Mỗi lần xác nhận cần mã tham chiếu, lý do và số tiền khớp đơn.</p>
+    @Html.AntiForgeryToken()
+    <section id="webCancellationRequests" aria-labelledby="webCancellationHeading">
+        <h2 id="webCancellationHeading">Yêu cầu hủy vé hoàn tiền</h2>
+        <button type="button" data-refresh>Kiểm tra yêu cầu mới</button>
+        <p data-message role="status"></p>
+        <div data-request-list></div>
+        <div data-pagination hidden>
+            <button type="button" data-page="-1">Trang trước</button>
+            <button type="button" data-page="1">Trang sau</button>
+        </div>
+    </section>
+    <p id="webOrderMessage" role="status" aria-live="polite"></p>
+    <div id="webOrderList"></div>
+    <button type="button" id="webOrderPrevious">Trang trước</button>
+    <button type="button" id="webOrderNext">Trang sau</button>
+    <section id="webGateGrants">
+        <h2>Phân quyền soát vé theo suất</h2>
+        <p>Nhân viên cần có quyền đọc Quản lý vé và được phân đúng suất tại đây. Quyền này có thời hạn tối đa 7 ngày.</p>
+        <form id="webGateGrantForm">
+            <label>ID nhân viên <input name="staffId" type="number" min="1" required /></label>
+            <label>ID suất diễn <input name="scheduleId" type="number" min="1" required /></label>
+            <label>Hết hạn <input name="expires" type="datetime-local" required /></label>
+            <label>Lý do <input name="reason" maxlength="255" required /></label>
+            <label><input name="active" type="checkbox" checked /> Cho phép soát vé</label>
+            <button type="submit">Lưu quyền suất</button>
+        </form>
+        <p id="webGateGrantMessage" role="status"></p><div id="webGateGrantList"></div>
+    </section>
+</main>
+<script src="~/js/local-web-orders.js" asp-append-version="true"></script>
+<script src="~/js/local-web-cancellation.js" asp-append-version="true"></script>
+<script src="~/js/local-web-gate-grants.js" asp-append-version="true"></script>

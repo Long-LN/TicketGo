@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ic_age" clip-path="url(#clip0_0_20)">
+<path id="Icon" d="M10 12.0833C12.8765 12.0833 15.2083 9.75148 15.2083 6.875C15.2083 3.99852 12.8765 1.66667 10 1.66667C7.12352 1.66667 4.79167 3.99852 4.79167 6.875C4.79167 9.75148 7.12352 12.0833 10 12.0833ZM10 12.0833C5.39763 12.0833 1.66667 14.8816 1.66667 18.3333M10 12.0833C14.6024 12.0833 18.3333 14.8816 18.3333 18.3333" stroke="#C92820" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<defs>
+<clipPath id="clip0_0_20">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,41 @@
+.dashboard-page { --dashboard-green: #059669; --dashboard-red: #dc2626; }
+body.dark-mode .dashboard-page { --dashboard-green: #34d399; --dashboard-red: #f87171; }
+.dashboard-description { margin: -8px 0 25px; color: var(--cms-muted); font-size: .85rem; }
+.dashboard-toolbar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.dashboard-toolbar label { margin: 0; color: var(--cms-gold-text); text-transform: uppercase; font-size: .8rem; }
+.dashboard-toolbar .dashboard-filter { width: 110px; border-radius: 6px; box-shadow: none; font-size: .85rem; }
+body .dashboard-page .dashboard-kpi-card { height: 100%; margin: 0; border: 1px solid var(--cms-gold-border); border-top: 3px solid var(--cms-accent); border-radius: 12px; box-shadow: var(--cms-shadow); min-height: 128px; }
+.dashboard-page .dashboard-kpi-card .card-body { padding: 22px; }
+.dashboard-page .dashboard-kpi-title { color: var(--cms-muted); font-size: .8rem; font-weight: 700; text-transform: uppercase; }
+.dashboard-page .dashboard-kpi-value { color: var(--cms-text); font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin-top: 8px; }
+.dashboard-page .dashboard-kpi-trend { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 700; margin-top: 6px; border-radius: 3px; padding: 3px 8px; }
+.dashboard-page .dashboard-kpi-trend.is-positive { color: var(--dashboard-green); background: color-mix(in srgb, var(--dashboard-green) 12%, transparent); }
+.dashboard-page .dashboard-kpi-trend.is-negative { color: var(--dashboard-red); background: color-mix(in srgb, var(--dashboard-red) 12%, transparent); }
+body .dashboard-page .dashboard-card { margin-bottom: 0; border: 1px solid var(--cms-gold-border); border-radius: 12px; box-shadow: var(--cms-shadow); }
+body .dashboard-page .dashboard-card .card-header { background: transparent; border-bottom: 1px solid var(--cms-border); padding: 18px; }
+body .dashboard-page .dashboard-card-title { float: none; color: var(--cms-gold-text); font-size: 1.05rem; font-weight: 700; text-transform: uppercase; }
+.dashboard-page .dashboard-card-note { margin: 3px 0 0; color: var(--cms-muted); font-size: .8rem; }
+.dashboard-page .dashboard-card-note:empty { display: none; }
+.dashboard-page .dashboard-alert { display: none; }
+.dashboard-page .dashboard-chart-wrap { display: none; position: relative; height: 260px; }
+.dashboard-page .dashboard-empty { display: flex; align-items: center; justify-content: center; min-height: 220px; text-align: center; color: var(--cms-muted); }
+body .dashboard-page .dashboard-schedules-table { min-width: 980px; font-size: .85rem; }
+body .dashboard-page .dashboard-schedules-table th { font-size: .85rem; }
+.dashboard-page .dashboard-upcoming-name { font-weight: 700; text-transform: uppercase; }
+.dashboard-page .dashboard-fill-cell { display: flex; align-items: center; gap: 12px; min-width: 170px; }
+.dashboard-page .dashboard-fill-cell strong { min-width: 42px; text-align: right; }
+.dashboard-page .dashboard-progress { appearance: none; border: 0; border-radius: 99px; height: 8px; width: 140px; background: var(--cms-border); overflow: hidden; color: var(--dashboard-green); }
+.dashboard-page .dashboard-progress::-webkit-progress-bar { background: var(--cms-border); border-radius: 99px; }
+.dashboard-page .dashboard-progress::-webkit-progress-value { background: var(--dashboard-green); border-radius: 99px; }
+.dashboard-page .dashboard-progress::-moz-progress-bar { background: var(--dashboard-green); border-radius: 99px; }
+.dashboard-page .dashboard-progress.is-full { color: var(--dashboard-red); }
+.dashboard-page .dashboard-progress.is-full::-webkit-progress-value { background: var(--dashboard-red); }
+.dashboard-page .dashboard-progress.is-full::-moz-progress-bar { background: var(--dashboard-red); }
+.dashboard-page .dashboard-status { --dashboard-status: var(--cms-muted); display: inline-block; white-space: nowrap; border-radius: 99px; padding: 3px 10px; font-size: .75rem; color: var(--dashboard-status); border: 1px solid var(--dashboard-status); background: color-mix(in srgb, var(--dashboard-status) 10%, transparent); }
+.dashboard-page .dashboard-status[data-status="OPEN_SALE"], .dashboard-page .dashboard-status[data-status="RUNNING"] { --dashboard-status: var(--dashboard-green); }
+.dashboard-page .dashboard-status[data-status="SOLD_OUT"], .dashboard-page .dashboard-status[data-status="CANCELED"] { --dashboard-status: var(--dashboard-red); }
+.dashboard-page .dashboard-status[data-status="PAUSED"], .dashboard-page .dashboard-status[data-status="READY"] { --dashboard-status: var(--cms-gold-text); }
+@media (max-width: 767px) {
+ .dashboard-toolbar { justify-content: flex-start; }
+ .dashboard-page .dashboard-chart-wrap { height: 240px; }
+}

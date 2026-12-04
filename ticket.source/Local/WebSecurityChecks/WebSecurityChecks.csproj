@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../APIs.AppCheckIn/Helpers/LocalGateLoginLimiter.cs" Link="LocalGateLoginLimiter.cs" />
+    <Compile Include="../../APIs.AppCheckIn/Controllers/LocalGateController.cs" Link="LocalGateController.cs" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.1" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <ProjectReference Include="../../Lib.Utils/Lib.Utils.csproj" />
+    <ProjectReference Include="../../Identity.WebTicket/Identity.WebTicket.csproj" />
+    <ProjectReference Include="../../APIs.HomePage/APIs.HomePage.csproj" />
+    <ProjectReference Include="../../APIClient.TicketAPIs.HomePage/APIClient.TicketAPIs.HomePage.csproj" />
+    <ProjectReference Include="../../WEB.Ticket/WEB.Ticket.csproj" />
+    <ProjectReference Include="../../Service.AppCheckIn/Service.AppCheckIn.csproj" />
+  </ItemGroup>
+</Project>

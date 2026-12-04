@@ -1,0 +1,28 @@
+@model CMS.Models.ManageUserFormViewModel
+@using CMS.Helpers
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+}
+<div class="card" id="customerInfo" data-user-id="@Model.UserId">
+    <div class="card-header"><h3 class="card-title">@Model.Fullname</h3></div>
+    <div class="card-body">
+        @if (Model.IsDeleted) { <div class="alert alert-warning">Khách hàng đã xóa. Dữ liệu lịch sử được giữ lại.</div> }
+        <dl class="row">
+            <dt class="col-md-3">Email</dt><dd class="col-md-9">@Model.Email</dd>
+            <dt class="col-md-3">Số điện thoại</dt><dd class="col-md-9">@Model.Phone</dd>
+            <dt class="col-md-3">Ngày sinh</dt><dd class="col-md-9">@(string.IsNullOrEmpty(Model.DoB) ? "Chưa cung cấp" : Model.DoB)</dd>
+            <dt class="col-md-3">Giới tính</dt><dd class="col-md-9">@(string.IsNullOrEmpty(Model.GenderName) ? "Chưa cung cấp" : Model.GenderName)</dd>
+            <dt class="col-md-3">Trạng thái</dt><dd class="col-md-9">@Model.StatusName</dd>
+            <dt class="col-md-3">Vé tối đa mỗi đơn</dt><dd class="col-md-9">@Model.MaxTicketPerOrder</dd>
+            <dt class="col-md-3">Tổng đơn / Chi tiêu</dt><dd class="col-md-9">@(Model.TotalOrders ?? 0) đơn · @((Model.TotalSpent ?? 0).ToString("N0")) đ</dd>
+        </dl>
+        @if (!Model.IsDeleted && IdentityHelper.Permission.IsUpdate) { <a class="btn btn-primary" href="@Url.Action("UserManager_Update", new { userId = Model.UserId })">Sửa khách hàng</a> }
+        <a class="btn btn-secondary" href="@Url.Action("UserManager")">Quay lại</a>
+        <hr />
+        <h4>Lịch sử đơn hàng</h4>
+        <form id="customerHistoryFilters" class="form-inline mb-3"><label for="historyStatus" class="mr-2">Trạng thái</label><select id="historyStatus" class="form-control mr-2"><option value="">Tất cả</option><option value="PAID">Đã thanh toán</option><option value="INIT">Chờ thanh toán</option><option value="CANCELED">Đã hủy</option><option value="REFUNDED">Đã hoàn tiền</option></select><button class="btn btn-outline-primary" type="submit">Lọc</button></form>
+        <div id="customerError" class="alert alert-danger" role="alert" hidden></div>
+        <div id="customerHistory" aria-live="polite"></div>
+    </div>
+</div>
+@section Scripts { <script src="~/js/customer-operations.js" asp-append-version="true"></script> }

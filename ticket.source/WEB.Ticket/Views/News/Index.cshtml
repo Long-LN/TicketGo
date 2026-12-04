@@ -1,0 +1,78 @@
+@model WEB.Ticket.Models.NewsIndexViewModel
+@{
+    ViewData["Title"] = "Blog";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "news-design-page";
+    ViewData["SEODescription"] = "Cập nhật tin tức, sự kiện và những câu chuyện nghệ thuật mới nhất từ Ticket.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/news.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/home-media.js" asp-append-version="true" defer></script>
+}
+<main id="main-content" class="news-design" data-home-media-fallback="@Url.Content("~/images/home/media-placeholder.svg")">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.NewsIndex })
+    <section class="news-design__section ticket-stage" aria-labelledby="featured-news-heading">
+        <div class="son-container">
+            <h2 class="ticket-section-title" id="featured-news-heading">Bài viết nổi bật</h2>
+            @if (Model.MostViewedNews.Count > 0)
+            {
+                <div class="news-design__grid news-design__grid--featured">
+                    @foreach (var article in Model.MostViewedNews)
+                    {
+                        @await Html.PartialAsync("_Card", article, new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["ShowCategory"] = false })
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="news-design__empty">@(Model.MostViewedNewsAvailable ? "Chưa có tin tức để hiển thị." : "Chưa tải được tin tức xem nhiều nhất. Vui lòng thử lại sau.")</p>
+            }
+        </div>
+    </section>
+    <section class="news-design__section" id="blog-posts" aria-labelledby="all-news-heading">
+        <div class="son-container">
+            <h2 class="ticket-section-title" id="all-news-heading">Bài viết mới</h2>
+            <nav class="news-design__tabs" aria-label="Lọc tin tức theo chủ đề">
+                <a class="news-design__tab @(Model.SubTag == null ? "is-active" : "")" aria-current="@(Model.SubTag == null ? "page" : null)" href="@Url.Action("Index", "News", new { category = Model.CategoryID }, null, null, "blog-posts")">Tất cả</a>
+                @foreach (var tag in Model.SubTags)
+                {
+                    var isActive = string.Equals(Model.SubTag, tag, StringComparison.OrdinalIgnoreCase);
+                    <a class="news-design__tab @(isActive ? "is-active" : "")" aria-current="@(isActive ? "page" : null)" href="@Url.Action("Index", "News", new { category = Model.CategoryID, subTag = tag }, null, null, "blog-posts")">@tag</a>
+                }
+            </nav>
+            @if (!Model.SubTagsAvailable)
+            {
+                <p class="news-design__empty">Chưa tải được chủ đề tin tức. Bạn vẫn có thể xem danh sách bên dưới.</p>
+            }
+            @if (Model.Articles.Items.Count > 0)
+            {
+                <div class="news-design__grid news-design__grid--all">
+                    @foreach (var article in Model.Articles.Items)
+                    {
+                        @await Html.PartialAsync("_Card", article)
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="news-design__empty">@(Model.ArticlesAvailable ? "Chưa có tin tức trong trang hoặc chủ đề này." : "Chưa tải được danh sách tin tức. Vui lòng thử lại sau.")</p>
+            }
+            @if (Model.ArticlesAvailable && Model.Articles.TotalPages > 1)
+            {
+                <nav class="news-design__pagination" aria-label="Phân trang tin tức">
+                    @if (Model.Articles.HasPreviousPage)
+                    {
+                        <a class="son-button son-button--outline" href="@Url.Action("Index", "News", new { category = Model.CategoryID, subTag = Model.SubTag, pageIndex = Model.Articles.PageIndex - 1 }, null, null, "blog-posts")">Trang trước</a>
+                    }
+                    <span>Trang @Model.Articles.PageIndex / @Model.Articles.TotalPages</span>
+                    @if (Model.Articles.HasNextPage)
+                    {
+                        <a class="son-button son-button--outline" href="@Url.Action("Index", "News", new { category = Model.CategoryID, subTag = Model.SubTag, pageIndex = Model.Articles.PageIndex + 1 }, null, null, "blog-posts")">Trang sau</a>
+                    }
+                </nav>
+            }
+        </div>
+    </section>
+</main>

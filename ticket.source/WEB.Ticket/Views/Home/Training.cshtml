@@ -1,0 +1,33 @@
+@model Model.HomePage.HomePageSubmitTrainingRequestData
+@{
+    ViewData["Title"] = "Đăng ký đào tạo";
+    ViewData["SEODescription"] = "Đăng ký nhận tư vấn về các khóa đào tạo của Ticket.";
+    ViewData["IsNewHome"] = true;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/training-form.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/training-form.js" asp-append-version="true" defer></script>
+}
+<main id="main-content" class="training-page">
+    <h1>Đăng ký đào tạo</h1>
+    <p>Để lại thông tin và khóa học quan tâm để được tư vấn.</p>
+    <form id="trainingForm" method="post" action="@Url.Action("SubmitTraining", "Home")">
+        @Html.AntiForgeryToken()
+        <label asp-for="FullName">Họ và tên <span aria-hidden="true">*</span></label>
+        <input asp-for="FullName" autocomplete="name" maxlength="100" required />
+        <label asp-for="PhoneNumber">Số điện thoại <span aria-hidden="true">*</span></label>
+        <input asp-for="PhoneNumber" type="tel" autocomplete="tel" minlength="9" maxlength="20" pattern="[+0-9 ()\-]{9,20}" required />
+        <label asp-for="Email">Email <span aria-hidden="true">*</span></label>
+        <input asp-for="Email" type="email" autocomplete="email" maxlength="100" required />
+        <label asp-for="InterestedCourse">Khóa học quan tâm</label>
+        <input asp-for="InterestedCourse" maxlength="255" />
+        <label asp-for="Message">Lời nhắn</label>
+        <textarea asp-for="Message" rows="5"></textarea>
+        <p id="trainingMessage" role="status" aria-live="polite" tabindex="-1"></p>
+        <button type="submit">Gửi đăng ký</button>
+    </form>
+    <noscript><p>Vui lòng bật JavaScript để nhận kết quả đăng ký trên trang này.</p></noscript>
+    <p><a href="#lien-he-tu-van">Thông tin liên hệ</a></p>
+</main>

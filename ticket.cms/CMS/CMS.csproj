@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>fd7bd292-68c9-4aff-a205-d83495986739</UserSecretsId>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+		<Configurations>Debug;Release;Alpha;BlueGreen;Aspire</Configurations>
+		<BuildInParallel>false</BuildInParallel>
+		<!-- A failed source generator must not produce a CMS without compiled Razor views. -->
+		<WarningsAsErrors>$(WarningsAsErrors);CS8785</WarningsAsErrors>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="ClosedXML" Version="0.105.0" />
+		<PackageReference Include="EPPlus" Version="8.5.0" />
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
+		<PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2" />
+		<PackageReference Include="Minio" Version="6.0.5" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="StackExchange.Redis" Version="2.8.24" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.4" />
+		<PackageReference Include="System.Linq.Async" Version="6.0.3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\APIClient.Ticket.Admin\APIClient.Ticket.Admin.csproj" />
+		<ProjectReference Include="..\APIClient.Ticket.CDN\APIClient.Ticket.CDN.csproj" />
+		<ProjectReference Include="..\APIClient.LibraryAPIs\APIClient.LibraryAPIs.csproj" />
+		<ProjectReference Include="..\AspireApp\AspireApp.ServiceDefaults\AspireApp.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\Model.Admin\Model.Admin.csproj" />
+		<ProjectReference Include="..\Model.CDN\Model.CDN.csproj" />
+		<ProjectReference Include="..\DataAccess.AdminAPI\DataAccess.AdminAPI.csproj" />
+		<ProjectReference Include="..\DBHelpers\DBHelpers.csproj" />
+		<ProjectReference Include="..\Lib.Redis\Lib.Redis.csproj" />
+		<ProjectReference Include="..\Lib.Utils\Lib.Utils.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Folder Include="wwwroot\json\" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,120 @@
+.cms-ticket-page {
+    --ticket-success: #059669;
+    --ticket-danger: #dc2626;
+}
+body.dark-mode .cms-ticket-page {
+    --ticket-success: #34d399;
+    --ticket-danger: #f87171;
+}
+.cms-ticket-page .ticket-page-description {
+    margin: -8px 0 24px;
+    color: var(--cms-muted);
+    font-size: .85rem;
+}
+body .cms-ticket-page .cms-filter-card > .card-body {
+    display: block;
+}
+body .cms-ticket-page .cms-filter-card > .card-body > .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(130px, 1fr)) minmax(265px, 1.7fr) repeat(3, minmax(130px, 1fr)) auto;
+    align-items: end;
+    gap: 10px;
+    margin: 0;
+}
+body .cms-ticket-page .cms-filter-card label { font-size: .75rem; }
+body .cms-ticket-page .cms-filter-card .form-control { padding: 8px 10px; font-size: .8rem; }
+.cms-ticket-page .ticket-date-range { display: flex; align-items: center; gap: 5px; }
+.cms-ticket-page .ticket-date-range > .input-group { flex: 1; min-width: 0; }
+.cms-ticket-page .ticket-date-range .input-group-text { padding: 0 7px; cursor: pointer; }
+.cms-ticket-page .ticket-date-separator { color: var(--cms-muted); }
+.cms-ticket-page .ticket-list-result { border: 0; background: transparent; box-shadow: none; }
+.cms-ticket-page .ticket-table-scroll-top { height: 14px; overflow-x: auto; overflow-y: hidden; }
+.cms-ticket-page .ticket-table-scroll-top-inner { height: 1px; }
+body .cms-ticket-page .ticket-list-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: .75rem;
+}
+body .cms-ticket-page .ticket-list-table :is(th, td) {
+    padding: 12px 5px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+body .cms-ticket-page .ticket-list-table thead th {
+    font-size: .7rem;
+    text-align: center;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+.cms-ticket-page .ticket-list-table .col-stt { width: 35px; }
+.cms-ticket-page .ticket-list-table :is(.col-created-at, .col-finished-at) { width: 72px; }
+.cms-ticket-page .ticket-list-table .col-order-code { width: 60px; }
+.cms-ticket-page .ticket-list-table .col-transaction-code { width: 78px; }
+.cms-ticket-page .ticket-list-table .col-show { width: 98px; }
+.cms-ticket-page .ticket-list-table .col-schedule { width: 72px; }
+.cms-ticket-page .ticket-list-table .col-customer-type { width: 45px; }
+.cms-ticket-page .ticket-list-table .col-customer { width: 65px; }
+.cms-ticket-page .ticket-list-table .col-phone { width: 66px; }
+.cms-ticket-page .ticket-list-table .col-email { width: 88px; }
+.cms-ticket-page .ticket-list-table .col-seat-names { width: 50px; }
+.cms-ticket-page .ticket-list-table .col-seat { width: 48px; }
+.cms-ticket-page .ticket-list-table .col-money { width: 70px; }
+.cms-ticket-page .ticket-list-table .col-payment { width: 85px; }
+.cms-ticket-page .ticket-list-table .col-status { width: 100px; }
+.cms-ticket-page .ticket-list-table .col-reason { width: 100px; }
+.cms-ticket-page .ticket-list-table .col-actions { width: 148px; }
+.cms-ticket-page .cell-center { text-align: center; }
+.cms-ticket-page .cell-right { text-align: right; }
+.cms-ticket-page .ticket-order-code { color: var(--cms-gold-text); font-weight: 700; }
+.cms-ticket-page .ticket-show-name { font-weight: 700; text-transform: uppercase; }
+.cms-ticket-page .ticket-discount { color: var(--ticket-danger); }
+.cms-ticket-page .ticket-total { color: var(--ticket-success); }
+.cms-ticket-page .cell-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+body .cms-ticket-page .cell-actions .cms-table-action { margin: 0; padding: 4px 7px; font-size: .72rem; white-space: nowrap; }
+.cms-ticket-page .ticket-status {
+    --ticket-status-color: var(--cms-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 5px;
+    border-radius: 99px;
+    color: var(--ticket-status-color);
+    border: 1px solid color-mix(in srgb, var(--ticket-status-color) 60%, transparent);
+    background: color-mix(in srgb, var(--ticket-status-color) 12%, transparent);
+    font-size: .67rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.cms-ticket-page .ticket-status:is([data-status="Đã thanh toán"], [data-status="Thành công"], [data-status="PAID"], [data-status="SUCCESS"]) { --ticket-status-color: var(--ticket-success); }
+.cms-ticket-page .ticket-status:is([data-status="Thất bại"], [data-status="Hủy vé"], [data-status="FAILED"], [data-status="CANCELED"]) { --ticket-status-color: var(--ticket-danger); }
+.cms-ticket-page .ticket-status:is([data-status="Khởi tạo"], [data-status="Nghi vấn"], [data-status="INIT"], [data-status="SUSPECT"]) { --ticket-status-color: var(--cms-gold-text); }
+.cms-ticket-page .ticket-table-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.cms-ticket-page .ticket-columns-button {
+    color: var(--cms-gold-text);
+    background: var(--cms-card);
+    border: 1px solid var(--cms-gold-border);
+    font-size: .82rem;
+}
+.cms-ticket-page .ticket-columns-button:hover { background: var(--cms-hover); }
+.cms-ticket-page .ticket-columns-button:focus-visible { outline: 2px solid var(--cms-accent); outline-offset: 2px; }
+.cms-ticket-page .ticket-columns-menu {
+    min-width: 240px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--cms-card);
+    color: var(--cms-text);
+    border: 1px solid var(--cms-border);
+}
+.cms-ticket-page .ticket-column-option { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px; font-size: .85rem; font-weight: 400; cursor: pointer; }
+.cms-ticket-page .ticket-column-option:hover { background: var(--cms-hover); }
+.cms-ticket-page .ticket-column-option input { accent-color: var(--cms-gold); }
+body .cms-ticket-page .ticket-list-table [hidden] { display: none !important; }
+@media (max-width: 1450px) {
+    body .cms-ticket-page .cms-filter-card > .card-body > .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+    body .cms-ticket-page .cms-filter-card > .card-body > .row { grid-template-columns: minmax(0, 1fr); }
+}

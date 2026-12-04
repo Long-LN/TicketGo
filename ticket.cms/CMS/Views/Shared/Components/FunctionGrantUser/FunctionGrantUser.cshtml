@@ -1,0 +1,49 @@
+@using CMS.Models
+@model FunctionGrantUserModel
+@if(Model != null && Model.Function != null)
+{
+    var function = Model.Function;
+    var level = Model.Level;
+    <!-- Hệ thống (Root) -->
+    <tr class="treegrid-@function.FunctionID @(level == 1 ? "font-weight-bold bg-light" : "") @(@function.ParentID != 0 ? "treegrid-parent-" + @function.ParentID : "")">
+        <td class="@(level == 1 ? "text-primary" : "")"><i class="@function.CssIcon mr-2 ml-2"></i> @function.FunctionName</td>
+        <td class="text-center">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input CheckAllGrant CheckGrant" data-function-id="@function.FunctionID" id="chk_grant_@function.FunctionID" @(function.IsGrant ? "checked" : "")>
+                <label class="custom-control-label" for="chk_grant_@function.FunctionID"></label>
+            </div>
+        </td>
+        <td class="text-center">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input CheckAllView CheckView" data-function-id="@function.FunctionID" id="chk_view_@function.FunctionID" @(function.IsView ? "checked" : "")>
+                <label class="custom-control-label" for="chk_view_@function.FunctionID"></label>
+            </div>
+        </td>
+        <td class="text-center">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input CheckAllInsert CheckInsert" data-function-id="@function.FunctionID" id="chk_insert_@function.FunctionID" @(function.IsInsert ? "checked" : "")>
+                <label class="custom-control-label" for="chk_insert_@function.FunctionID"></label>
+            </div>
+        </td>
+        <td class="text-center">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input CheckAllUpdate CheckUpdate" data-function-id="@function.FunctionID" id="chk_update_@function.FunctionID" @(function.IsUpdate ? "checked" : "")>
+                <label class="custom-control-label" for="chk_update_@function.FunctionID"></label>
+            </div>
+        </td>
+        <td class="text-center">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input CheckAllDelete CheckDelete" data-function-id="@function.FunctionID" id="chk_delete_@function.FunctionID" @(function.IsDelete ? "checked" : "")>
+                <label class="custom-control-label" for="chk_delete_@function.FunctionID"></label>
+            </div>
+        </td>
+    </tr>
+    @if (function.Childrent != null && function.Childrent.Count > 0)
+    {
+        function.Childrent.Sort((f1, f2) => f1.FunctionID.CompareTo(f2.FunctionID));
+        foreach (var child in function.Childrent)
+        {
+            @await Component.InvokeAsync("FunctionGrantUser", new FunctionGrantUserModel { Function = child, Level = level + 1 })
+        }
+    }
+}

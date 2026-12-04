@@ -1,0 +1,92 @@
+@model WEB.Ticket.Models.ServiceSystemDetailViewModel
+@{
+    var service = Model.Service;
+    ViewData["Title"] = service?.Title ?? "Hệ thống dịch vụ";
+    ViewData["SEODescription"] = service?.Description;
+    ViewData["SEOImage"] = service?.ImageUrl;
+    ViewData["BodyClass"] = "service-system-page";
+    ViewData["IsNewHome"] = true;
+    ViewData["IsServiceDetail"] = true;
+    var fallbackImage = Url.Content("~/images/home/media-placeholder.svg");
+    var showDescription = !string.IsNullOrWhiteSpace(service?.DescriptionHtml)
+        && !string.Equals(service.DescriptionHtml, service.Content, StringComparison.Ordinal)
+        && !string.Equals(service.DescriptionHtml, service.DetailContent, StringComparison.Ordinal);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/service-system.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/solid.min.css" />
+    <link rel="stylesheet" href="~/css/service-system-detail.css" asp-append-version="true" />
+}
+<main id="main-content" class="service-system service-system--detail" data-home-media-fallback="@fallbackImage">
+    @if (service == null)
+    {
+        <div class="service-shell service-detail-content">
+            <h1>@(Model.IsNotFound ? "Không tìm thấy dịch vụ" : "Chưa tải được dịch vụ")</h1>
+            <p class="service-empty" role="alert">@(Model.IsNotFound ? "Dịch vụ không tồn tại hoặc đã ngừng hiển thị." : "Chưa tải được dịch vụ. Vui lòng thử lại sau.")</p>
+            <a href="@Url.Action("Index", "ServiceSystem")">Quay lại hệ thống dịch vụ</a>
+        </div>
+    }
+    else
+    {
+        <section class="service-hero service-hero--detail" aria-labelledby="service-detail-title">
+            <img class="service-hero__image" src="@(service.ImageUrl ?? Url.Content("~/images/service-system/list-hero.jpg"))" alt="" aria-hidden="true" />
+            <div class="service-shell service-hero__inner">
+                <p class="service-hero__eyebrow"><a href="~/">Trang chủ</a> / <a href="@Url.Action("Index", "ServiceSystem")">Hệ thống dịch vụ</a><span class="service-hero__detail-crumb"> / @service.Title</span></p>
+                <h1 id="service-detail-title">@service.Title</h1>
+            </div>
+        </section>
+        <section class="service-intro" aria-label="Giới thiệu @service.Title">
+            <div class="service-shell service-intro__grid">
+                <div class="service-intro__copy">
+                    @if (showDescription)
+                    {
+                        <div class="service-intro__description service-rich-content">@Html.Raw(service.DescriptionHtml)</div>
+                    }
+                    @if (service.HotlineUrl != null || service.ZaloUrl != null || service.HasRegister)
+                    {
+                        @await Html.PartialAsync("_ServiceActions", service)
+                    }
+                </div>
+                <div class="service-intro__media">
+                    @if (service.IconClass != null)
+                    {
+                        <div class="service-card__icon"><i class="@service.IconClass" aria-hidden="true"></i></div>
+                    }
+                    else
+                    {
+                        <img class="service-intro__image" src="@(service.ImageUrl ?? fallbackImage)" alt="@service.Title" />
+                    }
+                </div>
+            </div>
+        </section>
+        @if (!string.IsNullOrWhiteSpace(service.Content) || !string.IsNullOrWhiteSpace(service.DetailContent) || service.HasRegister)
+        {
+            <div class="service-detail-content">
+                <div class="service-shell">
+                    @if (!string.IsNullOrWhiteSpace(service.Content) || !string.IsNullOrWhiteSpace(service.DetailContent))
+                    {
+                        <article class="service-article service-rich-content" aria-label="Nội dung chi tiết @service.Title">
+                            @if (!string.IsNullOrWhiteSpace(service.Content))
+                            {
+                                <div class="service-article__content">@Html.Raw(service.Content)</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(service.DetailContent))
+                            {
+                                <div class="service-article__detail">@Html.Raw(service.DetailContent)</div>
+                            }
+                        </article>
+                    }
+                    @if (service.HasRegister)
+                    {
+                        @await Html.PartialAsync("_ServiceRegistration")
+                    }
+                </div>
+            </div>
+        }
+    }
+</main>
+@section Scripts {
+    <script src="~/js/home-media.js" asp-append-version="true" defer></script>
+    <script src="~/js/service-system.js" asp-append-version="true" defer></script>
+}

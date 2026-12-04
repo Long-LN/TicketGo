@@ -1,0 +1,165 @@
+@using Lib.Utils;
+@using CMS.Helpers
+@using System.Web
+
+@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+    var returnUrl = (string)ViewBag.returnUrl ?? "";
+}
+<div class="login-box">
+    <div class="card card-outline card-primary">
+        <div class="card-header text-center">
+            <img class="cms-login-logo" src="~/images/ticketgo-logo.png" asp-append-version="true" alt="TicketGO" width="224" height="40" />
+            <p  class="h1"><b>Đăng nhập</b></p>
+        </div>
+        <div class="card-body">
+            <p class="login-box-msg">Vui lòng đăng nhập để tiếp tục</p>
+            <div class="message-container">
+                @* Alert Success - Thiết kế gọn theo AdminLTE 3 *@
+                <div id="alert-success" class="alert alert-success alert-dismissible" style="display: none;">
+                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                    <i class="icon fas fa-check"></i> <span class="msg-content">Thành công!</span>
+                </div>
+
+                @* Alert Danger - Thiết kế gọn theo AdminLTE 3 *@
+                <div id="alert-danger" class="alert alert-danger alert-dismissible" style="display: none;">
+                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                    <i class="icon fas fa-ban"></i> <span id="ErrorLbl" class="msg-content">Có lỗi xảy ra</span>
+                </div>
+            </div>
+            <form id="loginForm" method="post">
+                <div class="form-group">
+                    <div class="input-group mb-3">
+                        <input id="Username" name="Username" type="text" class="form-control" placeholder="Username">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group mb-3">
+                        <input id="Password" name="Password" type="password" class="form-control" placeholder="Password">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-lock"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <button type="submit" id="btnLogin" class="btn btn-primary btn-block">
+                            <span class="spinner-border spinner-border-sm d-none mr-1" role="status" aria-hidden="true"></span>
+                            <span class="btn-text">Đăng nhập</span>
+                        </button>
+                    </div>
+                    <!-- /.col -->
+                </div>
+            </form>
+        </div>
+        <!-- /.card-body -->
+    </div>
+    <!-- /.card -->
+</div>
+<!-- /.login-box -->
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            const $loginForm = $('#loginForm');
+            const $alertSuccess = $("#alert-success");
+            const $alertDanger = $("#alert-danger");
+            const $btnLogin = $("#btnLogin");
+
+            $("#Username").focus();
+
+            // Cấu hình jQuery Validation theo chuẩn AdminLTE 3
+            $loginForm.validate({
+                rules: {
+                    Username: {
+                        required: true,
+                        minlength: 3
+                    },
+                    Password: {
+                        required: true,
+                        minlength: 6
+                    },
+                },
+                messages: {
+                    Username: {
+                        required: "Vui lòng nhập tài khoản",
+                        minlength: "Tài khoản phải ít nhất 3 ký tự"
+                    },
+                    Password: {
+                        required: "Vui lòng nhập mật khẩu",
+                        minlength: "Mật khẩu phải ít nhất 6 ký tự"
+                    }
+                },
+                errorElement: 'span',
+                errorPlacement: function (error, element) {
+                    error.addClass('invalid-feedback');
+                    element.closest('.form-group').append(error);
+                },
+                highlight: function (element, errorClass, validClass) {
+                    $(element).addClass('is-invalid');
+                    $(element).closest('.input-group').find('.input-group-text').addClass('text-danger border-danger');
+                },
+                unhighlight: function (element, errorClass, validClass) {
+                    $(element).removeClass('is-invalid').addClass('is-valid');
+                    $(element).closest('.input-group').find('.input-group-text').removeClass('text-danger border-danger').addClass('text-success border-success');
+                },
+                submitHandler: function (form) {
+                    SaveData();
+                }
+            });
+
+            function showAlert(element, message) {
+                element.find('span').text(message);
+                element.fadeIn("slow");
+                if (element.attr('id') === 'alert-danger') {
+                    setTimeout(() => element.fadeOut("slow"), 5000);
+                }
+            }
+
+            function SaveData() {
+                const param = {
+                    Username: $("#Username").val(),
+                    Password: $("#Password").val(),
+                };
+                $btnLogin.prop('disabled', true).find('.spinner-border').removeClass('d-none');
+                $alertDanger.hide();
+                $alertSuccess.hide();
+
+                const url = "@(IdentityHelper.RootUrl)Account/Login";
+                $.ajax({
+                    type: 'POST',
+                    url: url,
+                    data: param,
+                    success: function (data) {
+                        if (data.ResponseCode > 0) {
+                            showAlert($alertSuccess, "Đăng nhập thành công! Đang chuyển hướng...");
+                            setTimeout(function () {
+                                window.location.href = data.Extend;
+                            }, 1000);
+                        } else {
+                            $btnLogin.prop('disabled', false).find('.spinner-border').addClass('d-none');
+                            showAlert($alertDanger, data.Description || "Tên đăng nhập hoặc mật khẩu không đúng.");
+                            $("#Password").focus();
+                            $("#Password").removeClass('is-valid').addClass('is-invalid');
+                        }
+                    },
+                    error: function () {
+                        $btnLogin.prop('disabled', false).find('.spinner-border').addClass('d-none');
+                        showAlert($alertDanger, "Lỗi kết nối server.");
+                    }
+                });
+            }
+        });
+    </script>
+}
+
+
+

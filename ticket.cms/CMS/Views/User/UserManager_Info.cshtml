@@ -1,0 +1,242 @@
+@using Lib.Utils
+@using CMS.Helpers
+@model CMS.Models.ManageUserFormViewModel
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+    var statusText = Model.UserStatus == 1 ? "Đang hoạt động" : Model.UserStatus == -2 ? "Bị khóa" : "Không hoạt động";
+    var statusClass = Model.UserStatus == 1 ? "status-active" : Model.UserStatus == -2 ? "status-locked" : "status-inactive";
+    var genderText = Model.Gender == 0 ? "Nữ" : (Model.Gender == 2 || Model.Gender == 3) ? "Khác" : "Nam";
+    // Ưu tiên dùng LimitBadgeText từ SP, fallback về tính thủ công nếu rỗng
+    var limitText = !string.IsNullOrEmpty(Model.LimitBadgeText)
+        ? Model.LimitBadgeText
+        : (Model.MaxTicketPerOrder.HasValue && Model.MaxTicketPerOrder.Value > 0 ? Model.MaxTicketPerOrder.Value + " vé / lần mua" : "Không giới hạn");
+}
+
+<div id="MainContainer">
+    <!-- HEADER -->
+    <div class="page-heading">
+        <div>
+            <h2>THÔNG TIN KHÁCH HÀNG</h2>
+            <p>Xem hồ sơ chi tiết và lịch sử giao dịch gần nhất</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="@(Url.Root())User/UserManager" class="btn-tbl-action btn-tbl-cancel" style="padding: 7px 18px; font-size: 0.85rem; text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> QUAY LẠI
+            </a>
+            <a href="@(Url.Root())User/UserManager_Update?userId=@Model.UserId" class="btn-gold-sm" style="text-decoration: none;">
+                <i class="fas fa-edit"></i> CHỈNH SỬA
+            </a>
+        </div>
+    </div>
+
+    <!-- PROFILE CARD -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+
+        <!-- Thông tin cá nhân -->
+        <div class="filter-bar-card" style="flex-direction: column; align-items: flex-start; gap: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cms-border);">
+                <h5 style="margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fas fa-user-circle" style="margin-right: 6px;"></i> Thông tin cá nhân
+                </h5>
+                <span class="status-badge @statusClass">@statusText</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;">
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Họ và tên</div>
+                    <div style="font-size: 0.88rem; color: var(--cms-text); font-weight: 600;">@Model.Fullname</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Email</div>
+                    <div style="font-size: 0.88rem; color: var(--cms-text);">@Model.Email</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Số điện thoại</div>
+                    <div style="font-size: 0.88rem; color: var(--cms-gold-text); font-weight: 600;">@Model.Phone</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Giới tính</div>
+                    <div style="font-size: 0.88rem; color: var(--cms-text);">@genderText</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Ngày sinh</div>
+                    <div style="font-size: 0.88rem; color: var(--cms-text);">@(string.IsNullOrEmpty(Model.DoB) ? "â€”" : Model.DoB)</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Ngày tạo TK</div>
+                    <div style="font-size: 0.88rem; color: var(--cms-text);">@(Model.CreateAt.HasValue ? Model.CreateAt.Value.ToString("dd/MM/yyyy") : "â€”")</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê tài khoản -->
+        <div class="filter-bar-card" style="flex-direction: column; align-items: flex-start; gap: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cms-border);">
+                <h5 style="margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fas fa-chart-bar" style="margin-right: 6px;"></i> Thông tin tài khoản
+                </h5>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;">
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Trạng thái</div>
+                    <span class="status-badge @statusClass">@(string.IsNullOrEmpty(Model.StatusName) ? statusText : Model.StatusName)</span>
+                </div>
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Giới hạn mua vé</div>
+                    <div style="font-size: 0.88rem; color: @(Model.MaxTicketPerOrder.HasValue ? "var(--cms-gold-text)" : "var(--cms-muted)"); font-weight: 600;">
+                        @limitText
+                    </div>
+                </div>
+                <div style="grid-column: 1 / -1;">
+                    <div style="font-size: 0.72rem; color: var(--cms-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Số đơn hàng gần nhất</div>
+                    <div style="font-size: 1.4rem; font-weight: 700; color: var(--cms-gold-text);">@Model.RecentOrders.Count</div>
+                    <div style="font-size: 0.72rem; color: var(--cms-muted);">đơn được ghi nhận</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LỊCH SỬ ĐƠN HÀNG GẦN NHẤT -->
+    <div class="filter-bar-card" style="flex-direction: column; align-items: flex-start; gap: 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cms-border);">
+            <h5 style="margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase; letter-spacing: 0.5px;">
+                <i class="fas fa-history" style="margin-right: 6px;"></i> Lịch sử đơn hàng gần nhất (10 đơn)
+            </h5>
+        </div>
+
+        @if (!Model.RecentOrders.Any())
+        {
+            <div style="width: 100%; text-align: center; padding: 30px 0; color: var(--cms-muted); font-size: 0.85rem;">
+                <i class="fas fa-box-open" style="font-size: 2rem; margin-bottom: 10px; display: block; opacity: 0.4;"></i>
+                Khách hàng chưa có đơn hàng nào
+            </div>
+        }
+        else
+        {
+            <div style="width: 100%; overflow-x: auto;">
+                <table class="custom-admin-table" style="font-size: 0.82rem;">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">MÃ ĐƠN HÀNG</th>
+                            <th style="text-align: center;">THỜI GIAN ĐẶT</th>
+                            <th style="text-align: left;">SUẤT DIỄN</th>
+                            <th style="text-align: center;">GIỜ DIỄN</th>
+                            <th style="text-align: center;">SỐ LƯỢNG VÉ</th>
+                            <th style="text-align: right;">TỔNG TIỀN</th>
+                            <th style="text-align: center;">TRẠNG THÁI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            var orderStatusClass = order.Status?.ToLower() switch {
+                                "paid" or "success" => "status-active",
+                                "refunded" or "cancelled" => "status-locked",
+                                _ => "status-inactive"
+                            };
+                            <tr>
+                                <td>
+                                    <span style="font-family: monospace; font-weight: 600; color: var(--cms-gold-text); font-size: 0.8rem;">
+                                        @(string.IsNullOrEmpty(order.OrderCode) ? order.OrderId.ToString() : order.OrderCode)
+                                    </span>
+                                </td>
+                                <td style="text-align: center; color: var(--cms-muted); font-size: 0.78rem;">
+                                    @(order.OrderTime.HasValue ? order.OrderTime.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                </td>
+                                <td style="color: var(--cms-text);">@(string.IsNullOrEmpty(order.ShowName) ? "-" : order.ShowName)</td>
+                                <td style="text-align: center; color: var(--cms-muted); font-size: 0.78rem;">
+                                    @(order.ShowTime.HasValue ? order.ShowTime.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                </td>
+                                <td style="text-align: center;">@(order.TicketCount ?? 0)</td>
+                                <td style="text-align: right; font-weight: 600; color: var(--cms-gold-text);">
+                                    @(order.TotalAmount.HasValue ? order.TotalAmount.Value.ToString("#,##0") + " \u20AB" : "-")
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="status-badge @orderStatusClass" style="font-size: 0.72rem;">
+                                        @(string.IsNullOrEmpty(order.Status) ? "â€”" : order.Status)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+
+<!-- Modal Lịch Sử Đơn Hàng Phân Trang -->
+<div class="modal fade" id="orderHistoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="background-color: var(--cms-card); border: 1px solid var(--cms-border); border-radius: 8px;">
+            <div class="modal-header" style="border-bottom: 1px solid var(--cms-border); padding: 12px 20px;">
+                <h5 class="modal-title" style="color: var(--cms-gold-text); font-size: 1rem; font-weight: 700;">
+                    <i class="fas fa-history"></i> TOÀN BỘ LỊCH SỬ GIAO DỊCH
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.8rem;"></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <select id="orderHistoryStatusFilter" class="form-select form-select-sm" style="width: 200px; background-color: var(--cms-bg); color: var(--cms-text); border-color: var(--cms-border);" onchange="loadOrderHistoryPage(1)">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="PAID">Đã thanh toán (PAID)</option>
+                        <option value="HOLD">Đang giữ chỗ (HOLD)</option>
+                        <option value="CANCELLED">Đã hủy (CANCELLED)</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-primary" style="background-color: var(--cms-gold-text); border: none;" onclick="loadOrderHistoryPage(1)"><i class="fas fa-filter"></i> Lọc</button>
+                </div>
+                <div id="orderHistoryContainer">
+                    <div style="text-align: center; padding: 40px; color: var(--cms-muted);">
+                        <div class="spinner-border text-primary" role="status" style="color: var(--cms-gold) !important;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var currentUserId = @Model.UserId;
+
+        function openOrderHistoryModal(userId) {
+            currentUserId = userId;
+            var myModal = new bootstrap.Modal(document.getElementById("orderHistoryModal"));
+            myModal.show();
+            
+            // Đặt lại filter
+            document.getElementById("orderHistoryStatusFilter").value = "";
+            loadOrderHistoryPage(1);
+        }
+
+        function loadOrderHistoryPage(pageIndex) {
+            var status = document.getElementById("orderHistoryStatusFilter").value;
+            var container = document.getElementById("orderHistoryContainer");
+            
+            container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--cms-muted);"><div class="spinner-border text-primary" role="status" style="color: var(--cms-gold) !important;"><span class="visually-hidden">Loading...</span></div></div>`;
+
+            $.ajax({
+                url: "@Url.Action("UserManager_OrderHistoryPartial", "User")",
+                type: "GET",
+                data: {
+                    userId: currentUserId,
+                    status: status,
+                    pageIndex: pageIndex
+                },
+                success: function (res) {
+                    container.innerHTML = res;
+                },
+                error: function () {
+                    container.innerHTML = `<div class="alert alert-danger" style="margin: 0;">Lỗi tải dữ liệu. Vui lòng thử lại.</div>`;
+                }
+            });
+        }
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user/user-manager.css" asp-append-version="true" />
+}
+

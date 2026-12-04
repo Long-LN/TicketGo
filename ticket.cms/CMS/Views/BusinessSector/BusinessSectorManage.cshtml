@@ -1,0 +1,61 @@
+@using CMS.Helpers
+@{
+    ViewData["Title"] = "Quản lý lĩnh vực hoạt động";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/system-manage/business-sector-manage.css" asp-append-version="true" />
+}
+<div id="business-sector-page" class="container-fluid sector-page"
+     data-success-code="@Lib.Utils.Enum.EResponseCode.SUCCESS.Id"
+     data-api="@Url.Content("~/BusinessSector/")" data-upload="@Url.Action("Upload", "ContentMedia")"
+
+     data-update="@IdentityHelper.Permission.IsUpdate.ToString().ToLowerInvariant()"
+     data-delete="@IdentityHelper.Permission.IsDelete.ToString().ToLowerInvariant()">
+    @Html.AntiForgeryToken()
+    <div class="sector-heading">
+        <div>
+            <h1>Quản lý lĩnh vực hoạt động</h1>
+            <p>Quản lý các khối Lĩnh vực hoạt động hiển thị tại mục Về chúng tôi và Trang chủ hệ thống</p>
+        </div>
+        @if (IdentityHelper.Permission.IsInsert)
+        {
+            <button type="button" class="btn btn-primary sector-add" id="sector-add"><i class="fas fa-plus" aria-hidden="true"></i> Thêm lĩnh vực mới</button>
+        }
+    </div>
+    <div id="sector-notice" role="status" aria-live="polite"></div>
+    <div class="table-responsive sector-table-wrap"><table class="table table-hover mb-0 sector-table">
+            <caption class="sr-only">Danh sách lĩnh vực hoạt động</caption>
+            <thead><tr><th scope="col">STT</th><th scope="col">VỊ TRÍ</th><th scope="col">ẢNH ĐẠI DIỆN</th><th scope="col">TIÊU ĐỀ</th><th scope="col">NỘI DUNG</th><th scope="col">LINK CTA (XEM CHI TIẾT)</th><th scope="col">NGÀY TẠO</th><th scope="col">NGƯỜI TẠO</th><th scope="col">CHỨC NĂNG</th></tr></thead>
+            <tbody id="sector-rows"><tr><td colspan="9" class="sector-empty">Chưa có dữ liệu lĩnh vực hoạt động.</td></tr></tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span id="sector-count" aria-live="polite"></span>
+        <div><button id="sector-prev" type="button" class="btn btn-default btn-sm" disabled>Trang trước</button>
+            <span id="sector-page-number" class="mx-2"></span>
+            <button id="sector-next" type="button" class="btn btn-default btn-sm" disabled>Trang sau</button></div>
+    </div>
+</div>
+<div class="modal fade" id="sector-modal" tabindex="-1" aria-labelledby="sector-modal-title" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-scrollable"><form id="sector-form" class="modal-content">
+        <div class="modal-header"><h2 id="sector-modal-title" class="modal-title"><i class="fas fa-shapes" aria-hidden="true"></i> <span id="sector-modal-title-text">Thêm mới lĩnh vực hoạt động</span></h2><button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button></div>
+        <div class="modal-body">
+            <div id="sector-form-error" class="alert alert-danger d-none" role="alert"></div>
+            <input name="SectorId" type="hidden" value="0" />
+            <input id="sector-icon" name="Icon" type="hidden" />
+            <div class="form-group"><label for="sector-position">Chọn vị trí (thứ tự hiển thị) <span aria-hidden="true">*</span></label><input id="sector-position" name="Position" type="number" min="1" max="10" step="1" value="1" class="form-control sector-position" required /></div>
+            <div class="form-group"><label for="sector-title">Tiêu đề <span aria-hidden="true">*</span></label><input id="sector-title" name="Title" class="form-control" maxlength="100" required placeholder="VD: Biểu Diễn Sân Khấu Chuyên Nghiệp" /></div>
+            <div class="form-group"><label for="sector-description">Nội dung <span aria-hidden="true">*</span></label><textarea id="sector-description" name="Description" class="form-control sector-description" rows="3" maxlength="10000" required placeholder="Nhập nội dung mô tả chi tiết lĩnh vực hoạt động..."></textarea></div>
+            <div class="form-group"><label for="sector-link">Link URL (link bài viết xem chi tiết) <span aria-hidden="true">*</span></label><input id="sector-link" name="LinkCta" class="form-control" maxlength="500" type="text" required placeholder="VD: https://localhost/linh-vuc/bieu-dien-nghe-thuat" /></div>
+            <div class="form-group sector-image-group"><label for="sector-file">Tải lên ảnh đại diện <span aria-hidden="true">*</span></label><div class="sector-upload-row"><button id="sector-upload" type="button" class="btn sector-upload"><i class="fas fa-upload" aria-hidden="true"></i> Tải ảnh đại diện</button><span id="sector-file-name" aria-live="polite">Chưa chọn file nào</span></div>
+                <input id="sector-file" type="file" accept=".jpg,.jpeg,.png" class="sr-only" tabindex="-1" aria-label="Chọn ảnh đại diện" />
+                <img id="sector-preview" class="sector-preview d-none" alt="Ảnh đại diện đã chọn" />
+            </div>
+        </div>
+        <div class="modal-footer sector-modal-actions"><button type="button" class="btn btn-default" data-dismiss="modal">Hủy bỏ</button><button id="sector-save" type="submit" class="btn btn-primary">Lưu lĩnh vực</button></div>
+    </form></div>
+</div>
+@section Scripts {
+    <script src="~/js/system-manage/content-media-uploads.js" asp-append-version="true"></script>
+    <script src="~/js/system-manage/business-sector-manage.js" asp-append-version="true"></script>
+}

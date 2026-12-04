@@ -1,0 +1,25 @@
+'use strict';
+module.exports = async ({ send, evaluate, waitFor, check, report, run, orderId, ticketId }) => {
+    if (!Number.isSafeInteger(orderId) || orderId <= 0 || !Number.isSafeInteger(ticketId) || ticketId <= 0) throw new Error('Owned order/ticket IDs required.');
+    await send('Page.navigate', { url: 'http://localhost:5610/Ticket/TicketManager' });
+    await waitFor("!!document.querySelector('[data-local-ticket-samples]') && !!window.jQuery && !!document.querySelector('#ticketListContainer table')", 'Ticket list unavailable');
+    await evaluate(`$('#txtKeyword').val(${JSON.stringify(run)}); ticketLoadList(1)`);
+    await waitFor(`!!document.querySelector('#ticketListContainer a[href$="orderId=${orderId}"]')`, 'Owned order missing from list');
+    check(await evaluate(`$('#ticketListContainer').text().includes(${JSON.stringify(run)})`), 'Filtered list shows owned fixture order');
+    await evaluate(`document.querySelector('#ticketListContainer a[href$="orderId=${orderId}"]').click()`);
+    await waitFor(`!!document.querySelector('[data-ticket-id="${ticketId}"] svg') && !!document.querySelector('#tab-seat-link')`, 'Ticket QR SVG unavailable');
+    await evaluate("document.querySelector('#tab-seat-link').click()");
+    check(await evaluate(`document.querySelectorAll('.js-ticket-revoke').length===1 && document.querySelectorAll('.ticket-qr svg').length===1 && document.querySelectorAll('[data-ticket-qr]').length===0`), 'Only valid unchecked ticket has QR and revoke action; QR payload attribute removed');
+    await evaluate(`document.querySelector('.js-ticket-revoke[data-ticket-id="${ticketId}"]').click(); document.querySelector('.js-ticket-revoke[data-ticket-id="${ticketId}"]').click()`);
+    await waitFor("!!document.querySelector('.swal2-input')", 'Operational reason prompt unavailable');
+    await evaluate("document.querySelector('.swal2-confirm').click()");
+    await waitFor("!!document.querySelector('.swal2-validation-message') && getComputedStyle(document.querySelector('.swal2-validation-message')).display!=='none'", 'Empty reason validation unavailable');
+    check(!report.writes['/Ticket/RevokeTicketLocal'], 'Empty reason sends no write');
+    await evaluate(`document.querySelector('.swal2-input').value=${JSON.stringify(run + '-browser-revoke')}; document.querySelector('.swal2-confirm').click(); document.querySelector('.swal2-confirm').click()`);
+    await waitFor(`document.readyState==='complete' && !document.querySelector('.js-ticket-revoke') && !!document.querySelector('[data-ticket-id="${ticketId}"]') && !document.querySelector('.ticket-qr svg') && !document.querySelector('.swal2-container')`, 'Revocation did not reload persisted detail');
+    check(report.writes['/Ticket/RevokeTicketLocal'] === 1, 'Repeated confirmation sends exactly one real revocation');
+    check(await evaluate(`document.querySelector('[data-ticket-id="${ticketId}"]').parentElement.textContent.includes('REVOKE')`), 'Persisted latest operational action is displayed');
+    await send('Page.reload');
+    await waitFor(`document.readyState==='complete' && !!document.querySelector('[data-ticket-id="${ticketId}"]') && !document.querySelector('.js-ticket-revoke') && !document.querySelector('.ticket-qr svg')`, 'Fresh reload lost revoked state');
+    check(true, 'Fresh reload keeps revoked QR hidden and checked ticket protected');
+};

@@ -1,0 +1,149 @@
+.show-list-table .show-image-column {
+    width: 62px;
+    text-align: center;
+}
+.show-list-table .show-list-image {
+    display: block;
+    width: 48px;
+    height: 60px;
+    margin-inline: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    background: var(--cms-surface);
+}
+.show-list-table .show-list-name {
+    color: var(--cms-gold-text);
+    font-size: .88rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+.show-list-table .show-list-code {
+    color: var(--cms-muted);
+    font-size: .75rem;
+    line-height: 1.4;
+}
+
+/* Show status colors. */
+.show-status-pill {
+    --show-status-rgb: 148, 163, 184;
+    --show-status-text: #94a3b8;
+}
+.show-status-pill[data-show-status="READY"] {
+    --show-status-rgb: 99, 102, 241;
+    --show-status-text: #818cf8;
+}
+.show-status-pill[data-show-status="CLOSED"] {
+    --show-status-rgb: 239, 68, 68;
+    --show-status-text: #ef4444;
+}
+.show-status-control {
+    position: relative;
+    width: 128px;
+    margin-inline: auto;
+}
+body .show-status-control .select2-container .select2-selection.show-status-pill,
+body .custom-color-dropdown-status-show .show-status-pill {
+    background: rgba(var(--show-status-rgb), .2);
+    color: var(--show-status-text);
+    border: 1px solid rgba(var(--show-status-rgb), .3);
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 700;
+    text-align: center;
+}
+body .show-status-control .select2-container .select2-selection--single {
+    height: 27px !important;
+    min-height: 27px;
+    padding: 0;
+}
+body .show-status-control .select2-container .select2-selection--single .select2-selection__rendered {
+    color: inherit;
+    margin: 0;
+    line-height: 25px;
+    padding: 0 25px 0 12px;
+}
+body .show-status-control .select2-container .select2-selection--single .select2-selection__arrow {
+    right: 5px;
+    color: inherit;
+}
+body .show-status-control .select2-container .select2-selection--single .select2-selection__arrow b {
+    border-color: currentColor transparent transparent;
+}
+body .show-status-control .select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent currentColor;
+}
+body .show-status-control .select2-container--focus .select2-selection,
+body .show-status-control .select2-container--open .select2-selection {
+    box-shadow: 0 0 0 3px rgba(var(--show-status-rgb), .15);
+}
+body .custom-color-dropdown-status-show .select2-results__option {
+    padding: 5px 8px;
+    background: var(--cms-card);
+}
+body .custom-color-dropdown-status-show .show-status-pill {
+    display: block;
+    padding: 4px 12px;
+    line-height: 18px;
+}
+body .custom-color-dropdown-status-show .select2-results__option--highlighted,
+body .custom-color-dropdown-status-show .select2-results__option[aria-selected="true"] {
+    background: var(--cms-hover);
+}
+body .custom-color-dropdown-status-show .select2-results__option--highlighted .show-status-pill {
+    border-color: var(--show-status-text);
+}
+.custom-color-dropdown-status-show .select2-results > .select2-results__options {
+    max-height: 400px;
+}
+
+/* Schedule counts use the reference's gray / green status colors. */
+.show-schedule-column {
+    text-align: center;
+    white-space: nowrap;
+}
+.show-schedule-count {
+    --show-schedule-empty: #94a3b8;
+    --show-schedule-present: #10b981;
+    color: var(--show-schedule-empty);
+    font-weight: 700;
+}
+.show-schedule-count.has-schedules {
+    color: var(--show-schedule-present);
+}
+body.dark-mode .show-schedule-count {
+    --show-schedule-empty: #a6b2c3;
+    --show-schedule-present: #34d399;
+}
+
+/* Keep lifecycle labels and row actions readable within their cells. */
+.show-list-table { margin-bottom: 0; min-width: 940px; table-layout: fixed; }
+body .show-manager .show-list-table th, body .show-manager .show-list-table td { vertical-align: middle; padding: 10px 6px; overflow-wrap: break-word; word-break: normal; }
+body .show-manager .show-list-table th { text-align: center; }
+/* Explicit allocations keep Show name from absorbing all remaining width. */
+.show-list-table th:first-child { width: 40px; text-align: center; white-space: nowrap; }
+/* Override AdminLTE's 24px first-cell inset within this compact table only. */
+body .show-manager .card-body.p-0 .show-list-table :is(th, td):first-child { padding-left: 6px; }
+body .show-manager .show-list-table th.show-image-column { text-align: center; }
+.show-list-table th:nth-child(3) { width: 142px; }
+.show-list-table th:nth-child(4) { width: 104px; }
+.show-list-table :is(th, td):nth-child(4) { text-align: center; }
+.show-list-table .show-list-category { display: block; line-height: 1.35; }
+.show-list-table th:nth-child(5) { width: 92px; }
+.show-list-table td:first-child { text-align: center; }
+.show-list-table th:nth-child(6) { width: 148px; text-align: center; }
+.show-list-table th:nth-child(7) { width: 56px; }
+.show-list-table th:nth-child(8) { width: 138px; }
+.show-list-table th:last-child { width: 166px; }
+.show-list-table .show-schedule-column { white-space: normal; }
+.show-list-table .show-schedule-count { white-space: normal; word-break: normal; overflow-wrap: normal; }
+.show-list-table .show-image-placeholder { color: var(--cms-muted); }
+.show-list-table .show-performance-time { text-align: center; }
+.show-list-table .show-performance-range { display: inline-grid; grid-auto-flow: row; align-items: center; gap: 0; line-height: 1.25; font-size: .8rem; }
+.show-list-table .show-performance-range > span { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+.show-list-table .show-time-separator { text-align: center; }
+body .show-manager .show-list-table td.action-btns { white-space: normal; }
+.show-list-table .show-row-actions { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.show-list-table td.action-btns .cms-table-action { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 4px; width: 48px !important; min-width: 0; height: 28px !important; padding: 3px 4px; margin: 0; overflow: visible; }
+body .show-status-control .select2-container .select2-selection--single { height: 32px !important; min-height: 32px; }
+body .show-status-control .select2-container .select2-selection--single .select2-selection__rendered { line-height: 30px; text-overflow: clip; }

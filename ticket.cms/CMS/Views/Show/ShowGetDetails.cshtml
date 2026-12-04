@@ -1,0 +1,441 @@
+@using CMS.Helpers
+@using CMS.Models
+@using Model.Admin.Enums
+@using static APIClient.Ticket.Admin.Models.ClientResponse.TicketAPIsAdmin
+@model ShowDto
+@{
+    var readOnlyMode = (bool)ViewBag.Readonly;
+    var disabledMode = (bool)ViewBag.Readonly;
+    var editMode = !(bool)ViewBag.Readonly;
+    var listStatus = EStatusShow.GetAll();
+    var currentStatus = string.IsNullOrEmpty(Model.Status) ? null : EStatusShow.GetById(Model.Status);
+    var coreValues = ShowContent.Read<ShowCoreValue>(Model.CoreValuesJson);
+    var roles = ShowContent.Read<ShowRole>(Model.RolesJson);
+    var categories = (List<CategoryDto>)ViewBag.Categories;
+    var legacyCategoryIds = (Model.CategoryIdsJson ?? new List<int>()).Except(categories.Select(category => category.CategoryID)).ToList();
+}
+<form id="showForm" method="post" data-readonly="@readOnlyMode.ToString().ToLowerInvariant()" novalidate>
+    <div class="modal-header border-0">
+        <h5 class="modal-title font-weight-bold" id="modalTitle">Thêm Show Diễn Mới</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body px-4 bg-light">
+        <input type="hidden" asp-for="ShowID">
+        <input type="hidden" name="DetailsSubmitted" value="true">
+        <input type="hidden" id="CategoriesChanged" name="CategoriesChanged" value="false">
+        <input type="hidden" id="CoreValuesChanged" name="CoreValuesChanged" value="false">
+        <input type="hidden" id="RolesChanged" name="RolesChanged" value="false">
+        <input type="hidden" id="GalleryChanged" name="GalleryChanged" value="false">
+
+
+
+        <div class="card shadow-none border mb-3">
+            <div class="card-header">
+                <h3 class="card-title">Thông tin chung</h3>
+                
+                
+                <div class="show-form-actions">
+                    @if (readOnlyMode && IdentityHelper.Permission.IsUpdate)
+                    {
+                        <button type="button" class="form-control btn btn-primary mb-2" onclick="editShow(@Model.ShowID, false)"><i class="fas fa-edit"></i> Chỉnh sửa</button>
+                    }
+                    @if (Model.ShowID > 0 || readOnlyMode)
+                    {
+                        <span class="show-status-label">Trạng thái hiện tại</span>
+                        <span id="showCurrentStatus" class="show-current-status show-status-pill" data-show-status="@Model.Status">@(currentStatus?.Name ?? $"Trạng thái đã lưu: {Model.Status}")</span>
+                    }
+                    else
+                    {
+                        <span class="show-status-label">Trạng thái show</span>
+                        <span class="show-current-status show-status-pill" data-show-status="DRAFT">@EStatusShow.DRAFT.Name</span>
+                    }
+                    @if (editMode && Model.ShowID > 0 && currentStatus != null)
+                    {
+                        <label for="Status">Chuyển trạng thái</label>
+                        <select id="Status" aria-label="Chuyển trạng thái" class="form-control" data-status-mode="edit" data-id-show="@Model.ShowID" data-current-status="@Model.Status">
+                            <option value="" selected>Chọn trạng thái mới</option>
+                            @foreach (var status in listStatus)
+                            {
+                                <!option value="@status.Id" @(!EStatusShow.CanChangeStatus(Model.Status, status.Id) || status.Id == Model.Status ? "disabled" : "")>@status.Name</!option>
+                            }
+                        </select>
+                    }
+                    <input type="hidden" id="SavedStatus" name="Status" value="@Model.Status" />
+                    @if (currentStatus == null)
+                    {
+                        <small class="text-warning">Trạng thái đã lưu chưa thuộc quy trình hiện tại. Cần xác nhận dữ liệu trước khi chuyển trạng thái.</small>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="ShowCode">Mã show</label>
+                        <input type="text" class="form-control" placeholder="VD: 2025-102" asp-for="ShowCode" readonly="@readOnlyMode">
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="ShowName">Tên show <span class="required-star">*</span></label>
+                        <input type="text" class="form-control" placeholder="Nhập tên chương trình" asp-for="ShowName" required maxlength="150" readonly="@readOnlyMode">
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="SubTitle">Tiêu đề phụ</label>
+                        <input class="form-control" asp-for="SubTitle" readonly="@readOnlyMode" />
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="Producer">Đơn vị sản xuất</label>
+                        <input class="form-control" asp-for="Producer" readonly="@readOnlyMode" />
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="SuitableVenue">Không gian phù hợp</label>
+                        <input class="form-control" asp-for="SuitableVenue" readonly="@readOnlyMode" />
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="WorkOrigin">Nguồn gốc tác phẩm</label>
+                        <input class="form-control" asp-for="WorkOrigin" readonly="@readOnlyMode" />
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="CategoryIdsJson">Thể loại <span class="required-star">*</span></label>
+                        <select class="form-control select2" multiple="multiple" data-placeholder="Chọn thể loại" asp-for="CategoryIdsJson" disabled="@disabledMode">
+                            @foreach (var cat in categories)
+                            {
+                                <option value="@cat.CategoryID">@cat.CategoryName</option>
+                            }
+                        </select>
+                        @if (legacyCategoryIds.Count > 0)
+                        {
+                            <div class="alert alert-warning mt-2" id="showLegacyCategories" role="status">
+                                Thể loại đã lưu ngoài danh mục hiện tại: ID @string.Join(", ID ", legacyCategoryIds).
+                                @if (editMode)
+                                {
+                                    <span>Giữ nguyên nếu không đổi lựa chọn. Thay đổi thể loại sẽ thay thế toàn bộ liên kết cũ bằng các thể loại đang chọn.</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="Audience">Đối tượng</label>
+                        <input class="form-control" asp-for="Audience" maxlength="100" readonly="@readOnlyMode" />
+                    </div>
+                    @if (readOnlyMode)
+                    {
+                        <div class="col-md-6 form-group">
+                            <label>Đạo diễn / Biên kịch</label>
+                            <p class="form-control-plaintext">@Model.Director</p>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label>Nghệ sĩ</label>
+                            <p class="form-control-plaintext">@Model.Performers</p>
+                        </div>
+                    }
+                    <div class="col-md-12 form-group">
+                        <label for="ShortDescription">Mô tả ngắn</label>
+                        <textarea class="form-control" rows="2" asp-for="ShortDescription" readonly="@readOnlyMode"></textarea>
+                    </div>
+                    <div class="col-md-12 form-group">
+                        <label for="Description">Nội dung chi tiết</label>
+                            @if (editMode)
+                            {
+                                <textarea class="form-control" id="Description" name="Description" data-text-only="true">@Lib.Utils.ContentSecurity.SanitizeHtml(Model.Description, allowImages: false)</textarea>
+                            }
+                            else
+                            {
+                                <div class="card card-body">@Html.Raw(Lib.Utils.ContentSecurity.SanitizeHtml(Model.Description, allowImages: false))</div>
+                            }
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-none border mb-3" data-show-content="CoreValues">
+            <div class="card-header"><div><h3 class="card-title">PHẦN GIÁ TRỊ DÀNH CHO TRẺ EM / GIÁ TRỊ CỐT LÕI</h3><small class="text-muted">Nhập danh sách giá trị ý nghĩa và chọn bộ icon có sẵn tương ứng</small></div>@if (editMode) { <button type="button" class="btn btn-sm btn-outline-primary add-content-row"><i class="fas fa-plus" aria-hidden="true"></i> Chọn thêm giá trị</button> }</div>
+            <div class="card-body">
+                @if (coreValues == null)
+                {
+                    <p class="alert alert-warning">JSON đã lưu không đúng định dạng. Giữ nguyên khi lưu; thêm dòng mới để thay thế nội dung này.</p>
+                }
+                <div class="content-rows">
+                    @for (var i = 0; i < (coreValues?.Count ?? 0); i++)
+                    {
+                        <div class="content-row border rounded p-2 mb-2">
+                            <input type="hidden" name="CoreValues.Index" value="@i" />
+                            <label>Nội dung<input class="form-control" name="CoreValues[@i].Text" value="@(coreValues![i].Text)" readonly="@readOnlyMode" /></label>
+                            <div class="show-icon-field"><span>Biểu tượng</span><input type="hidden" data-icon name="CoreValues[@i].Icon" value="@(coreValues![i].Icon)" /></div>
+                            @if (editMode)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-content-row" title="Xóa giá trị này" aria-label="Xóa giá trị này"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                            }
+                        </div>
+                    }
+                </div>
+                @if (editMode)
+                {
+                    <template>
+                        <div class="content-row border rounded p-2 mb-2">
+                            <input type="hidden" data-index />
+                            <label>Nội dung<input class="form-control" data-field="Text" /></label>
+                            <div class="show-icon-field"><span>Biểu tượng</span><input type="hidden" data-icon data-field="Icon" /></div>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-content-row" title="Xóa giá trị này" aria-label="Xóa giá trị này"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                        </div>
+                    </template>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-none border mb-3" data-show-content="Roles">
+            <div class="card-header"><div><h3 class="card-title">VAI TRÒ TRONG SHOW DIỄN / ĐỘI NGŨ CHẾ TÁC &amp; BIỂU DIỄN</h3><small class="text-muted">Thêm, sửa, xóa nhiều vai trò (chọn icon, nhập tên vai trò, nhập nội dung vai trò)</small></div>@if (editMode) { <button type="button" class="btn btn-sm btn-outline-primary add-content-row"><i class="fas fa-plus" aria-hidden="true"></i> Thêm vai trò</button> }</div>
+            <div class="card-body">
+                @if (roles == null)
+                {
+                    <p class="alert alert-warning">JSON đã lưu không đúng định dạng. Giữ nguyên khi lưu; thêm dòng mới để thay thế nội dung này.</p>
+                }
+                <div class="content-rows">
+                    @for (var i = 0; i < (roles?.Count ?? 0); i++)
+                    {
+                        <div class="content-row border rounded p-2 mb-2">
+                            <input type="hidden" name="Roles.Index" value="@i" />
+                            <div class="show-icon-field"><span>Biểu tượng</span><input type="hidden" data-icon name="Roles[@i].Icon" value="@(roles![i].Icon)" /></div>
+                            @if (readOnlyMode)
+                            {
+                                <div class="show-role-readonly"><span>Tiêu đề</span><p>@(roles![i].Title)</p></div>
+                                <div class="show-role-readonly"><span>Nội dung</span><p>@(roles![i].Content)</p></div>
+                            }
+                            else
+                            {
+                                <label>Tiêu đề<input class="form-control" name="Roles[@i].Title" value="@(roles![i].Title)" /></label>
+                                <label>Nội dung<textarea class="form-control" rows="1" name="Roles[@i].Content">@(roles![i].Content)</textarea></label>
+                            }
+                            @if (editMode)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-content-row" title="Xóa vai trò này" aria-label="Xóa vai trò này"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                            }
+                        </div>
+                    }
+                </div>
+                @if (editMode)
+                {
+                    <template>
+                        <div class="content-row border rounded p-2 mb-2">
+                            <input type="hidden" data-index />
+                            <div class="show-icon-field"><span>Biểu tượng</span><input type="hidden" data-icon data-field="Icon" /></div>
+                            <label>Tiêu đề<input class="form-control" data-field="Title" /></label>
+                            <label>Nội dung<textarea class="form-control" rows="1" data-field="Content"></textarea></label>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-content-row" title="Xóa vai trò này" aria-label="Xóa vai trò này"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                        </div>
+                    </template>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-none border">
+            <div class="card-header">
+                <h3 class="card-title">Media</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 show-media-area">
+                        <h4>Ảnh đại diện</h4>
+                        <p class="text-muted">Ảnh đại diện cho show • 3:4 hoặc 1:1 • Không bắt buộc • JPG, JPEG, PNG, WebP tĩnh; tối đa 20 MiB mỗi ảnh.</p>
+                        @if (editMode)
+                        {
+                            <label for="AvatarImage">Chọn ảnh đại diện</label>
+                            <input type="file" class="form-control-file" id="AvatarImage" accept=".jpg,.jpeg,.png,.webp" name="AvatarImage">
+                        }
+                        <input type="hidden" asp-for="AvatarUrl">
+                        <div id="avatarPreview" class="show-single-preview">
+                            @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                            {
+                                <img class="media-preview-img" src="@Model.AvatarUrl" alt="Ảnh đại diện @Model.ShowName" />
+                            }
+                        </div>
+                        <p id="avatarError" class="show-media-error" role="status"></p>
+                    </div>
+                    <div class="col-md-6 show-media-area">
+                        <h4>Poster</h4>
+                        <p class="text-muted">Ảnh quảng bá ngang • 16:9 • Không bắt buộc • JPG, JPEG, PNG, WebP tĩnh; tối đa 20 MiB mỗi ảnh.</p>
+                        @if (editMode)
+                        {
+                            <label for="PosterImage">Chọn Poster</label>
+                            <input type="file" class="form-control-file" id="PosterImage" accept=".jpg,.jpeg,.png,.webp" name="PosterImage">
+                        }
+                        <div id="posterPreview" class="show-single-preview show-poster-preview">
+                            @if (!string.IsNullOrEmpty(Model.PosterUrl))
+                            {
+                                <img class="media-preview-img" src="@Model.PosterUrl" alt="Poster @Model.ShowName" />
+                            }
+                        </div>
+                        <p id="posterError" class="show-media-error" role="status"></p>
+                    </div>
+                    <div class="col-md-12 show-media-area show-gallery-area">
+                        <h4>Thư viện ảnh</h4>
+                        @if (editMode)
+                        {
+                            <label for="PostersImage">Thêm ảnh vào thư viện</label>
+                            <input type="file" class="form-control-file" id="PostersImage" accept=".jpg,.jpeg,.png,.webp" name="PostersImage" multiple>
+                            <small class="d-block text-muted">Có thể chọn nhiều lần. JPG, JPEG, PNG, WebP tĩnh; tối đa 20 MiB mỗi ảnh.</small>
+                        }
+                        <div id="preview" class="show-gallery-preview">
+                            @if (Model.GalleryUrlsJson != null)
+                            {
+                                @foreach (var img in Model.GalleryUrlsJson)
+                                {
+                                    <div class="img-wrapper" data-gallery-url="@img">
+                                        <img src="@img" class="img-preview" alt="Ảnh thư viện @Model.ShowName" />
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <p id="galleryError" class="show-media-error" role="status"></p>
+                    </div>
+                    <div class="col-md-6 mt-3">
+                        <label for="m_trailer">Link trailer</label>
+                        <input type="text" id="m_trailer" class="form-control" placeholder="https://youtube.com/..." asp-for="TrailerUrl" readonly="@readOnlyMode">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal-footer modal-footer-custom justify-content-end">
+        @if (editMode)
+        {
+            <button type="submit" id="btnSaveShow" class="btn btn-primary" style="min-width: 120px;">
+                <i class="fas fa-save mr-1"></i> Lưu lại
+            </button>
+        }
+        <button type="button" class="btn btn-light border" data-dismiss="modal" style="min-width: 120px;">
+            @(editMode ? "Hủy bỏ" : "Đóng")
+        </button>
+    </div>
+</form>
+
+<script>
+    $(document).ready(function () {
+        initShowContent(document.getElementById("showForm"));
+        initShowMedia(document.getElementById("showForm"));
+        $('#Description').summernote({ 
+            height: 200,
+            disableDragAndDrop: true,
+            toolbar: [
+                ['style', ['style']], ['font', ['bold', 'underline', 'clear']],
+                ['fontname', ['fontname']], ['color', ['color']],
+                ['para', ['ul', 'ol', 'paragraph']], ['table', ['table']],
+                ['insert', ['link']], ['view', ['fullscreen', 'help']]
+            ]
+        });
+
+        // Khắc phục lỗi mất cuộn của modal cha khi đóng dialog của summernote
+        $(document).off('hidden.bs.modal', '.note-modal').on('hidden.bs.modal', '.note-modal', function () {
+            if ($('body .modal').hasClass('show') || $('body .modal').is(':visible')) {
+                $('body').addClass('modal-open');
+            }
+        });
+
+        $('#CategoryIdsJson').select2();
+        $('#CategoryIdsJson').on('change', function () {
+            $('#CategoriesChanged').val('true');
+        });
+        
+
+        initShowStatusControl(document.getElementById('Status'));
+
+        $("#showForm").validate({
+            ignore: ':hidden:not(#CategoryIdsJson)',
+            rules: {
+                CategoryIdsJson: { required: function () {
+                    return !document.getElementById('showLegacyCategories') || $('#CategoriesChanged').val() === 'true';
+                } },
+                ShowName: { required: true, maxlength: 150, normalizer: function (value) { return $.trim(value); } },
+                Audience: { maxlength: 100 }
+            },
+            messages: {
+                ShowName: { required: 'Vui lòng nhập tên show.', maxlength: 'Tên show không được vượt quá 150 ký tự.' },
+                CategoryIdsJson: { required: 'Vui lòng chọn ít nhất một thể loại.' },
+                Audience: { maxlength: 'Đối tượng không được vượt quá 100 ký tự.' }
+            },
+            errorElement: 'span',
+            errorPlacement: function (error, element) {
+                error.addClass('invalid-feedback');
+                element.closest('.form-group').append(error);
+            },
+            highlight: function (element) {
+                $(element).addClass('is-invalid');
+            },
+            unhighlight: function (element) {
+                $(element).removeClass('is-invalid');
+            },
+            submitHandler: function(form) {
+                handleSave();
+                return false;
+            }
+        });
+
+    });
+
+    function handleSave() {
+        if (showEditorRequest || showModalClosing) return;
+        var $form = $("#showForm")[0];
+        if (!$form || $form.dataset.readonly === 'true' || $form.dataset.statusPending === 'true' || $form.dataset.saving === 'true') return;
+        const ownsEditor = () => $form.isConnected && document.getElementById('showForm') === $form;
+        var $submitBtn = $($form).find('#btnSaveShow');
+        var $status = $($form).find('#Status');
+        var statusDisabled = $status.prop('disabled');
+        $form.dataset.saving = 'true';
+        $submitBtn.loading();
+        $status.prop('disabled', true);
+        var formData = new FormData($form);
+        $form.showMedia.write(formData);
+        $.ajax({
+            url: UrlRoot + 'Show/' + (Number(formData.get('ShowID')) > 0 ? 'UpdateShow' : 'InsertShow'),
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                if (!ownsEditor()) return;
+
+                if (response.ResponseCode > 0) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công!',
+                        text: 'Đã lưu thông tin Show diễn thành công!',
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                    GetList(Number(formData.get('ShowID')) === 0 ? 1 : undefined);
+                    $("#showModal").modal("hide");
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Thất bại!',
+                        text: response.Description || 'Có lỗi xảy ra khi lưu dữ liệu.',
+                        confirmButtonText: 'Thử lại'
+                    });
+                }
+            },
+            error: function (xhr, status, error) {
+                if (!ownsEditor()) return;
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi hệ thống!',
+                    text: 'Không thể kết nối tới máy chủ. Mã lỗi: ' + xhr.status,
+                    confirmButtonText: 'Đóng'
+                });
+                console.error('Lỗi AJAX:', error);
+            },
+            complete: function () {
+                $form.dataset.saving = 'false';
+                if (!ownsEditor()) return;
+                $submitBtn.unloading();
+                $status.prop('disabled', statusDisabled);
+            }
+        });
+    }
+
+  
+
+</script>

@@ -1,0 +1,55 @@
+@model WEB.Ticket.Models.RecruitmentDetailViewModel
+@{
+    var article = Model.Article;
+    ViewData["Title"] = article?.Title ?? "Tuyển dụng";
+    ViewData["SEOTitle"] = string.IsNullOrWhiteSpace(article?.SeoTitle) ? article?.Title : article.SeoTitle;
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "internal-careers-page";
+    ViewData["SEODescription"] = string.IsNullOrWhiteSpace(article?.SeoDescription) ? article?.Description : article.SeoDescription;
+    ViewData["SEOKeyword"] = article?.SeoKeyword;
+    ViewData["SEOImage"] = Model.SeoImageUrl;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/internal-careers.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/article-content.css" asp-append-version="true" />
+}
+<main id="main-content" class="career-page">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.RecruitmentDetails, detailTitle = article?.Title, detailImageUrl = article?.ThumbnailUrl })
+    @await Html.PartialAsync("_CareerTabs", "recruitment")
+    @if (article == null)
+    {
+        <section class="career-detail" aria-label="Trạng thái bài tuyển dụng">
+            <div class="son-container">
+                <p class="career-jobs__empty" role="alert">@(Model.IsNotFound ? "Bài tuyển dụng không tồn tại hoặc đã ngừng hiển thị." : "Chưa tải được bài tuyển dụng. Vui lòng thử lại sau.")</p>
+                <a class="career-detail__back" href="~/tuyen-dung">Quay lại danh sách tuyển dụng</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="career-detail" aria-label="Thông tin vị trí @article.Title">
+            <div class="son-container career-detail__content article-content">
+                @if (!string.IsNullOrWhiteSpace(article.ContentHTML))
+                {
+                    @Html.Raw(article.ContentHTML)
+                }
+                else
+                {
+                    @if (Model.ImageUrl != null)
+                    {
+                        <img class="career-detail__fallback-image" src="@Model.ImageUrl" alt="" />
+                    }
+                    <p>@article.Description</p>
+                }
+            </div>
+        </section>
+        @await Html.PartialAsync("_ApplicationForm", new WEB.Ticket.Models.CareerApplicationFormViewModel
+        {
+            Positions = [new WEB.Ticket.Models.CareerPositionViewModel { ArticleID = article.ArticleID, Title = article.Title }],
+            ArticleID = article.ArticleID
+        })
+    }
+</main>
+@section Scripts {
+    <script src="~/js/internal-careers.js" asp-append-version="true" defer></script>
+}

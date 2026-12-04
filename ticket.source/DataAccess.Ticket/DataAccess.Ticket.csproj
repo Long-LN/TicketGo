@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>DataAccess.Ticket</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<Configurations>Debug;Release;Alpha;BlueGreen;Aspire</Configurations>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\MySQLHelpers\MySQLHelpers.csproj" />
+		<ProjectReference Include="..\Lib.Utils\Lib.Utils.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Metalama.Framework" Version="2026.0.19" PrivateAssets="all" />
+	</ItemGroup>
+
+</Project>

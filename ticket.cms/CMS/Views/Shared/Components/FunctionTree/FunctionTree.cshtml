@@ -1,0 +1,44 @@
+@using CMS.Models
+@using DataAccess.AdminAPI.DTO;
+@model FunctionTreeModel
+
+@if (Model != null && Model.TreeFunctions.Count > 0)
+{
+    
+    @foreach (var func in Model.TreeFunctions)
+    {
+        <!-- Cha: Tài khoản -->
+        <div class="function-row" @Html.Raw($"style='padding-left: {15 + (Model.Level - 1) * 30}px;'")>
+            <div class="info @(Model.Level == 1 ? "function-root-label font-weight-bold" : "")">
+                @if (func.nodes != null && func.nodes.Count > 0)
+                {
+                    <button type="button" class="function-tree-toggle" aria-expanded="true" aria-controls="function-children-@func.FuntionId">
+                        <i class="fas fa-chevron-down function-tree-chevron mr-2" aria-hidden="true"></i>
+                        <i class="@(!string.IsNullOrEmpty(func.icon) ? func.icon : "fas fa-cog") mr-1" aria-hidden="true"></i> @func.text
+                    </button>
+                }
+                else
+                {
+                    <i class="@(!string.IsNullOrEmpty(func.icon) ? func.icon : "fas fa-cog") mr-1" aria-hidden="true"></i> @func.text
+                }
+            </div>
+            <div class="actions">
+                @if (func.nodes == null || !func.nodes.Any())
+                {
+                    <button class="btn btn-primary function-permission-button" title="Phân quyền" aria-label="Phân quyền" onclick="getPermissionFunction(@func.FuntionId)"><i class="fas fa-sitemap"></i></button>
+                }
+                <button class="btn btn-warning" title="Sửa chức năng" aria-label="Sửa chức năng" onclick="getFunctionInfo(@func.FuntionId)"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-danger text-white" title="Xóa chức năng" aria-label="Xóa chức năng" onclick="delFunctionData(@func.FuntionId)"><i class="fas fa-trash"></i></button>
+                
+            </div>
+        </div>
+        @if (func.nodes != null && func.nodes.Count > 0)
+        {
+            <div class="function-tree-children" id="function-children-@func.FuntionId">
+                @await Component.InvokeAsync("FunctionTree", new FunctionTreeModel { TreeFunctions = func.nodes, Level = Model.Level + 1 })
+            </div>
+        }
+    }
+}
+
+    

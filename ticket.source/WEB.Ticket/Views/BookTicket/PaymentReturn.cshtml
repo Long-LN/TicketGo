@@ -1,0 +1,44 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Đang hoàn tất thanh toán";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Ticket</title>
+    <link rel="icon" type="image/png" href="~/ticket-favicon.png" />
+    <link rel="stylesheet" href="~/css/son-layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ticket-public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payment-return.css" asp-append-version="true" />
+</head>
+<body class="son-site ticket-public payment-return-page">
+    <main class="payment-return-card" aria-labelledby="paymentReturnHeading">
+        <a class="son-logo payment-return-logo" href="~/" aria-label="Ticket – Trang chủ">
+            <span class="ticket-wordmark" aria-hidden="true">Ticket</span>
+        </a>
+        <div class="payment-return-status" role="status">
+            <span class="payment-return-spinner" aria-hidden="true"></span>
+            <h1 id="paymentReturnHeading">Đang hoàn tất thanh toán</h1>
+            <p>Giao dịch đang được xử lý. Kết quả sẽ được cập nhật tại trang đặt vé.</p>
+        </div>
+        <a class="payment-return-button" href="~/dat-ve">QUAY LẠI TRANG ĐẶT VÉ</a>
+    </main>
+    <script>
+        (function () {
+            var paymentCode = sessionStorage.getItem('pendingPaymentCode');
+            var resultPath = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Url.Content("~/dat-ve/ket-qua-giao-dich?paymentCode=")));
+            if (window.opener && !window.opener.closed && paymentCode) {
+                window.opener.postMessage({ type: 'ticket-payment-return', paymentCode: paymentCode }, window.location.origin);
+                window.close();
+                return;
+            }
+
+            window.location.replace(paymentCode
+                ? resultPath + encodeURIComponent(paymentCode)
+                : @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Url.Content("~/dat-ve"))));
+        })();
+    </script>
+</body>
+</html>

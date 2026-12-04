@@ -1,0 +1,179 @@
+@using CMS.Helpers
+@using DataAccess.AdminAPI.DTO;
+@using CMS.Controllers
+@using CMS.Models
+@model List<TreeDataFunction>
+@{
+    var permission = IdentityHelper.Permission;
+    ViewData["Title"] = "Phân quyền tài khoản";
+}
+<div class="container-fluid">
+    <div class="card card-primary shadow mt-3">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-shield-alt mr-1"></i>
+                Thông Tin Phân Quyền Tài khoản @ViewBag.User
+            </h3>
+        </div>
+
+        <!-- /.card-header -->
+        <div class="card-body p-3">
+            <div class="table-responsive">
+                <table id="permissionTable" class="table table-bordered table-hover table-sm m-0 tree-2">
+                    <thead class="bg-light-header text-center">
+                        <tr>
+                            <th style="width: 40%" class="text-left">Chức năng</th>
+                            @if(IdentityHelper.IsAdministrator)
+                            {
+                                <th style="width: 12%">Mod</th>
+                            }
+                            <th style="width: 12%">Xem</th>
+                            <th style="width: 12%">Thêm</th>
+                            <th style="width: 12%">Sửa</th>
+                            <th style="width: 12%">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if(Model != null && Model.Count > 0)
+                        {
+                            foreach(var item in Model)
+                            {
+                                @await Component.InvokeAsync("FunctionGrantUser", new FunctionGrantUserModel { Function = item, Level = 1 })
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- /.card-body -->
+
+        <div class="card-footer border-top">
+            <button type="button" id="btnSave" class="btn btn-primary px-4 shadow-sm">
+                <i class="fas fa-save mr-1"></i> Lưu lại
+            </button>
+            <button type="button" class="btn btn-default ml-2 shadow-sm border" data-dismiss="modal">
+                <i class="fas fa-arrow-left mr-1"></i> Quay lại
+            </button>
+        </div>
+    </div>
+    <!-- /.card -->
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Khởi tạo TreeGrid
+        $('#permissionTable').treegrid({
+            expanderExpandedClass: 'fas fa-minus-square text-secondary',
+            expanderCollapsedClass: 'fas fa-plus-square text-secondary'
+        });
+
+        // Xử lý Check/Uncheck tất cả hàng con khi bấm vào checkbox hàng cha
+        $('.CheckAllView, .CheckAllInsert, .CheckAllUpdate, .CheckAllDelete, .CheckAllGrant').on('change', function() {
+            var isChecked = $(this).is(':checked');
+            var tr = $(this).closest('tr');
+            var treegridId = tr.attr('class').match(/treegrid-(\d+)/)[1];
+
+            // Tìm các hàng con có class 'treegrid-parent-ID'
+            $('.treegrid-parent-' + treegridId).each(function() {
+                // Xác định loại checkbox (View, Insert, etc.) dựa trên class của cha
+                if (tr.find('.CheckAllView').is(':checked') || !tr.find('.CheckAllView').is(':checked')) {
+                     // Đoạn này thực tế bạn sẽ cần map class tương ứng, dưới đây là demo cho View
+                }
+            });
+
+            // Ví dụ đơn giản cho cột View
+            if($(this).hasClass('CheckAllView')) {
+                $('.treegrid-parent-' + treegridId).find('.CheckView').prop('checked', isChecked);
+            }
+            if($(this).hasClass('CheckAllInsert')) {
+                $('.treegrid-parent-' + treegridId).find('.CheckInsert').prop('checked', isChecked);
+            }
+            if($(this).hasClass('CheckAllUpdate')) {
+                $('.treegrid-parent-' + treegridId).find('.CheckUpdate').prop('checked', isChecked);
+            }
+            if($(this).hasClass('CheckAllDelete')) {
+                $('.treegrid-parent-' + treegridId).find('.CheckDelete').prop('checked', isChecked);
+            }
+            if($(this).hasClass('CheckAllGrant')) {
+                $('.treegrid-parent-' + treegridId).find('.CheckGrant').prop('checked', isChecked);
+            }
+        });
+        var IsAdmin = parseInt('@IdentityHelper.IsAdministrator');
+        var FunctionID = 0;
+        var ListGrant = [];
+        var DelGrant = [];
+        var UserId = parseInt('@ViewBag.UserId');
+        $("#btnSave").click(function () {
+            ListGrant = [];
+            DelGrant = [];
+            $(".tree-2").find('.CheckView:checked').each(function () {
+                var id = $(this).data('function-id');
+
+                var IsGrant = false;
+                if (IsAdmin) {
+                    IsGrant = $(".treegrid-" + id).find('.CheckGrant').prop('checked') ? true : false;
+                }
+                var IsInsert = $(".treegrid-" + id).find('.CheckInsert').prop('checked') ? true : false;
+                IsGrant = $(".treegrid-" + id).find('.CheckView').prop('checked') ? true : false;
+                var IsUpdate = $(".treegrid-" + id).find('.CheckUpdate').prop('checked') ? true : false;
+                var IsDelete = $(".treegrid-" + id).find('.CheckDelete').prop('checked') ? true : false;
+
+                ListGrant.push({
+                    FunctionId: id,
+                    IsGrant: IsGrant,
+                    IsInsert: IsInsert,
+                    IsUpdate: IsUpdate,
+                    IsDelete: IsDelete
+                });
+            });
+            if (!IsAdmin) {
+                $(".tree-2").find('.CheckView:not(:checked)').each(function () {
+                    var id = $(this).data('function-id');
+
+                    DelGrant.push({
+                        FunctionId: id
+                    });
+                });
+            }
+
+            var paramInput = {
+                UserId: UserId,
+                ListAddGrant: ListGrant,
+                ListDelGrant: DelGrant
+            };
+            const btn = $(this).loading("Đang lưu...");
+            $.ajax({
+                type: 'POST',
+                url: UrlRoot + "Home/SaveGrantUser",
+                data: paramInput,
+                dataType: 'json',
+                async: true,
+                success: function (data) {
+                    btn.unloading();
+                    if (data.ResponseCode >= 0) {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top',
+                            icon: 'success',
+                            title: data.Description,
+                            showConfirmButton: false,
+                            timer: 2000
+                        });
+                    }
+                    else {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top',
+                            icon: 'error',
+                            title: data.Description,
+                            showConfirmButton: false,
+                            timer: 2000
+                        });
+                    }
+                }
+            });
+
+        });
+    });
+
+</script>

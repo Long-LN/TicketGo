@@ -1,0 +1,261 @@
+@using Identity.WebTicket
+@{
+    var isAuthenticated = User?.Identity?.IsAuthenticated == true;
+    var currentAccount = isAuthenticated ? IdentityHelper.CurrentAccount : null;
+    var customerName = currentAccount?.Fullname ?? "";
+    var customerPhone = currentAccount?.Phone ?? "";
+    var customerEmail = currentAccount?.Email ?? "";
+    var phoneReadonly = isAuthenticated && !string.IsNullOrWhiteSpace(customerPhone);
+    var emailReadonly = isAuthenticated && !string.IsNullOrWhiteSpace(customerEmail);
+}
+<div class="container booking-info">
+    <section class="booking-info__event" aria-label="Chương trình đang đặt vé">
+        <img class="booking-info__poster" id="imgBookingShow" alt="" hidden />
+        <div class="booking-info__event-main">
+            <h2 id="lblHeaderShowName">Chương trình biểu diễn</h2>
+            <div class="booking-info__event-meta">
+                <div><img src="~/images/booking/info-result/calendar.svg" alt="" /><span><strong id="lblHeaderShowTime">Đang tải lịch diễn...</strong><small id="lblHeaderShowDate"></small></span></div>
+                <div><img src="~/images/booking/info-result/place.svg" alt="" /><span><strong id="lblHeaderHallName">Đang tải địa điểm...</strong><small id="lblHeaderHallAddress"></small></span></div>
+            </div>
+        </div>
+        <div class="booking-info__event-side">
+            <span class="booking-info__countdown"><img src="~/images/booking/info-result/time.svg" alt="" /><span id="infoCountdownTimer">10:00</span></span>
+            <small id="lblSaleOpenTime" hidden></small>
+            <small id="lblSaleCloseTime" hidden></small>
+        </div>
+    </section>
+
+    <div class="booking-info__panel">
+        <form class="booking-info__customer" onsubmit="return false;" novalidate>
+            <h2>Thông tin khách hàng</h2>
+            <div class="booking-info__field">
+                <label for="txtCusName">Họ tên khách hàng <span aria-hidden="true">*</span></label>
+                <input type="text" id="txtCusName" name="customerName" placeholder="Nhập họ tên" autocomplete="name" required @(isAuthenticated ? "readonly" : "") value="@customerName" />
+            </div>
+            <div class="booking-info__field">
+                <label for="txtCusPhone">Số điện thoại <span aria-hidden="true">*</span></label>
+                <input type="tel" id="txtCusPhone" name="customerPhone" placeholder="Nhập số điện thoại" inputmode="numeric" autocomplete="tel" maxlength="10" required @(phoneReadonly ? "readonly" : "") value="@customerPhone" />
+            </div>
+            <div class="booking-info__field">
+                <label for="txtCusEmail">Email nhận vé điện tử <span aria-hidden="true">*</span></label>
+                <input type="email" id="txtCusEmail" name="customerEmail" placeholder="Nhập email nhận vé" autocomplete="email" required @(emailReadonly ? "readonly" : "") value="@customerEmail" />
+            </div>
+            <div class="booking-info__terms">
+                <input type="checkbox" id="terms" />
+                <label for="terms">Tôi đã đọc và đồng ý tất cả <a href="~/chinh-sach" target="_blank" rel="noopener noreferrer">Quy định &amp; Điều khoản</a></label>
+            </div>
+        </form>
+
+        <section class="booking-info__order" aria-labelledby="bookingOrderHeading">
+            <h2 id="bookingOrderHeading">Thông tin đơn hàng</h2>
+            <dl class="booking-info__details">
+                <div><dt>Show diễn</dt><dd id="lblSummaryShowName">...</dd></div>
+                <div><dt>Địa điểm</dt><dd id="lblSummaryHallName">...</dd></div>
+                <div id="rowSummaryHallAddress" hidden><dt>Địa chỉ diễn</dt><dd id="lblSummaryHallAddress"></dd></div>
+                <div><dt>Lịch diễn</dt><dd id="lblSummaryShowTime">...</dd></div>
+                <div><dt>Số lượng vé</dt><dd id="lblBookedSeatCount">0 vé</dd></div>
+                <div><dt>Vị trí ghế</dt><dd id="lblBookedSeatPositions">...</dd></div>
+            </dl>
+            <div class="booking-info__voucher">
+                <h3>Mã giảm giá</h3>
+                <div class="booking-info__voucher-picker">
+                    <button class="booking-info__voucher-trigger" id="voucherPickerButton" type="button" aria-haspopup="listbox" aria-controls="voucherOptions" aria-expanded="false">
+                        <span id="voucherPickerLabel">Chọn mã giảm giá</span>
+                        <img src="~/images/booking/info-result/arrow-down.svg" alt="" />
+                    </button>
+                    <div class="booking-info__voucher-options" id="voucherOptions" role="listbox" aria-label="Mã giảm giá" hidden>
+                        <button type="button" role="option" aria-selected="false" data-code="Ticket2026">Ticket2026: Giảm 100.000 đ (Chiến dịch Khai xuân)</button>
+                        <button type="button" role="option" aria-selected="false" data-code="TETVUI20">TETVUI20: Giảm 20% tổng đơn (Chiến dịch Tết 2026)</button>
+                        <button type="button" role="option" aria-selected="false" data-code="FAMILYVIP">FAMILYVIP: Giảm 150.000 đ (Combo Gia đình 4 vé)</button>
+                        <button type="button" role="option" aria-selected="false" data-code="STUDENT15">STUDENT15: Giảm 15% (Ưu đãi HSSV)</button>
+                    </div>
+                </div>
+                <div class="booking-info__voucher-entry">
+                    <label class="booking-info__sr-only" for="txtVoucherCode">Nhập mã giảm giá</label>
+                    <input type="text" id="txtVoucherCode" placeholder="Nhập mã giảm giá" autocomplete="off" maxlength="50" />
+                    <button type="button" id="btnApplyVoucher">ÁP DỤNG</button>
+                </div>
+                <p class="booking-info__voucher-message" id="voucherMessage" role="status" aria-live="polite" hidden></p>
+            </div>
+        </section>
+    </div>
+
+    <div class="booking-info__checkout">
+        <div><span>Tổng tiền</span><strong id="lblTotalAmount">0 đ</strong></div>
+        <div class="booking-info__actions">
+            <button class="booking-info__back" type="button" onclick="loadStep(2)"><img src="~/images/booking/info-result/arrow-back.svg" alt="" />QUAY LẠI</button>
+            <button class="booking-info__continue btn-submit" id="btnSubmitPayment" type="button" onclick="openLegacyPaymentPopup()" disabled>TIẾP TỤC<img src="~/images/booking/info-result/arrow-next.svg" alt="" /></button>
+        </div>
+    </div>
+</div>
+<script src="~/lib/signalr/signalr.min.js"></script>
+<script>
+    var bookingSubtotal = 0;
+    var appliedVoucherCode = '';
+
+    function loadBookingInfo(scheduleId) {
+        if (!scheduleId || typeof selectedSeats === 'undefined') return;
+
+        // Populate from selectedSeats array
+        bookingSubtotal = 0;
+        appliedVoucherCode = '';
+        var seatNames = [];
+        selectedSeats.forEach(function(s) {
+            bookingSubtotal += Number(s.price) || 0;
+            seatNames.push(s.name);
+        });
+
+        $('#lblBookedSeatCount').text(selectedSeats.length + ' vé');
+        $('#lblBookedSeatPositions').text(seatNames.join(', '));
+        $('#lblTotalAmount').text(bookingSubtotal.toLocaleString('vi-VN') + ' đ');
+
+        // Fetch Schedule details for show info
+        $.ajax({
+            url: UrlRoot + 'dat-ve/GetScheduleDetailJson',
+            type: 'GET',
+            data: { scheduleId: scheduleId },
+            success: function (res) {
+                if (res && res.detail && res.detail.Data) {
+                    var d = res.detail.Data;
+                    $('#lblHeaderShowName, #bookingHeroShowName').text(d.ShowName || 'Chương trình biểu diễn');
+                    $('#lblSummaryShowName').text(d.ShowName || '');
+                    $('#lblHeaderHallName, #lblSummaryHallName').text(d.HallName || 'Địa điểm biểu diễn');
+                    var hallAddress = d.HallAddress || d.Address || '';
+                    $('#rowSummaryHallAddress').prop('hidden', !hallAddress);
+                    $('#lblHeaderHallAddress, #lblSummaryHallAddress').text(hallAddress);
+                    if (d.PosterUrl || d.AvatarUrl) {
+                        $('#imgBookingShow').attr({ src: d.PosterUrl || d.AvatarUrl, alt: d.ShowName || 'Poster chương trình' }).prop('hidden', false);
+                    }
+                    if (d.StartTime) {
+                        var dt = new Date(d.StartTime);
+                        var formattedTime = dt.getHours().toString().padStart(2, '0') + ':' + dt.getMinutes().toString().padStart(2, '0');
+                        var formattedDate = String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '/' + dt.getFullYear();
+                        var weekdays = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+                        $('#lblHeaderShowTime').text(formattedTime);
+                        $('#lblHeaderShowDate').text(weekdays[dt.getDay()] + ', ' + formattedDate);
+                        $('#lblSummaryShowTime').text(`${formattedDate} ${formattedTime}`);
+                    }
+                    [
+                        { value: d.OpenSaleTime, selector: '#lblSaleOpenTime', label: 'Thời gian mở bán vé: ' },
+                        { value: d.CloseSaleTime, selector: '#lblSaleCloseTime', label: 'Thời gian đóng bán vé: ' }
+                    ].forEach(function (item) {
+                        if (!item.value) return;
+                        var saleDate = new Date(item.value);
+                        if (isNaN(saleDate.getTime())) return;
+                        var saleTime = String(saleDate.getHours()).padStart(2, '0') + ':' + String(saleDate.getMinutes()).padStart(2, '0');
+                        var saleDay = String(saleDate.getDate()).padStart(2, '0') + '/' + String(saleDate.getMonth() + 1).padStart(2, '0') + '/' + saleDate.getFullYear();
+                        $(item.selector).empty().append(
+                            $('<span>').text(item.label.trim()),
+                            ' ',
+                            $('<span>', { class: 'booking-info__sale-value' }).text(saleTime + ' ' + saleDay)
+                        ).prop('hidden', false);
+                    });
+                }
+            },
+            error: function (err) {
+                console.error('Lỗi lấy detail schedule', err);
+            }
+        });
+    }
+
+    $(document).ready(function() {
+        $('#txtCusPhone').on('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        $('#voucherPickerButton').on('click', function () {
+            setVoucherPickerOpen($('#voucherOptions').prop('hidden'));
+        });
+        $('#voucherOptions [role="option"]').on('click', function () {
+            var code = $(this).attr('data-code');
+            $('#voucherOptions [role="option"]').attr('aria-selected', 'false');
+            $(this).attr('aria-selected', 'true');
+            $('#voucherPickerLabel').text($(this).text());
+            $('#txtVoucherCode').val(code);
+            setVoucherPickerOpen(false);
+            applyBookingVoucher();
+        });
+        $('#voucherOptions [role="option"]').on('keydown', function (event) {
+            var $options = $('#voucherOptions [role="option"]');
+            var index = $options.index(this);
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                $options.eq((index + (event.key === 'ArrowDown' ? 1 : -1) + $options.length) % $options.length).trigger('focus');
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                setVoucherPickerOpen(false);
+                $('#voucherPickerButton').trigger('focus');
+            }
+        });
+        $(document).off('.bookingInfoVoucher').on('click.bookingInfoVoucher', function (event) {
+            if (!$(event.target).closest('.booking-info__voucher-picker').length) {
+                setVoucherPickerOpen(false);
+            }
+        });
+        $('#txtVoucherCode').on('input', function () {
+            if ($.trim(this.value).toUpperCase() !== appliedVoucherCode) {
+                appliedVoucherCode = '';
+                $('#voucherPickerLabel').text('Chọn mã giảm giá');
+                $('#voucherOptions [role="option"]').attr('aria-selected', 'false');
+                $('#voucherMessage').prop('hidden', true).removeClass('is-success is-error');
+            }
+        });
+        $('#btnApplyVoucher').on('click', applyBookingVoucher);
+
+        updateSubmitPaymentState();
+        $('#txtCusName, #txtCusPhone, #txtCusEmail').on('input change', updateSubmitPaymentState);
+        $('#terms').on('change', updateSubmitPaymentState);
+    });
+
+    function setVoucherPickerOpen(isOpen) {
+        $('#voucherOptions').prop('hidden', !isOpen);
+        $('#voucherPickerButton').attr('aria-expanded', String(isOpen)).toggleClass('is-open', isOpen);
+        if (isOpen) {
+            var $selectedOption = $('#voucherOptions [aria-selected="true"]').first();
+            ($selectedOption.length ? $selectedOption : $('#voucherOptions [role="option"]').first()).trigger('focus');
+        }
+    }
+
+    function applyBookingVoucher() {
+        var code = $.trim($('#txtVoucherCode').val()).toUpperCase();
+        var $message = $('#voucherMessage');
+        if (!code) {
+            $message.text('Vui lòng nhập mã giảm giá.').removeClass('is-success').addClass('is-error').prop('hidden', false);
+            return;
+        }
+
+        var isSuggested = $('#voucherOptions [role="option"]').filter(function () {
+            return $(this).attr('data-code') === code;
+        }).length > 0;
+        if (isSuggested) {
+            appliedVoucherCode = code;
+            $('#txtVoucherCode').val(code);
+            $message.text('Mã "' + code + '" đã được chọn thành công!')
+                .removeClass('is-error').addClass('is-success').prop('hidden', false);
+        } else {
+            appliedVoucherCode = '';
+            $message.text('Mã "' + code + '" không hợp lệ hoặc đã hết hạn!')
+                .removeClass('is-success').addClass('is-error').prop('hidden', false);
+        }
+    }
+
+    function updateSubmitPaymentState() {
+        var hasPhone = /^[0-9]{10}$/.test($.trim($('#txtCusPhone').val()));
+        var email = $.trim($('#txtCusEmail').val());
+        var hasValidEmail = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(email);
+
+        var isValid =
+            $.trim($('#txtCusName').val()) !== '' &&
+            hasPhone &&
+            hasValidEmail &&
+            $('#terms').is(':checked');
+
+        $('#btnSubmitPayment').prop('disabled', !isValid);
+    }
+
+    function openLegacyPaymentPopup() {
+        showBookingError('THANH TO?N ?? CHUY?N SANG LU?NG LOCAL', 'Vui l?ng quay l?i ?? ??t v?.');
+    }
+
+
+</script>

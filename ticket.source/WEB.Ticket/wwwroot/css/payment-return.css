@@ -1,0 +1,65 @@
+.payment-return-page {
+    box-sizing: border-box;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    place-items: center;
+    margin: 0;
+    padding: 32px 24px;
+    background: var(--son-background);
+    color: var(--son-text);
+    font-family: "Manrope", Arial, sans-serif;
+}
+
+.payment-return-card {
+    box-sizing: border-box;
+    width: min(720px, 100%);
+    border: 1px solid var(--son-border);
+    border-radius: 8px;
+    padding: 40px;
+    background: var(--son-surface);
+    text-align: center;
+}
+
+.payment-return-logo { margin: 0 auto 32px; }
+.payment-return-status { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.payment-return-spinner {
+    box-sizing: border-box;
+    display: block;
+    width: 56px;
+    height: 56px;
+    border: 4px solid var(--son-search);
+    border-top-color: var(--son-accent);
+    border-right-color: var(--son-border);
+    border-radius: 50%;
+    animation: payment-return-spin 1s linear infinite;
+}
+.payment-return-status h1 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 36px; font-weight: 700; line-height: 1.3; }
+.payment-return-status p { max-width: 480px; margin: 0; color: var(--son-muted); font-size: 14px; line-height: 24px; }
+.payment-return-button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 32px;
+    border-radius: 8px;
+    padding: 0 24px;
+    background: var(--son-brand);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 24px;
+    text-decoration: none;
+}
+.payment-return-button:hover { color: #fff; filter: brightness(.94); }
+.payment-return-button:focus-visible { outline: 2px solid var(--son-focus); outline-offset: 3px; }
+
+@keyframes payment-return-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .payment-return-spinner { animation: none; } }
+@media (max-width: 576px) {
+    .payment-return-page { padding: 24px 16px; }
+    .payment-return-card { padding: 32px 20px; }
+    .payment-return-status h1 { font-size: 28px; }
+    .payment-return-spinner { width: 48px; height: 48px; }
+    .payment-return-button { box-sizing: border-box; width: 100%; padding: 12px; }
+}

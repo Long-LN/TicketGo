@@ -1,0 +1,2605 @@
+{
+  "procedures": [
+    {
+      "sp": "CMS_SP_Venue_GetList",
+      "spec_row": 24,
+      "parameters": [
+        {
+          "name": "p_Keyword",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_FromDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ToDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageIndex",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageSize",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/VenueDAOImpl.cs:31"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Venue_GetById",
+      "spec_row": 22,
+      "parameters": [
+        {
+          "name": "p_VenueID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/VenueDAOImpl.cs:47"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Venue_GetDropdown",
+      "spec_row": 23,
+      "parameters": [
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/VenueDAOImpl.cs:59"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Venue_Save",
+      "spec_row": 25,
+      "parameters": [
+        {
+          "name": "p_VenueID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_VenueName",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_VenueAddr",
+          "direction": "IN",
+          "sql_type": "VARCHAR(300)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_ProvinceId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Note",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_NewVenueID",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/VenueDAOImpl.cs:78"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Venue_Delete",
+      "spec_row": 21,
+      "parameters": [
+        {
+          "name": "p_VenueID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/VenueDAOImpl.cs:106"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Venue_ChangeStatus",
+      "spec_row": 20,
+      "parameters": [
+        {
+          "name": "p_VenueID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_NewStatus",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/VenueDAOImpl.cs:95"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_GetList",
+      "spec_row": 9,
+      "parameters": [
+        {
+          "name": "p_Keyword",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_VenueId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_FromDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ToDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageIndex",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageSize",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:49"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_GetById",
+      "spec_row": 7,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:83"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_GetSeatMap",
+      "spec_row": 10,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:358"
+      ]
+    },
+    {
+      "sp": "CMS_SP_HallSeatType_GetByHall",
+      "spec_row": 4,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:388"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_Save_Wizard",
+      "spec_row": 13,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_VenueId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_HallName",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Capacity",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Scale",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_BackgroundImageUrl",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Note",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_SeatTypesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_NewHallId",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:121"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_Insert",
+      "spec_row": 12,
+      "parameters": [
+        {
+          "name": "p_HallName",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Note",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_SeatTypesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_VenueId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_CreatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_NewHallId",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:162"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_Update",
+      "spec_row": 14,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_HallName",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Note",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_SeatTypesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "BIGINT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:231"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_Delete",
+      "spec_row": 6,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_DeletedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:329"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_ChangeStatus",
+      "spec_row": 5,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Action",
+          "direction": "IN",
+          "sql_type": "VARCHAR(10)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:297"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_ImportSeatMap",
+      "spec_row": 11,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_TempHallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_SeatsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Mode",
+          "direction": "IN",
+          "sql_type": "VARCHAR(10)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "BIGINT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:197"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Hall_UpdateSeatCoordinates",
+      "spec_row": 15,
+      "parameters": [
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_CoordinatesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_UpdatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/SystemManageDAOImpl.cs:263"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_Insert",
+      "spec_row": 56,
+      "parameters": [
+        {
+          "name": "p_ShowCode",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShowName",
+          "direction": "IN",
+          "sql_type": "VARCHAR(150)",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_SubTitle",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShowType",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TargetAudience",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Producer",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_SuitableVenue",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_WorkOrigin",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShortDescription",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Description",
+          "direction": "IN",
+          "sql_type": "MEDIUMTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CoreValuesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_RolesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Director",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Performers",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_AvatarUrl",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PosterUrl",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TrailerUrl",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Duration",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CategoryIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_GalleryUrlsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CreatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_NewShowId",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:163"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_Update",
+      "spec_row": 59,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_ShowCode",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShowName",
+          "direction": "IN",
+          "sql_type": "VARCHAR(150)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_SubTitle",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShowType",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TargetAudience",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Producer",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_SuitableVenue",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_WorkOrigin",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShortDescription",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Description",
+          "direction": "IN",
+          "sql_type": "MEDIUMTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CoreValuesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_RolesJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Director",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Performers",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_AvatarUrl",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PosterUrl",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TrailerUrl",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Duration",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CategoryIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_GalleryUrlsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ModifiedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:202"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_GetById",
+      "spec_row": 53,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:84"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_GetCategories",
+      "spec_row": 54,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:98"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Category_GetList",
+      "spec_row": 30,
+      "parameters": [
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/CategoryDAOImpl.cs:26"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_GetList",
+      "spec_row": 55,
+      "parameters": [
+        {
+          "name": "p_Keyword",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShowType",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TargetAudience",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CategoryId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_FromDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ToDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageIndex",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageSize",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ReturnResultSet",
+          "direction": "IN",
+          "sql_type": "TINYINT(1)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:122"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_AssignCategories",
+      "spec_row": 50,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_CategoryIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:33"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_RemoveCategories",
+      "spec_row": 57,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_CategoryIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:219"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_ReplaceCategories",
+      "spec_row": 58,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_CategoryIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:236"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_Delete",
+      "spec_row": 52,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_ModifiedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:68"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Show_ChangeStatus",
+      "spec_row": 51,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ModifiedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ShowDAOImpl.cs:51"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_Insert",
+      "spec_row": 46,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_StartTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_EndTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_OpenSaleTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CloseSaleTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CheckInTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CheckInEndTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Duration",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponsibleStaff",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Notes",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CreatedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_NewScheduleId",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:192"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_Update",
+      "spec_row": 49,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_StartTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_EndTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_OpenSaleTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CloseSaleTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CheckInTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CheckInEndTime",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Duration",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponsibleStaff",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Notes",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ModifiedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "BIGINT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:273"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_GetList",
+      "spec_row": 42,
+      "parameters": [
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Keyword",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_FromDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ToDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageIndex",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageSize",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ReturnResultSet",
+          "direction": "IN",
+          "sql_type": "TINYINT(1)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:146"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_GetById",
+      "spec_row": 40,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:85"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_GetCalendar",
+      "spec_row": 41,
+      "parameters": [
+        {
+          "name": "p_Year",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Month",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_ShowId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_HallId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:115"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_GetSeatMap_JSON",
+      "spec_row": 45,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_BackgroundImageUrl",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:307"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_SetPrice",
+      "spec_row": 48,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_PriceJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_DynamicRuleIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ModifiedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "BIGINT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:229"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_GetPriceHistory",
+      "spec_row": 44,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_LogType",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:164"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_LockSeats",
+      "spec_row": 47,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_SeatIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_LockReason",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_LockedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:211"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_UnlockSeats",
+      "spec_row": null,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT"
+        },
+        {
+          "name": "p_SeatIdsJson",
+          "direction": "IN",
+          "sql_type": "LONGTEXT"
+        },
+        {
+          "name": "p_UnlockedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT"
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)"
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:246"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_Delete",
+      "spec_row": 39,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_ModifiedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:69"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_ChangeStatus",
+      "spec_row": 38,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Status",
+          "direction": "IN",
+          "sql_type": "VARCHAR(20)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CancelReason",
+          "direction": "IN",
+          "sql_type": "VARCHAR(500)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ModifiedBy",
+          "direction": "IN",
+          "sql_type": "VARCHAR(50)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:53",
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:291"
+      ]
+    },
+    {
+      "sp": "CMS_SP_Schedule_AutoUpdateStatus",
+      "spec_row": 36,
+      "parameters": [
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/CronjobsAutoDAOImpl.cs:37",
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:330"
+      ]
+    },
+    {
+      "sp": "SP_Location_GetCountries",
+      "spec_row": 144,
+      "parameters": [],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/LocationDAOImpl.cs:27",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/LocationDAOImpl.cs:19"
+      ]
+    },
+    {
+      "sp": "SP_Location_GetProvinces",
+      "spec_row": 145,
+      "parameters": [
+        {
+          "name": "p_CountryID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/LocationDAOImpl.cs:43",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/LocationDAOImpl.cs:27"
+      ]
+    },
+    {
+      "sp": "SP_Location_GetWards",
+      "spec_row": 146,
+      "parameters": [
+        {
+          "name": "p_ProvinceID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/LocationDAOImpl.cs:59",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/LocationDAOImpl.cs:35"
+      ]
+    },
+    {
+      "sp": "SP_ShowCategory_GetList",
+      "spec_row": 65,
+      "parameters": [
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:377"
+      ]
+    },
+    {
+      "sp": "SP_B2C_GetHomeShows",
+      "spec_row": 81,
+      "parameters": [
+        {
+          "name": "p_Limit",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CategoryID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:109",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:201"
+      ]
+    },
+    {
+      "sp": "SP_Show_GetUpcoming",
+      "spec_row": 70,
+      "parameters": [
+        {
+          "name": "p_Limit",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:159",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:324",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/PartnerOrderDAOImpl.cs:52"
+      ]
+    },
+    {
+      "sp": "SP_Show_GetListForDropdown",
+      "spec_row": 68,
+      "parameters": [
+        {
+          "name": "p_Keyword",
+          "direction": "IN",
+          "sql_type": "VARCHAR(100)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "BIGINT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/TicketDAOImpl.cs:34",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:362",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/PartnerDAOImpl.cs:490"
+      ]
+    },
+    {
+      "sp": "SP_ShowSchedule_GetListForDropdown",
+      "spec_row": 66,
+      "parameters": [
+        {
+          "name": "p_ShowID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_FromDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ToDate",
+          "direction": "IN",
+          "sql_type": "DATETIME",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "BIGINT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/TicketDAOImpl.cs:54",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:141",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/PartnerDAOImpl.cs:511"
+      ]
+    },
+    {
+      "sp": "SP_B2C_GetShowDetail",
+      "spec_row": 86,
+      "parameters": [
+        {
+          "name": "p_ShowID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:119",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:299"
+      ]
+    },
+    {
+      "sp": "SP_B2C_GetShowSchedules",
+      "spec_row": 87,
+      "parameters": [
+        {
+          "name": "p_ShowID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/PartnerOrderDAOImpl.cs:67",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/TicketDAOImpl.cs:81"
+      ]
+    },
+    {
+      "sp": "SP_B2C_GetScheduleCalendar",
+      "spec_row": 85,
+      "parameters": [
+        {
+          "name": "p_Year",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_Month",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_ShowID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:515",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/PartnerOrderDAOImpl.cs:311"
+      ]
+    },
+    {
+      "sp": "SP_Show_GetList_Active",
+      "spec_row": 69,
+      "parameters": [
+        {
+          "name": "p_PageIndex",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_PageSize",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_CategoryID",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_Keyword",
+          "direction": "IN",
+          "sql_type": "VARCHAR(200)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ProvinceId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_VenueId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ShowDate",
+          "direction": "IN",
+          "sql_type": "DATE",
+          "required_note": "Có"
+        },
+        {
+          "name": "p_FromDate",
+          "direction": "IN",
+          "sql_type": "DATE",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ToDate",
+          "direction": "IN",
+          "sql_type": "DATE",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:345"
+      ]
+    },
+    {
+      "sp": "SP_B2C_Location_GetDropdown",
+      "spec_row": 90,
+      "parameters": [
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:393"
+      ]
+    },
+    {
+      "sp": "SP_B2C_Venue_GetDropdown",
+      "spec_row": 92,
+      "parameters": [
+        {
+          "name": "p_ProvinceId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(255)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/HomePageDAOImpl.cs:411"
+      ]
+    },
+    {
+      "sp": "SP_GetScheduleDetail",
+      "spec_row": 61,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/PartnerOrderDAOImpl.cs:101"
+      ]
+    },
+    {
+      "sp": "SP_GetScheduleDetailForSale",
+      "spec_row": 62,
+      "parameters": [
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/TicketDAOImpl.cs:45"
+      ]
+    },
+    {
+      "sp": "SP_GetShowSeatMap_JSON",
+      "spec_row": 26,
+      "parameters": [
+        {
+          "name": "p_IsJson",
+          "direction": "IN",
+          "sql_type": "TINYINT(1)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ScheduleId",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_BackgroundImageUrl",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(200)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/PartnerOrderDAOImpl.cs:124",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/TicketDAOImpl.cs:63"
+      ]
+    },
+    {
+      "sp": "SP_GetItemsForSaleBySchedule",
+      "spec_row": 121,
+      "parameters": [
+        {
+          "name": "p_ScheduleID",
+          "direction": "IN",
+          "sql_type": "BIGINT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ResponseCode",
+          "direction": "OUT",
+          "sql_type": "BIGINT",
+          "required_note": ""
+        },
+        {
+          "name": "p_ResponseMessage",
+          "direction": "OUT",
+          "sql_type": "VARCHAR(500)",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ScheduleDAOImpl.cs:344",
+        "Source/ticket.source/DataAccess.Ticket/DAOImpl/TicketDAOImpl.cs:29"
+      ]
+    },
+    {
+      "sp": "SP_Item_GetListALL",
+      "spec_row": 122,
+      "parameters": [
+        {
+          "name": "p_Keyword",
+          "direction": "IN",
+          "sql_type": "VARCHAR(255)",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_ItemType",
+          "direction": "IN",
+          "sql_type": "INT",
+          "required_note": "Không (Tùy chọn)"
+        },
+        {
+          "name": "p_TotalRecords",
+          "direction": "OUT",
+          "sql_type": "INT",
+          "required_note": ""
+        }
+      ],
+      "source_locations": [
+        "Source/ticket.cms/DataAccess.Ticket/DAOImpl/ItemDAOImpl.cs:29"
+      ]
+    }
+  ],
+  "local_decisions": {
+    "schedule_statuses": "Source vocabulary approved by user: READY/OPEN_SALE/PAUSED/SOLD_OUT/CLOSE_SALE/RUNNING/ENDED/CANCELED",
+    "show_categories_out": "Workbook signature, local-only DAO OUT addition approved by user"
+  },
+  "deferred": [
+    "SP_GetCheckoutSeatPrices",
+    "SP_GateWeb_GetActiveSchedules",
+    "SP_GateWeb_GetScheduleStats"
+  ],
+  "partner_dropdown_callers": "Legacy Partner callers remain deferred; CMS/public use the complete workbook signatures."
+}

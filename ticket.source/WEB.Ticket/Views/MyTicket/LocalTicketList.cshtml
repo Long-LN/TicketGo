@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Vé của tôi";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "my-ticket-page";
+}
+
+<main id="main-content" class="my-ticket local-ticket-list" data-local-ticket-list>
+    @Html.AntiForgeryToken()
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.AccountProfile })
+    <section class="my-ticket__content" aria-label="Vé của tôi">
+        <div class="son-container">
+            <div class="my-ticket__panel">
+                <div class="my-ticket__filters" role="group" aria-label="Lọc đơn vé">
+                    <button class="my-ticket__filter is-active" type="button" data-filter="all" aria-pressed="true">Tất cả đơn vé</button>
+                    <button class="my-ticket__filter" type="button" data-filter="success" aria-pressed="false">Thành công</button>
+                    <button class="my-ticket__filter" type="button" data-filter="pending" aria-pressed="false">Chờ hoàn tiền</button>
+                </div>
+                <div class="my-ticket__table-scroll" data-ticket-table hidden>
+                    <table class="my-ticket__table" aria-label="Danh sách đơn vé">
+                        <thead>
+                            <tr>
+                                <th scope="col">STT</th>
+                                <th scope="col">Mã đơn vé</th>
+                                <th scope="col">Show diễn</th>
+                                <th scope="col">Địa điểm</th>
+                                <th scope="col">Lịch diễn</th>
+                                <th scope="col">Số lượng<br />ghế</th>
+                                <th scope="col">Giá trị<br />đơn hàng</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Chức năng</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p class="my-ticket__empty" role="status" data-list-status>Đang tải đơn vé…</p>
+                <div class="local-ticket-list__pagination" data-pagination hidden>
+                    <button class="my-ticket__row-button" type="button" data-page="-1">Trang trước</button>
+                    <span data-page-number></span>
+                    <button class="my-ticket__row-button" type="button" data-page="1">Trang sau</button>
+                </div>
+                <div class="local-ticket-list__pagination">
+                    <button class="my-ticket__row-button" type="button" data-retry hidden>Thử lại</button>
+                    <a class="my-ticket__row-button" href="/dang-nhap?returnUrl=%2Fve-cua-toi%2Flocal" data-login hidden>Đăng nhập lại</a>
+                </div>
+                <noscript>Vui lòng bật JavaScript để xem vé.</noscript>
+            </div>
+        </div>
+    </section>
+
+    <dialog class="my-ticket__modal-dialog" data-order-dialog aria-labelledby="local-ticket-dialog-title">
+        <button class="my-ticket__modal-close" type="button" data-dialog-close aria-label="Đóng" autofocus><img src="~/images/my-ticket/close.svg" alt="" /></button>
+        <div data-dialog-content></div>
+    </dialog>
+
+    <template data-cancel-template>
+        <form class="my-ticket__cancel">
+            <h2 class="my-ticket__modal-title" id="local-ticket-dialog-title">Yêu cầu hủy vé hoàn tiền</h2>
+            <section class="my-ticket__detail-panel">
+                <h3 class="my-ticket__panel-heading"><img src="~/images/my-ticket/panel-ticket.svg" alt="" />Thông tin vé</h3>
+                <div class="my-ticket__detail-columns my-ticket__detail-columns--cancel" data-cancel-facts></div>
+            </section>
+            <section class="my-ticket__detail-panel my-ticket__reason-panel">
+                <label class="my-ticket__panel-heading" for="local-ticket-cancel-reason"><img src="~/images/my-ticket/edit.svg" alt="" />Lý do hủy vé <span class="my-ticket__required">*</span></label>
+                <textarea id="local-ticket-cancel-reason" name="reason" placeholder="Nhập lý do hủy vé" maxlength="1000" required aria-describedby="local-ticket-cancel-status"></textarea>
+            </section>
+            <p class="local-ticket-list__request-note">Yêu cầu sẽ được gửi để nhân viên xem xét.</p>
+            <p class="my-ticket__cancel-error" id="local-ticket-cancel-status" role="status" hidden></p>
+            <div class="my-ticket__cancel-actions">
+                <button class="my-ticket__cancel-back" type="button" data-dialog-close>Quay lại</button>
+                <button class="my-ticket__cancel-submit" type="submit">Gửi yêu cầu hủy vé</button>
+            </div>
+        </form>
+    </template>
+
+    <template data-ineligible-template>
+        <div class="local-ticket-list__warning">
+            <img src="~/images/my-ticket/warning.svg" alt="" />
+            <h2 id="local-ticket-dialog-title">Không thể hủy vé</h2>
+            <p data-warning-message></p>
+        </div>
+    </template>
+</main>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/my-ticket.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/local-ticket-list.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/lib/qrcode-generator/2.0.4/qrcode.js" defer></script>
+    <script src="~/js/local-ticket-list.js" asp-append-version="true" defer></script>
+}

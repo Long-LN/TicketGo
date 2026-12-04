@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Quản lý năng lực và chứng chỉ";
+}
+
+<div id="MainContainer" class="capability-page">
+    <section class="content">
+        <div class="container-fluid">
+            <p class="capability-page-description">Quản lý các khối bảo chứng uy tín chuyên môn và giải pháp công nghệ hiển thị trên Trang chủ &amp; Về chúng tôi</p>
+            <div class="card card-outline card-primary">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped mb-0 capability-table">
+                            <thead>
+                                <tr class="text-center">
+                                    <th class="capability-index-column">STT</th>
+                                    <th class="align-middle capability-position-column">Vị trí</th>
+                                    <th class="align-middle capability-icon-column">Ảnh đại diện</th>
+                                    <th class="align-middle text-left">Tiêu đề</th>
+                                    <th class="align-middle text-left capability-content-column">Nội dung</th>
+                                    <th class="align-middle text-left">Link CTA</th>
+                                    <th class="align-middle capability-date-column">Ngày tạo</th>
+                                    <th class="align-middle text-left capability-date-column">Người tạo</th>
+                                    <th class="align-middle capability-action-column">Chức năng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="capability-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal fade" id="capabilityModal" data-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered capability-modal" role="document">
+            <div class="modal-content" id="capabilityModalContent"></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteCapabilityModal" data-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered capability-modal-sm" role="document">
+            <div class="modal-content capability-delete-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Xác nhận xóa thông tin</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Bạn có chắc muốn xóa thông tin này không?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" data-dismiss="modal">Hủy bỏ</button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmDeleteCapability">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/system-manage/capability-manage.js" asp-append-version="true"></script>
+
+@section PageActions {
+    <button id="btnAddNew" class="btn btn-success">
+        <i class="fas fa-plus"></i> Thêm năng lực mới
+    </button>
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        var UrlRoot = '@Url.Content("~/")';
+
+        $(document).ready(function () {
+            CapabilityManage.loadCapabilityData();
+
+            $('#btnAddNew').click(function () {
+                CapabilityManage.loadCapabilityInfo(0);
+            });
+
+            $('#capabilityModal').on('hidden.bs.modal', function () {
+                $(this).find('.modal-content').html('');
+            });
+        });
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/system-manage/capability-manage.css" asp-append-version="true" />
+}

@@ -1,0 +1,110 @@
+/* Fixed light palette for the existing booking and account views. */
+:root {
+    --header-bg-color: 67, 67, 67;
+    --primary-color: var(--son-accent);
+    --show-bg-color: var(--son-accent);
+    --show-bg-image: url("../images/bg-light-theme.png");
+    --section__title-color: #000000;
+    --section__title_primary-color: #ffffff;
+    --card__content-bg-color: #ffffff;
+    --card__subtitle-color: #000000;
+    --card__title-color: var(--son-accent);
+    --card__desc-color: #000000;
+    --card__divider-color: rgba(0, 0, 0, 0.2);
+    --btn-booking-color: #ffffff;
+    --info-icon-color: var(--son-accent);
+    --nav-button-hover-bg-color: #ffffff;
+    --news-section-bg-color: #ffffff;
+    --content-booking-color: rgba(212, 212, 212, 0.7);
+    --bg-component-subpage-color: #d4d4d4;
+    --header-calendar: rgba(115, 115, 115, 0.5);
+    --container-calendar: rgba(212, 212, 212, 0.5);
+    --weekday-calendar: #333333;
+    --btn-booking-bg-color: var(--son-accent);
+    --input-group-label-color: var(--son-muted);
+    --input-group-input-bg-color: #ffffff;
+    --yellow-text-color: var(--son-text);
+    --notch-bg-color: rgba(115, 115, 115, 0.5);
+    --table-header-bg-color: var(--son-search);
+    --table-body-odd-bg-color: rgba(212, 212, 212, 0.5);
+    --table-body-even-bg-color: #d4d4d4;
+    --table-container-bg-color: transparent;
+}
+
+.header {
+    background-color: var(--header-bg-color);
+}
+
+.header--scrolled {
+    background-color: rgba(var(--header-bg-color), 0.8);
+    padding: 10px 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(8px);
+}
+
+
+
+.info-icon svg {
+    fill: var(--info-icon-color);
+}
+
+.card {
+    border: none;
+}
+
+.trailer {
+    background-color: #e1e1e1;
+}
+
+.calendar-grid {
+    gap: 10px;
+}
+
+.day-cell {
+    border: none;
+    border-radius: 10px;
+    background-color: #d9d9d9;
+    min-height: 150px;
+}
+
+    .day-cell.has-event {
+        background-color: var(--son-search);
+    }
+
+    .day-number,
+    .day-cell.active-date .day-number {
+        color: #000000;
+        font-weight: bold;
+    }
+
+    .day-cell.has-event:has(.time-btn.selected) {
+        background-color: #ffffff;
+        border: 1px solid var(--son-accent);
+        outline: none;
+    }
+
+.time-btn {
+    background-color: var(--son-muted);
+    color: #ffffff;
+}
+
+    .time-btn.selected {
+        background-color: var(--son-accent);
+        color: #ffffff;
+    }
+
+.icon-dark {
+    display: none;
+}
+
+.icon-light {
+    display: block;
+}
+
+.header {
+    background-color: #1e1e1ecc !important;
+}
+
+svg.icon-status path {
+    fill: var(--primary-color);
+}

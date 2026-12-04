@@ -1,0 +1,78 @@
+@model WEB.Ticket.Models.ServiceSystemIndexViewModel
+@{
+    ViewData["Title"] = "Hệ thống dịch vụ";
+    ViewData["BodyClass"] = "service-system-page";
+    ViewData["IsNewHome"] = true;
+    ViewData["SEODescription"] = "Dịch vụ nghệ thuật và giải pháp cho doanh nghiệp của Ticket.";
+    var fallbackImage = Url.Content("~/images/home/media-placeholder.svg");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/service-system.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/solid.min.css" />
+}
+<main id="main-content" class="service-system" data-home-media-fallback="@fallbackImage">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.ServiceSystem, serviceSlides = Model.Banners })
+    <div class="service-listing">
+        <div class="service-shell">
+            <div class="service-section-heading">
+                <p class="service-kicker">Hệ thống dịch vụ</p>
+                <h2>Các dịch vụ chúng tôi <em>thực hiện</em></h2>
+            </div>
+            @if (Model.Services.Items.Count > 0)
+            {
+                <div class="service-grid">
+                    @foreach (var item in Model.Services.Items)
+                    {
+                        <article class="service-card">
+                            @if (item.IconClass != null)
+                            {
+                                <div class="service-card__icon"><i class="@item.IconClass" aria-hidden="true"></i></div>
+                            }
+                            else
+                            {
+                                <img class="service-card__image" src="@(item.ImageUrl ?? fallbackImage)" alt="@item.Title" loading="lazy" />
+                            }
+                            <div class="service-card__body">
+                                <h3>@item.Title</h3>
+                                @if (!string.IsNullOrWhiteSpace(item.DescriptionHtml))
+                                {
+                                    <div class="service-rich-content">
+                                        @Html.Raw(item.DescriptionHtml)
+                                    </div>
+                                }
+                            </div>
+                            @await Html.PartialAsync("_ServiceActions", item)
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="service-empty" role="status">@(Model.ServicesAvailable ? "Chưa có dịch vụ để hiển thị." : "Chưa tải được danh sách dịch vụ. Vui lòng thử lại sau.")</p>
+            }
+            @if (Model.ServicesAvailable && (Model.Services.HasPreviousPage || Model.Services.HasNextPage))
+            {
+                <nav class="service-pagination" aria-label="Phân trang dịch vụ">
+                    @if (Model.Services.HasPreviousPage)
+                    {
+                        <a href="@Url.Action("Index", "ServiceSystem", new { pageIndex = Model.Services.PageIndex - 1 })">Trang trước</a>
+                    }
+                    <span>Trang @Model.Services.PageIndex / @Model.Services.TotalPages</span>
+                    @if (Model.Services.HasNextPage)
+                    {
+                        <a href="@Url.Action("Index", "ServiceSystem", new { pageIndex = Model.Services.PageIndex + 1 })">Trang sau</a>
+                    }
+                </nav>
+            }
+            @if (Model.Services.Items.Any(service => service.HasRegister))
+            {
+                @await Html.PartialAsync("_ServiceRegistration")
+            }
+        </div>
+    </div>
+</main>
+@section Scripts {
+    <script src="~/js/home-media.js" asp-append-version="true" defer></script>
+    <script src="~/js/service-system.js" asp-append-version="true" defer></script>
+}

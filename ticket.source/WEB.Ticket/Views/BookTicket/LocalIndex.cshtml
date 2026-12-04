@@ -1,0 +1,200 @@
+@using Model.HomePage
+@{
+    ViewData["Title"] = "Đặt vé";
+    ViewData["BodyClass"] = "sub-page ticket-checkout";
+    ViewData["CanReturnToDates"] = true;
+    var profile = Context.Items[typeof(LocalCustomerProfile)] as LocalCustomerProfile;
+    var sepayLive = ViewBag.SepayLiveEnabled == true;
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+    var loginUrl = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Content("~/dang-nhap"), "returnUrl", returnUrl);
+}
+<main class="local-booking" id="localBooking" data-show-id="@ViewBag.ShowId" data-schedule-id="@ViewBag.ScheduleId" data-step="@ViewBag.CheckoutStep" data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
+    @await Html.PartialAsync("_LocalCheckoutHeader", 1)
+    @Html.AntiForgeryToken()
+    <div class="checkout-width checkout-body">
+        <p id="localBookingMessage" class="checkout-message" role="status" aria-live="polite" hidden></p>
+        <a id="localBookingSessionLogin" class="checkout-button checkout-outline" href="@loginUrl" hidden>Đăng nhập lại</a>
+        <p id="localBookingEmpty" class="checkout-card" hidden>Chọn một <a href="/san-pham-nghe-thuat">chương trình nghệ thuật</a> để xem lịch diễn.</p>
+
+        <section id="localScheduleSection" aria-labelledby="localScheduleHeading">
+            <h1 class="checkout-heading" id="localScheduleHeading" tabindex="-1">Chọn ngày diễn</h1>
+            <div class="checkout-date-nav">
+                <button id="localMonthPrev" class="checkout-icon" type="button" aria-label="Tháng trước">‹</button>
+                <span id="localMonthLabel" aria-live="polite"></span>
+                <button id="localMonthNext" class="checkout-icon" type="button" aria-label="Tháng sau">›</button>
+            </div>
+            <div class="checkout-date-strip">
+                <div id="localBookingDates" class="checkout-dates" role="region" tabindex="0" aria-label="Tất cả ngày trong tháng"></div>
+                <button id="localDatesPrev" class="checkout-icon" type="button" aria-controls="localBookingDates" aria-label="Cuộn đến các ngày trước" hidden>‹</button>
+                <button id="localDatesNext" class="checkout-icon" type="button" aria-controls="localBookingDates" aria-label="Cuộn đến các ngày tiếp theo" hidden>›</button>
+            </div>
+            <h2 class="checkout-heading checkout-venues-heading">Chọn địa điểm</h2>
+            <p id="localDateAvailability" class="checkout-muted" role="status" hidden></p>
+            <div id="localBookingTimes" class="checkout-venues" aria-label="Suất diễn theo địa điểm"></div>
+            <select id="localSchedule" aria-label="Suất diễn" hidden><option value="">Đang tải suất diễn…</option></select>
+            <div class="checkout-centered-actions">
+                <button id="localChooseSeats" class="checkout-button checkout-primary" type="button" disabled>Tiếp tục</button>
+            </div>
+        </section>
+
+        <div class="checkout-event checkout-card" id="localCheckoutEvent" hidden>
+            <img id="localEventPoster" class="checkout-event-poster" src="~/images/home/media-placeholder.svg" alt="" />
+            <div class="checkout-event-main">
+                <h1 id="localEventTitle"></h1>
+                <div class="checkout-event-meta">
+                    <div class="checkout-event-fact checkout-event-fact--time">
+                        <strong id="localEventTime"></strong>
+                        <span id="localEventDate"></span>
+                    </div>
+                    <div class="checkout-event-fact checkout-event-fact--location" id="localEventLocation" hidden>
+                        <strong id="localEventHall"></strong>
+                        <span id="localEventAddress"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="checkout-event-aside">
+                <p id="localHoldTimer" class="checkout-timer" role="timer" aria-label="Thời gian giữ ghế còn lại" aria-live="off" hidden></p>
+                <dl class="checkout-event-sales" id="localEventSaleTimes" hidden>
+                    <div id="localEventOpenSale" hidden><dt>Mở bán</dt><dd></dd></div>
+                    <div id="localEventCloseSale" hidden><dt>Đóng bán</dt><dd></dd></div>
+                </dl>
+            </div>
+        </div>
+        <button type="button" id="localHoldRetry" class="checkout-button checkout-outline" hidden>Thử lại yêu cầu vừa gửi</button>
+
+        <section id="localSeatSection" aria-labelledby="localSeatHeading" hidden>
+            <div class="checkout-seat-layout">
+                <aside class="checkout-card checkout-seat-sidebar">
+                    <h2 id="localSeatHeading" tabindex="-1">Đổi suất diễn</h2>
+                    <div class="checkout-date-nav checkout-seat-date-nav">
+                        <button id="localSeatMonthPrev" class="checkout-icon" type="button" aria-label="Tháng trước">‹</button>
+                        <span id="localSeatMonthLabel" aria-live="polite"></span>
+                        <button id="localSeatMonthNext" class="checkout-icon" type="button" aria-label="Tháng sau">›</button>
+                    </div>
+                    <div id="localSeatDates" class="checkout-dates checkout-dates-compact" role="region" tabindex="0" aria-label="Tất cả ngày trong tháng"></div>
+                    <p class="checkout-seat-time-label">Khung giờ chiếu</p>
+                    <div id="localSeatTimes" class="checkout-seat-times" aria-label="Khung giờ cùng ngày"></div>
+                    <section class="checkout-seats-options" aria-labelledby="localTierHeading">
+                        <h3 id="localTierHeading">Hạng vé</h3>
+                        <div id="localSeatTiers"></div>
+                    </section>
+                    <section class="checkout-seats-options" aria-labelledby="localLegendHeading">
+                        <h3 id="localLegendHeading">Trạng thái ghế</h3>
+                        <ul class="checkout-legend">
+                            <li><i class="checkout-dot checkout-dot-selected" aria-hidden="true"></i>Ghế đang chọn</li>
+                            <li><i class="checkout-dot checkout-dot-unavailable" aria-hidden="true"></i>Ghế không khả dụng</li>
+                        </ul>
+                    </section>
+                </aside>
+                <div class="checkout-card checkout-map-card">
+                    <div class="checkout-map-tools" aria-label="Điều chỉnh sơ đồ ghế">
+                        <button class="checkout-icon" id="localSeatZoomIn" type="button" aria-label="Phóng to sơ đồ">+</button>
+                        <button class="checkout-icon" id="localSeatZoomOut" type="button" aria-label="Thu nhỏ sơ đồ">−</button>
+                        <button class="checkout-icon" id="localSeatZoomReset" type="button" aria-label="Đặt lại sơ đồ">↻</button>
+                    </div>
+                    <div class="checkout-stage" aria-hidden="true">Sân khấu</div>
+                    <div id="localSeatMap" class="local-seat-map" role="region" tabindex="0" aria-label="Sơ đồ ghế"></div>
+                    @if (profile == null)
+                    {
+                        <a class="checkout-button checkout-outline" id="localBookingLogin" href="@loginUrl">Đăng nhập để giữ ghế</a>
+                    }
+                </div>
+            </div>
+            <div class="checkout-total-bar">
+                <h3 id="localHoldSummary">Ghế đã chọn (0)</h3>
+                <ul id="localSelectedSeats" class="checkout-selected-seats"></ul>
+                <div class="checkout-total-bottom">
+                    <div><span>Tổng tiền</span><strong id="localSeatTotal">0 đ</strong></div>
+                    <div class="checkout-actions">
+                        <button type="button" id="localHoldRelease" class="checkout-button checkout-on-dark" disabled>Bỏ giữ ghế</button>
+                        <button type="button" id="localHoldNext" class="checkout-button checkout-gold" disabled>Tiếp tục <span aria-hidden="true">→</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="localHoldConfirmation" aria-labelledby="localConfirmHeading" hidden>
+            <div class="checkout-card checkout-info-layout">
+                <section aria-labelledby="localConfirmHeading">
+                    <h2 class="checkout-subheading" id="localConfirmHeading" tabindex="-1">Thông tin khách hàng</h2>
+                    @if (profile != null)
+                    {
+                        <div class="checkout-profile">
+                            <label>Họ tên người nhận<input value="@profile.Fullname" readonly /></label>
+                            <label>Số điện thoại<input value="@profile.Phone" readonly /></label>
+                            <label>Email<input value="@profile.Email" readonly /></label>
+                        </div>
+                        <p class="checkout-muted">Vé được lưu trong tài khoản này sau khi thanh toán.</p>
+                    }
+                </section>
+                <section aria-labelledby="localOrderSummaryHeading">
+                    <h2 class="checkout-subheading" id="localOrderSummaryHeading">Thông tin đơn hàng</h2>
+                    <dl class="checkout-facts">
+                        <dt>Chương trình</dt><dd id="localConfirmShow"></dd>
+                        <dt>Suất diễn</dt><dd id="localConfirmTime"></dd>
+                        <dt id="localConfirmHallLabel" hidden>Rạp</dt><dd id="localConfirmHall" hidden></dd>
+                        <dt>Vị trí ghế</dt><dd id="localConfirmSummary"></dd>
+                        <dt>Tạm tính</dt><dd id="localConfirmSubtotal"></dd>
+                        <dt id="localConfirmDiscountLabel" hidden>Giảm giá</dt><dd id="localConfirmDiscount" hidden></dd>
+                    </dl>
+                    @if (ViewBag.VouchersEnabled is true)
+                    {
+                        <div class="local-voucher">
+                            <label for="localVoucherCode">Mã giảm giá</label>
+                            <div class="checkout-voucher-form">
+                                <input id="localVoucherCode" maxlength="50" autocomplete="off" spellcheck="false" placeholder="Nhập mã giảm giá" aria-describedby="localVoucherMessage" />
+                                <button type="button" id="localVoucherPreview" class="checkout-button checkout-primary">Áp dụng</button>
+                            </div>
+                            <p id="localVoucherMessage" role="status" aria-live="polite"></p>
+                        </div>
+                    }
+                </section>
+            </div>
+            <div class="checkout-total-bar checkout-total-bottom">
+                <div><span>Tổng tiền</span><strong id="localOrderTotal">0 đ</strong></div>
+                <div class="checkout-actions">
+                    <button type="button" id="localHoldBack" class="checkout-button checkout-on-dark"><span aria-hidden="true">←</span> Quay lại</button>
+                    <button type="button" id="localChoosePayment" class="checkout-button checkout-gold" disabled>Tiếp tục thanh toán <span aria-hidden="true">→</span></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="localPaymentSection" aria-labelledby="localPaymentHeading" data-payment-mode="@(sepayLive ? "live" : "unavailable")" hidden>
+            <div class="checkout-payment-layout">
+                <div class="checkout-card checkout-payment-method-card">
+                    <h2 class="checkout-subheading" id="localPaymentHeading" tabindex="-1">Phương thức thanh toán</h2>
+                    <div class="checkout-methods" role="group" aria-labelledby="localPaymentHeading">
+                        <label class="checkout-method">
+                            <input type="radio" name="checkoutPayment" value="vietqr" checked disabled="@(!sepayLive)" />
+                            <strong>VietQR</strong><small>Chuyển khoản ngân hàng</small>
+                        </label>
+                    </div>
+                    <p class="checkout-payment-status" id="localPaymentMessage" role="status"></p>
+                </div>
+                <div class="checkout-card checkout-payment-total-card">
+                    <h2 class="checkout-subheading">Tổng thanh toán</h2>
+                    <strong id="localPaymentTotal"></strong>
+                    <div class="checkout-actions">
+                        <button type="button" id="localPaymentBack" class="checkout-button checkout-outline"><span aria-hidden="true">←</span> Quay lại</button>
+                        <button type="button" id="localCreateOrder" class="checkout-button checkout-primary" disabled>Tạo mã VietQR <span aria-hidden="true">→</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <dialog id="localSeatLimit" class="checkout-seat-dialog" aria-labelledby="localSeatLimitTitle">
+            <form method="dialog">
+                <h2 class="checkout-subheading" id="localSeatLimitTitle">Giới hạn số lượng vé</h2>
+                <p id="localSeatLimitText"></p>
+                <button class="checkout-button checkout-primary" value="close">Đã hiểu</button>
+            </form>
+        </dialog>
+        <noscript>Vui lòng bật JavaScript để tải sơ đồ và giữ ghế.</noscript>
+    </div>
+</main>
+@section Styles {
+    <link rel="stylesheet" href="~/css/local-booking.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/local-booking.js" asp-append-version="true"></script>
+}

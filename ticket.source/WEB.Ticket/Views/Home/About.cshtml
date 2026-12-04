@@ -1,0 +1,150 @@
+@model WEB.Ticket.Models.AboutViewModel
+@{
+    ViewData["Title"] = "Về chúng tôi";
+    ViewData["IsNewHome"] = true;
+    ViewData["SEODescription"] = "Ticket hoạt động trong lĩnh vực nghệ thuật biểu diễn, đào tạo và truyền thông sáng tạo, kết nối cảm xúc và lan tỏa giá trị thương hiệu thông qua nghệ thuật.";
+    ViewData["SEOImage"] = Url.Content("~/images/about/f52e5.png");
+    var sectors = Model.Sectors;
+    var staffs = Model.Staffs;
+    var capabilities = Model.Capabilities;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+}
+
+<main id="main-content" class="about-page">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.About })
+
+    <section class="about-intro about-section" aria-labelledby="about-intro-title">
+        <div class="son-container about-intro__grid">
+            <div class="about-intro__copy">
+                <p class="about-eyebrow">Về Ticket</p>
+                <h2 id="about-intro-title">Chúng tôi <em>là ai?</em></h2>
+                <div class="about-intro__description">
+                    @if (Model.Local)
+                    {
+                        @if (!Model.ContentAvailable)
+                        {
+                            <p role="alert">Chưa tải được nội dung giới thiệu. Vui lòng thử lại sau.</p>
+                        }
+                        else if (string.IsNullOrWhiteSpace(Model.ContentHtml))
+                        {
+                            <p>Nội dung đang được cập nhật.</p>
+                        }
+                        else
+                        {
+                            @Html.Raw(Model.ContentHtml)
+                        }
+                    }
+                    else
+                    {
+                    <p>Ticket là đơn vị hoạt động trong lĩnh vực nghệ thuật biểu diễn, đào tạo và truyền thông sáng tạo, với sứ mệnh kết nối cảm xúc và lan tỏa giá trị thương hiệu thông qua nghệ thuật.</p>
+                    <p>Khởi nguồn từ niềm đam mê sân khấu, chúng tôi mang tinh thần sáng tạo của nghệ thuật ứng dụng vào từng sản phẩm truyền thông – từ những vở diễn giàu cảm xúc, chương trình nghệ thuật chuyên nghiệp đến các chiến dịch quảng bá thương hiệu mang dấu ấn riêng.</p>
+                    }
+                </div>
+                <ul class="about-meaning" aria-label="Giá trị của Ticket">
+                    <li class="about-meaning__item"><b>Cảm xúc &amp; Sân khấu</b><span lang="en">Sense &amp; Stage</span></li>
+                    <li class="about-meaning__item"><b>Sáng tạo &amp; Khác biệt</b><span lang="en">Originality</span></li>
+                    <li class="about-meaning__item"><b>Kết nối &amp; Nuôi dưỡng giá trị</b><span lang="en">Network &amp; Nurture</span></li>
+                </ul>
+            </div>
+            <div class="about-intro__photos" aria-label="Các chương trình nghệ thuật Ticket">
+                <div class="about-intro__photo about-intro__photo--portrait"><img src="~/images/about/f170b.png" alt="Ca sĩ biểu diễn cùng nghệ sĩ trên sân khấu" loading="lazy" /></div>
+                <div class="about-intro__photo-stack">
+                    <div class="about-intro__photo"><img src="~/images/about/bd978.png" alt="Các nghệ sĩ trình diễn nhạc kịch" loading="lazy" /></div>
+                    <div class="about-intro__photo"><img src="~/images/about/df7ad.png" alt="Chương trình nghệ thuật truyền thống do Ticket thực hiện" loading="lazy" /></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-fields about-section" aria-labelledby="about-fields-title">
+        <div class="son-container">
+            <p class="about-eyebrow">Lĩnh vực hoạt động</p>
+            <h2 id="about-fields-title">Các lĩnh vực chúng tôi <em>thực hiện</em></h2>
+            @if (sectors.Count == 0)
+            {
+                <p class="about-empty" role="@(Model.SectorsAvailable ? null : "alert")">@(Model.SectorsAvailable ? "Nội dung đang được cập nhật." : "Chưa tải được lĩnh vực hoạt động. Vui lòng thử lại sau.")</p>
+            }
+            else
+            {
+                <div class="about-fields__swiper swiper" aria-label="Các lĩnh vực hoạt động">
+                    <div class="about-fields__grid swiper-wrapper">
+                    @foreach (var sector in sectors)
+                    {
+                        <article class="about-field-card swiper-slide">
+                            <img class="about-field-card__icon" src="@(Url.PublicContentUrl(sector.Icon) ?? Url.Content("~/images/about/79a8e.svg"))" alt="" aria-hidden="true" />
+                            <h3>@sector.Title</h3>
+                            <ul>
+                                @foreach (var line in (sector.Description ?? "").Split('\n'))
+                                {
+                                    if (!string.IsNullOrWhiteSpace(line))
+                                    {
+                                        <li>@line.Trim()</li>
+                                    }
+                                }
+                            </ul>
+                            <a href="@(Url.PublicContentUrl(sector.LinkCta) ?? "#lien-he-tu-van")" class="about-field-card__link">Xem chi tiết <img src="~/images/about/bfeb5.svg" alt="" /></a>
+                        </article>
+                    }
+                    </div>
+                </div>
+                <div class="about-fields__pagination" aria-label="Chọn nhóm lĩnh vực"></div>
+            }
+        </div>
+    </section>
+
+    <section class="about-team about-section" aria-labelledby="about-team-title">
+        <div class="son-container">
+            <p class="about-eyebrow">Đội ngũ nhân sự và chuyên gia</p>
+            <h2 id="about-team-title">Nơi hội tụ các nghệ sĩ,<span class="about-team__title-break"> </span>chuyên gia <em>uy tín</em></h2>
+            @if (staffs.Count == 0)
+            {
+                <p class="about-empty" role="@(Model.StaffsAvailable ? null : "alert")">@(Model.StaffsAvailable ? "Nội dung đang được cập nhật." : "Chưa tải được đội ngũ. Vui lòng thử lại sau.")</p>
+            }
+            else
+            {
+                <div class="about-team__carousel">
+                    <button class="about-team__arrow about-team__arrow--previous" type="button" aria-label="Xem nghệ sĩ trước" data-team-previous><img src="~/images/about/dd6b9.svg" alt="" /></button>
+                    <div class="about-team__swiper swiper" aria-label="Đội ngũ nghệ sĩ và chuyên gia">
+                        <div class="about-team__people swiper-wrapper">
+                        @foreach (var staff in staffs)
+                        {
+                            <article class="about-person swiper-slide">
+                                <div class="about-person__portrait"><img class="about-person__image" src="@(Url.PublicContentUrl(staff.AvatarUrl) ?? Url.Content("~/images/account-profile/avatar.png"))" alt="@staff.FullName" loading="lazy" /><img class="about-person__ring" src="~/images/about/7c084.svg" alt="" /><img class="about-person__ring about-person__ring--inner" src="~/images/about/734b4.svg" alt="" /></div>
+                                <h3>@staff.FullName</h3><p class="about-person__role">@staff.Title</p><div>@Html.Raw(Url.SanitizePublicHtml(staff.Description))</div>
+                            </article>
+                        }
+                        </div>
+                    </div>
+                    <button class="about-team__arrow about-team__arrow--next" type="button" aria-label="Xem nghệ sĩ tiếp theo" data-team-next><img src="~/images/about/dd6b9.svg" alt="" /></button>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="about-capabilities about-section" aria-labelledby="about-capabilities-title">
+        <div class="son-container">
+            <p class="about-eyebrow">Năng lực &amp; chứng chỉ</p>
+            <h2 id="about-capabilities-title">Uy tín chuyên môn &amp; Công nghệ bán vé <em>vượt trội</em></h2>
+            <div class="about-capabilities__grid">
+                <div class="about-capabilities__photo"><img src="~/images/about/26f3c.png" alt="Tập thể nghệ sĩ Ticket trong một chương trình nhạc kịch" loading="lazy" /></div>
+                <div class="about-capabilities__list">
+                    @if (capabilities.Count == 0)
+                    {
+                        <p class="about-empty" role="@(Model.CapabilitiesAvailable ? null : "alert")">@(Model.CapabilitiesAvailable ? "Nội dung đang được cập nhật." : "Chưa tải được năng lực. Vui lòng thử lại sau.")</p>
+                    }
+                    @foreach (var capability in capabilities)
+                    {
+                        <a class="about-capability" href="@(Url.PublicContentUrl(capability.LinkCta) ?? "#lien-he-tu-van")" aria-label="@capability.Title"><img class="about-capability__icon" src="@(Url.PublicContentUrl(capability.Icon) ?? Url.Content("~/images/about/2f8e5.svg"))" alt="" /><span><strong>@capability.Title</strong><span>@Html.Raw(Url.SanitizePublicHtml(capability.Description))</span></span><img class="about-capability__arrow" src="~/images/about/3c7ec.svg" alt="" /></a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script src="~/js/about.js" asp-append-version="true" defer></script>
+}

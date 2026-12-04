@@ -1,0 +1,195 @@
+/* Registration flow: Figma nodes 209:13017, 13194, 12273, 12821, 13581, 13943 */
+.son-register-overlay {
+    position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
+    padding: 16px; overflow-y: auto; overscroll-behavior: contain;
+    background: rgba(0,0,0,.5); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+.son-register-overlay.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
+.son-register-modal {
+    position: relative; width: 100%; max-width: 600px; max-height: calc(100dvh - 32px); overflow: clip;
+    background: var(--son-background); border-radius: 12px; box-shadow: 0 8px 24px #00000026;
+    transform: translateY(10px) scale(.97); transition: transform .25s ease;
+}
+.son-register-overlay.is-active .son-register-modal { transform: none; }
+.son-register-brush {
+    position: absolute; bottom: -43px; right: -135px; width: 447px; height: 298px;
+    opacity: .5; object-fit: cover; pointer-events: none; user-select: none;
+}
+.son-register-close {
+    position: absolute; top: 16px; right: 16px; z-index: 3; width: 48px; height: 48px;
+    border: 0; border-radius: 50%; padding: 0; background: var(--son-surface); cursor: pointer;
+}
+.son-register-close img { display: block; width: 100%; height: 100%; }
+.son-register-close:focus-visible { outline: 2px solid var(--son-accent); }
+.son-register-content { position: relative; z-index: 1; box-sizing: border-box; max-height: calc(100dvh - 32px); overflow-y: auto; padding: 32px 64px; }
+.son-register-step[hidden], .son-register-alert[hidden], .son-register-error:empty { display: none !important; }
+.son-register-step { font-family: Manrope, Arial, sans-serif; color: var(--son-text); }
+.son-register-heading { text-align: center; margin: 0 0 32px; }
+.son-register-eyebrow {
+    margin: 0 0 8px; font-family: Oswald, sans-serif; font-size: 12px; font-weight: 400;
+    line-height: 18px; letter-spacing: 4px; color: var(--son-accent);
+}
+.son-register-heading h2, .son-register-success h2 {
+    margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 36px;
+    font-weight: 700; line-height: 1.38; color: var(--son-text);
+}
+.son-register-intro { margin: 16px 0 0; font-size: 14px; line-height: 22px; color: var(--son-muted); }
+.son-register-intro strong { color: var(--son-accent); font-weight: 700; white-space: nowrap; }
+.son-register-field { margin: 0 0 16px; }
+.son-register-field label, .son-register-otp-label {
+    display: block; margin: 0 0 8px; font-size: 14px; font-weight: 500; line-height: 20px;
+}
+.son-register-field label span, .son-register-otp-label span { color: var(--son-accent); }
+.son-register-field > input, .son-register-password-wrap, .son-register-icon-field {
+    width: 100%; height: 46px; border: 1px solid var(--son-border); border-radius: 8px; background: var(--son-surface);
+}
+.son-register-password-wrap input, .son-register-icon-field input, .son-register-icon-field select {
+    box-sizing: border-box; width: 100%; height: 100%; min-width: 0; border: 0; outline: 0;
+    padding: 0 20px; border-radius: 8px; background: transparent; color: var(--son-text);
+    font: 14px Manrope, Arial, sans-serif;
+}
+.son-register-field > input { box-sizing: border-box; padding: 0 20px; outline: none; color: var(--son-text); font: 14px Manrope, Arial, sans-serif; }
+.son-register-field input::placeholder { color: #a0a0a0; }
+.son-register-field > input:focus, .son-register-password-wrap:focus-within, .son-register-icon-field:focus-within {
+    border-color: var(--son-accent); box-shadow: 0 0 0 3px #882a3b1f;
+}
+.son-register-field .is-invalid, .son-register-otp-inputs .is-invalid { border-color: #dc2626 !important; }
+.son-register-error { display: block; margin-top: 4px; color: #dc2626; font-size: 12px; line-height: 17px; }
+.son-register-error--center { text-align: center; }
+.son-register-alert {
+    margin-bottom: 16px; padding: 10px 14px; border: 1px solid #fca5a5; border-radius: 8px;
+    background: #fef2f2; color: #dc2626; text-align: center; font: 13px/1.4 Manrope, Arial, sans-serif;
+}
+.son-register-alert.is-success { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+.son-register-primary, .son-register-secondary {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+    border-radius: 8px; cursor: pointer; font: 700 14px Manrope, Arial, sans-serif; letter-spacing: .05em;
+}
+.son-register-primary { border: 0; background: var(--son-brand); color: #fff; box-shadow: 0 4px 14px #d33a2a40; }
+.son-register-secondary { border: 1px solid var(--son-accent); background: transparent; color: var(--son-accent); }
+.son-register-primary:hover:not(:disabled), .son-register-secondary:hover:not(:disabled) { filter: brightness(.96); }
+.son-register-primary:disabled, .son-register-secondary:disabled { opacity: .6; cursor: wait; }
+.son-register-actions { display: flex; gap: 16px; margin-top: 32px; }
+.son-register-actions > * { flex: 1; }
+.son-register-login-prompt { margin: 16px 0 0; text-align: center; color: var(--son-muted); font-size: 14px; }
+.son-register-login-prompt a { color: var(--son-accent); font-weight: 700; text-decoration: none; }
+.son-register-login-prompt a:hover { text-decoration: underline; }
+.son-register-otp-label { text-align: center; }
+.son-register-otp-inputs { display: flex; gap: 10px; justify-content: space-between; }
+.son-register-otp-inputs input {
+    width: calc((100% - 50px)/6); height: 75px; border: 1px solid var(--son-border); border-radius: 8px;
+    background: var(--son-surface); outline: 0; text-align: center; color: var(--son-text); font: 600 28px Manrope, Arial, sans-serif;
+}
+.son-register-otp-inputs input:focus { border-color: var(--son-accent); box-shadow: 0 0 0 3px #882a3b1f; }
+.son-register-countdown { margin: 16px 0 24px; text-align: center; color: var(--son-muted); font-size: 14px; }
+.son-register-countdown button, .son-register-email-resend button {
+    margin-left: 8px; border: 0; padding: 0; background: transparent; color: var(--son-accent);
+    text-decoration: underline; cursor: pointer; font: inherit;
+}
+.son-register-email-resend button:disabled { color: #a0a0a0; cursor: default; }
+.son-register-password-wrap { display: flex; align-items: center; }
+.son-register-password-wrap input { padding-right: 48px; }
+.son-register-password-wrap button { width: 44px; height: 44px; margin-left: -44px; border: 0; padding: 10px; background: transparent; cursor: pointer; }
+.son-register-password-wrap button img { width: 24px; height: 24px; }
+.son-register-password-hint { display: block; margin-top: 5px; color: var(--son-muted); font-size: 12px; }
+.son-register-password-hint.is-valid { color: #16803c; }
+.son-register-password-hint.is-valid::before { content: '✓ '; font-weight: 700; }
+.son-register-two-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.son-register-icon-field { position: relative; display: flex; align-items: center; }
+.son-register-icon-field input, .son-register-icon-field select { padding-right: 40px; }
+.son-register-icon-field img { position: absolute; right: 16px; width: 20px; height: 20px; pointer-events: none; }
+.son-register-field-icon { position: absolute; right: 16px; width: 20px; height: 20px; pointer-events: none; }
+.son-register-icon-field .son-register-field-icon img { position: static; display: block; width: 20px; height: 20px; }
+.son-register-date-placeholder, .son-register-password-length, .son-register-mobile-divider { display: none; }
+.son-register-icon-field select { appearance: none; cursor: pointer; }
+.son-register-date-field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.son-register-terms { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--son-muted); }
+.son-register-terms input { flex: 0 0 18px; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--son-accent); }
+.son-register-terms a { color: var(--son-accent); text-decoration: underline; }
+.son-register-step[data-register-step="email"] .son-register-intro { margin-top: 8px; font-size: 16px; line-height: 24px; }
+.son-register-email-note { display: flex; align-items: center; gap: 12px; padding: 8px 24px 8px 12px; border-radius: 8px; background: #882a3b1a; color: var(--son-text, var(--son-text)); font-size: 14px; font-weight: 500; line-height: 24px; }
+.son-register-email-note strong { color: var(--son-accent); font-weight: 700; }
+.son-register-email-note img { flex: 0 0 24px; width: 24px; height: 24px; }
+.son-register-email-resend { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 16px 0 32px; color: var(--son-muted); font-size: 13px; line-height: 18px; }
+.son-register-email-resend button { margin-left: 0; font-weight: 700; }
+.son-register-divider { width: 1px; height: 16px; background: #d1d1d1; }
+.son-register-success { text-align: center; }
+.son-register-success > img { display: block; margin: 0 auto 16px; width: 80px; height: 80px; }
+.son-register-success h2 { margin-bottom: 32px; font-size: 30px; line-height: 45px; }
+.son-register-success h2 span { color: var(--son-accent); }
+.son-register-success .son-register-primary, .son-register-step[data-register-step="email"] .son-register-primary { box-shadow: none; letter-spacing: normal; }
+.son-register-verification-message { margin: -16px 0 32px; font-size: 16px; line-height: 24px; color: var(--son-muted, var(--son-muted)); overflow-wrap: anywhere; }
+.son-register-verification-message[hidden] { display: none; }
+@media (max-width: 800px) {
+    body:has(.son-register-overlay.is-active) { overflow: hidden; }
+    .son-register-overlay, .son-register-overlay * { box-sizing: border-box; }
+    .son-register-overlay { height: 100dvh; font-size: 14px; }
+    .son-register-modal { flex-shrink: 0; }
+    .son-register-overlay.is-active .son-register-modal { transform: translateY(var(--son-register-mobile-offset, 0px)); }
+    .son-register-overlay:is([data-active-register-step="otp"], [data-active-register-step="details"]) { --son-register-mobile-offset: .5px; }
+    .son-register-overlay:is([data-active-register-step="password"], [data-active-register-step="email"], [data-active-register-step="success"]) { --son-register-mobile-offset: 1px; }
+    .son-register-overlay[data-active-register-step="password"] .son-register-modal { box-shadow: inset 1px 0 var(--son-border), 0 8px 24px #00000026; }
+    .son-register-content { padding: 32px 48px; }
+    .son-register-close { display: none; }
+    .son-register-brush { width: 447px; height: 298px; right: -135px; bottom: -43.5px; }
+    .son-register-overlay[data-active-register-step="details"] .son-register-brush { bottom: -44px; }
+    .son-register-heading h2, .son-register-success h2 { font-size: 24px; line-height: 32px; }
+    .son-register-eyebrow { width: 285px; max-width: 100%; margin-inline: auto; line-height: 18px; }
+    .son-register-step:not([data-register-step="phone"]) .son-register-eyebrow { display: none; }
+    .son-register-intro { margin-top: 8px; line-height: 24px; }
+    .son-register-intro strong { font-weight: 400; }
+    .son-register-field label { line-height: normal; }
+    .son-register-step[data-register-step="phone"] label { line-height: 24px; }
+    .son-register-step[data-register-step="phone"] .son-register-field { margin-bottom: 32px; }
+    .son-register-field > input, .son-register-password-wrap input, .son-register-icon-field input, .son-register-icon-field select { padding-left: 15px; line-height: 24px; }
+    .son-register-field > input { padding-right: 15px; }
+    .son-register-field-icon { right: 15px; }
+    .son-register-field input::placeholder { color: var(--son-muted); opacity: 1; }
+    .son-register-icon-field select:has(option[value=""]:checked) { color: var(--son-muted); }
+    .son-register-primary, .son-register-secondary { min-width: 0; height: 48px; padding: 0 12px; box-shadow: none; letter-spacing: normal; }
+    .son-register-login-prompt { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; line-height: 24px; }
+    .son-register-login-prompt a { text-decoration: underline; }
+    .son-register-otp-label { margin-bottom: 16px; line-height: 24px; }
+    .son-register-otp-inputs { gap: 10px; }
+    .son-register-otp-inputs input { flex: 1; min-width: 0; width: calc((100% - 50px)/6); height: 50px; padding: 0; font-size: 22px; }
+    .son-register-countdown { margin: 16px 0 32px; color: var(--son-accent); font-size: 13px; font-weight: 500; line-height: normal; }
+    .son-register-password-wrap input { padding-right: 55px; }
+    .son-register-password-wrap button { display: flex; align-items: center; justify-content: center; flex: 0 0 24px; width: 24px; height: 24px; margin-left: -39px; padding: 0; }
+    .son-register-password-wrap picture, .son-register-password-wrap img { display: block; width: 24px; height: 24px; }
+    .son-register-password-hint { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--son-text); font-size: 13px; line-height: 20px; }
+    .son-register-password-hint.is-valid { color: var(--son-text); }
+    .son-register-password-hint.is-valid::before { content: ''; flex: 0 0 20px; width: 20px; height: 20px; background: url('../images/home/mobile-register-password-check.svg') center / auto no-repeat; }
+    .son-register-password-length { display: inline; color: var(--son-muted); }
+    .son-register-password-hint.is-valid .son-register-password-length { color: #3db658; }
+    .son-register-error[data-error-for="confirmPassword"]:not(:empty) { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--son-accent); font-size: 13px; line-height: normal; }
+    .son-register-error[data-error-for="confirmPassword"]:not(:empty)::before { content: ''; flex: 0 0 16px; width: 16px; height: 16px; background: url('../images/home/mobile-register-password-alert.svg') center / auto no-repeat; }
+    .son-register-step[data-register-step="password"] .son-register-field:last-of-type { margin-bottom: 0; }
+    .son-register-two-columns { margin-bottom: 16px; }
+    .son-register-two-columns .son-register-field { margin-bottom: 0; }
+    .son-register-terms { margin-top: 0; color: var(--son-text); font-size: 14px; font-weight: 500; line-height: 24px; }
+    .son-register-terms input { appearance: none; flex: 0 0 24px; width: 24px; height: 24px; margin: 0; border: 1px solid var(--son-accent); border-radius: 5px; background: var(--son-surface); cursor: pointer; }
+    .son-register-terms input:checked { border-color: transparent; background: url('../images/home/mobile-register-checkbox.svg') center / auto no-repeat; }
+    .son-register-terms a { font-weight: 700; }
+    .son-register-date-placeholder { position: absolute; left: 15px; display: block; color: var(--son-muted); font-size: 14px; line-height: 24px; pointer-events: none; }
+    .son-register-date-field:not(.has-value) input { color: transparent; }
+    .son-register-date-field.has-value .son-register-date-placeholder { display: none; }
+    .son-register-step[data-register-step="email"] .son-register-intro { font-size: 14px; line-height: 24px; }
+    .son-register-email-note { position: relative; gap: 0; padding: 8px 24px 8px 48px; text-align: justify; }
+    .son-register-email-note img { position: absolute; top: 9px; left: 12px; width: 24px; height: 24px; }
+    .son-register-email-resend button { text-decoration: underline; }
+    .son-register-email-resend { font-weight: 500; }
+    .son-register-email-resend button:disabled { color: var(--son-accent); }
+    .son-register-divider { position: relative; flex: 0 0 0; width: 0; height: 18px; background: transparent; }
+    .son-register-mobile-divider { position: absolute; top: 50%; left: .5px; display: block; transform: translate(-50%, -50%) rotate(90deg); }
+    .son-register-alert, .son-register-error { overflow-wrap: anywhere; }
+}
+@media (max-width: 400px) {
+    .son-register-content { padding-inline: 24px; }
+}
+@media (max-width: 390px) {
+    .son-register-two-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 340px) {
+    .son-register-content { padding-inline: 16px; }
+}

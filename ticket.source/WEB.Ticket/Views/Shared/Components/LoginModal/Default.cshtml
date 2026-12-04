@@ -1,0 +1,97 @@
+@using Lib.Utils
+@using Microsoft.Extensions.Configuration
+@{
+    var recaptchaSiteKey = Config.configuration["ReCaptcha:SiteKey"] ?? "";
+    var localCustomer = Config.configuration.GetValue<bool>("Ticket:Local:Enabled");
+}
+
+<div id="sonLoginModalOverlay" class="son-login-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sonLoginTitle" data-recaptcha-sitekey="@(localCustomer ? "" : recaptchaSiteKey)" data-local-customer="@(localCustomer ? "true" : "false")">
+    <div class="son-login-modal">
+        <img src="~/images/home/login-brush.png" alt="" class="son-login-decor" aria-hidden="true" />
+
+        <!-- Close button circular -->
+        <button type="button" class="son-login-close" id="sonLoginCloseBtn" aria-label="Đóng cửa sổ đăng nhập">
+            <img src="~/images/home/login-close.svg" width="48" height="48" alt="" />
+        </button>
+
+        <div class="son-login-content">
+            <div class="son-login-header">
+                <p class="son-login-eyebrow">CHÀO MỪNG ĐẾN VỚI Ticket</p>
+                <h2 id="sonLoginTitle" class="son-login-title">ĐĂNG NHẬP</h2>
+            </div>
+
+            <div id="sonLoginAlert" class="son-login-alert" role="alert" hidden></div>
+
+            <form id="sonLoginForm" method="post" novalidate autocomplete="on">
+                @if (localCustomer)
+                {
+                    @Html.AntiForgeryToken()
+                }
+                <div class="son-login-group">
+                    <label for="sonLoginUsername" class="son-login-label">
+                        Số điện thoại hoặc Email <span class="son-required">*</span>
+                    </label>
+                    <div class="son-login-input-wrap">
+                        <input type="text"
+                               id="sonLoginUsername"
+                               name="username"
+                               class="son-login-input"
+                               placeholder="0987654321"
+                               required
+                               autocomplete="username" />
+                    </div>
+                    <div class="son-login-error" id="sonLoginUsernameError"></div>
+                </div>
+
+                <div class="son-login-group">
+                    <label for="sonLoginPassword" class="son-login-label">
+                        Mật khẩu <span class="son-required">*</span>
+                    </label>
+                    <div class="son-login-input-wrap">
+                        <input type="password"
+                               id="sonLoginPassword"
+                               name="password"
+                               class="son-login-input"
+                               placeholder="••••••"
+                               required
+                               autocomplete="current-password" />
+                        <button type="button" class="son-login-eye-toggle" id="sonLoginPasswordToggle" aria-label="Hiện/ẩn mật khẩu">
+                            <!-- Eye icon -->
+                            <picture class="son-eye-icon son-eye-show">
+                                <source media="(max-width: 800px)" srcset="~/images/home/mobile-login-eye.svg" />
+                                <img src="~/images/home/login-eye.svg" width="24" height="24" alt="" />
+                            </picture>
+                            <!-- Eye off icon -->
+                            <svg class="son-eye-icon son-eye-hide" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" hidden>
+                                <path d="M2.9095 13.1718C2.56793 12.4286 2.56793 11.5714 2.9095 10.8282C4.4906 7.38843 7.96659 5 12.0004 5C16.0343 5 19.5102 7.38843 21.0913 10.8282C21.4329 11.5714 21.4329 12.4286 21.0913 13.1718C19.5102 16.6116 16.0343 19 12.0004 19C7.96659 19 4.4906 16.6116 2.9095 13.1718Z" stroke="#C92820" stroke-width="2"/>
+                                <path d="M15.0004 12C15.0004 13.6569 13.6573 15 12.0004 15C10.3436 15 9.00042 13.6569 9.00042 12C9.00042 10.3431 10.3436 9 12.0004 9C13.6573 9 15.0004 10.3431 15.0004 12Z" stroke="#C92820" stroke-width="2"/>
+                                <path d="M20.7 3.3L3.3 20.7" stroke="#C92820" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="son-login-error" id="sonLoginPasswordError"></div>
+                </div>
+
+                <div class="son-login-extra-row" hidden="@localCustomer">
+                    <a href="~/quen-mat-khau" class="son-login-forgot-link" data-account-modal-redirect="forgot">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="son-login-submit" id="sonLoginSubmitBtn">
+                    <span class="son-login-submit-text">ĐĂNG NHẬP</span>
+                    <span class="son-login-spinner" hidden aria-hidden="true"></span>
+                </button>
+
+                @if (localCustomer)
+                {
+                    <p class="son-login-footer">Đăng nhập bằng tài khoản khách đã được cấp.</p>
+                }
+                else
+                {
+                    <p class="son-login-footer">
+                        <span>Chưa có tài khoản?</span> <a href="~/dang-ky" class="son-login-register-link" data-register-modal-open>Đăng ký ngay</a>
+                    </p>
+                }
+            </form>
+        </div>
+    </div>
+</div>

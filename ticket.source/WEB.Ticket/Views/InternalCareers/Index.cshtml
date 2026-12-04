@@ -1,0 +1,71 @@
+@model WEB.Ticket.Models.InternalActivityIndexViewModel
+@using Lib.Utils.Helper
+@{
+    ViewData["Title"] = "Hoạt động nội bộ";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "internal-careers-page";
+    ViewData["SEODescription"] = "Tin tức và hoạt động nội bộ Ticket.";
+    var fallbackImage = Url.Content("~/images/home/media-placeholder.svg");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/internal-careers.css" asp-append-version="true" />
+}
+<main id="main-content" class="career-page">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.InternalActivities })
+    @await Html.PartialAsync("_CareerTabs", "internal")
+    <section class="career-list-section career-list-section--internal" aria-labelledby="internal-heading">
+        <div class="son-container">
+            <div class="career-heading"><p class="career-heading__eyebrow">TIN TỨC NỘI BỘ</p><h2 id="internal-heading">Văn hóa doanh nghiệp <em>gắn kết con người</em></h2></div>
+            @if (Model.Articles.Count > 0)
+            {
+                var feature = Model.Articles[0];
+                var featureSlug = SlugHelper.ToSlug(feature.Title, "bai-viet");
+                var featureUrl = Url.RouteUrl("InternalActivityDetail", new { slug = featureSlug, id = feature.ArticleID })
+                    ?? Url.Content($"~/hoat-dong-noi-bo/{featureSlug}-{feature.ArticleID}");
+                <div class="internal-grid">
+                    <article class="internal-feature career-card">
+                        <a class="internal-feature__image" href="@featureUrl"><img src="@(feature.ImageUrl ?? fallbackImage)" alt="@feature.Title" /></a>
+                        <div class="internal-feature__body">
+                            @if (feature.PublishedAt.HasValue)
+                            {
+                                <p class="career-date"><time datetime="@feature.PublishedAt.Value.ToString("yyyy-MM-dd")">@feature.PublishedAt.Value.ToString("dd/MM/yyyy")</time></p>
+                            }
+                            <h3><a href="@featureUrl">@feature.Title</a></h3>
+                            @if (!string.IsNullOrWhiteSpace(feature.Description))
+                            {
+                                <p>@feature.Description</p>
+                            }
+                            <a class="career-text-link" href="@featureUrl">Xem chi tiết</a>
+                        </div>
+                    </article>
+                    <div class="internal-grid__side">
+                        @foreach (var post in Model.Articles.Skip(1))
+                        {
+                            var postSlug = SlugHelper.ToSlug(post.Title, "bai-viet");
+                            var postUrl = Url.RouteUrl("InternalActivityDetail", new { slug = postSlug, id = post.ArticleID })
+                                ?? Url.Content($"~/hoat-dong-noi-bo/{postSlug}-{post.ArticleID}");
+                            <article class="internal-small career-card">
+                                <a class="internal-small__image" href="@postUrl" tabindex="-1" aria-hidden="true"><img src="@(post.ImageUrl ?? fallbackImage)" alt="" loading="lazy" /></a>
+                                <div>
+                                    @if (post.PublishedAt.HasValue)
+                                    {
+                                        <p class="career-date"><time datetime="@post.PublishedAt.Value.ToString("yyyy-MM-dd")">@post.PublishedAt.Value.ToString("dd/MM/yyyy")</time></p>
+                                    }
+                                    <h3><a href="@postUrl">@post.Title</a></h3>
+                                    @if (!string.IsNullOrWhiteSpace(post.Description))
+                                    {
+                                        <p>@post.Description</p>
+                                    }
+                                </div>
+                            </article>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="career-jobs__empty">@(Model.ArticlesAvailable ? "Chưa có bài viết nội bộ được đăng." : "Chưa tải được tin tức nội bộ. Vui lòng thử lại sau.")</p>
+            }
+        </div>
+    </section>
+</main>

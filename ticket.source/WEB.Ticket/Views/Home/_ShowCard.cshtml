@@ -1,0 +1,70 @@
+@model WEB.Ticket.Models.HomeShowViewModel
+@{
+    var detailUrl = Url.ShowDetail(Model.ShowName, Model.ShowID);
+    var fallbackImage = Url.Content("~/images/home/media-placeholder.svg");
+    var isListing = ViewData["IsShowListing"] is true;
+}
+<article class="home-show-card @(isListing ? "show-card" : null) @(ViewData["IsCarousel"] is true ? "swiper-slide" : "")">
+    <a class="home-show-card__poster" href="@detailUrl" aria-label="@Model.ShowName">
+        <img src="@(Model.ImageUrl ?? fallbackImage)" alt="" loading="lazy" />
+        <span class="home-show-card__status @(Model.IsOpenSale ? "home-show-card__status--open" : "")">@Model.StatusLabel</span>
+    </a>
+    <div class="home-show-card__body">
+        @if (isListing)
+        {
+            <h2><a href="@detailUrl">@Model.ShowName</a></h2>
+        }
+        else
+        {
+            <h3><a href="@detailUrl">@Model.ShowName</a></h3>
+        }
+        <p class="home-show-card__description">@Model.ShortDescription</p>
+        <div class="home-show-card__meta">
+            <div class="home-show-card__fact home-show-card__time">
+                @if (Model.NearestScheduleTime is DateTime time)
+                {
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M16 3v4M8 3v4M3 10h18" />
+                    </svg>
+                    <time datetime="@time.ToString("yyyy-MM-ddTHH:mm:ss")">@time.ToString("HH:mm · dd/MM/yyyy")</time>
+                }
+            </div>
+            <div class="home-show-card__fact home-show-card__venue">
+                @if (!string.IsNullOrWhiteSpace(Model.VenueName))
+                {
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                        <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                    <span title="@Model.VenueName">@Model.VenueName</span>
+                }
+            </div>
+            <div class="home-show-card__fact home-show-card__duration">
+                @if (Model.Duration is int duration)
+                {
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>@duration phút</span>
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.HallScale))
+            {
+                <div class="home-show-card__fact">@Model.HallScale</div>
+            }
+        </div>
+        <div class="home-show-card__actions">
+            <a class="son-button son-button--outline @(isListing ? "show-card__outline" : null)" href="@detailUrl">Chi tiết</a>
+            @if (isListing && Model.TrailerUrl != null)
+            {
+                <a class="son-button son-button--outline" href="@Model.TrailerUrl" target="_blank" rel="noopener noreferrer">Trailer</a>
+            }
+            @if (Model.IsOpenSale)
+            {
+                <a class="son-button son-button--brand @(isListing ? "show-card__book" : null)" href="@Url.ShowBooking(Model.ShowName, Model.ShowID)">Đặt vé</a>
+            }
+        </div>
+    </div>
+</article>

@@ -1,0 +1,152 @@
+@model WEB.Ticket.Models.ShowDetailViewModel
+@{
+    var show = Model.Show;
+    var roles = show?.RolesData?.Where(x => x != null && (!string.IsNullOrWhiteSpace(x.Title) || !string.IsNullOrWhiteSpace(x.Content))).ToList();
+    var values = show?.CoreValuesData?.Where(x => x != null && !string.IsNullOrWhiteSpace(x.Text)).ToList();
+    ViewData["Title"] = show?.ShowName ?? "Sự kiện";
+    ViewData["SEOTitle"] = show?.ShowName;
+    ViewData["SEODescription"] = show?.ShortDescription;
+    ViewData["SEOImage"] = Model.ImageUrl;
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "show-details-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/font-awesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/solid.min.css" />
+    <link rel="stylesheet" href="~/css/show-details.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/home-media.js" asp-append-version="true" defer></script>
+}
+<main id="main-content" class="show-details" data-home-media-fallback="@Url.Content("~/images/home/media-placeholder.svg")">
+    @if (show == null)
+    {
+        <div class="son-container show-details__intro"><div><h1>@(Model.IsNotFound ? "Không tìm thấy chương trình" : "Chưa tải được chương trình")</h1><p role="alert">@(Model.IsNotFound ? "Chương trình không tồn tại hoặc đã ngừng hiển thị." : "Chưa tải được chương trình. Vui lòng thử lại sau.")</p><a href="@Url.Action("Index", "Show")">Quay lại danh sách</a></div></div>
+    }
+    else
+    {
+        @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.ShowDetails, detailTitle = show.ShowName, detailImageUrl = Model.ImageUrl, detailMobileImageUrl = show.AvatarUrl })
+        <section class="show-details__intro son-container" aria-labelledby="show-details-title">
+            <div class="show-details__poster"><img src="@(Model.AvatarImageUrl ?? Url.Content("~/images/home/media-placeholder.svg"))" alt="Áp phích @show.ShowName" /><span role="status" class="@(show.CanBook ? null : "is-upcoming")">@(string.IsNullOrWhiteSpace(show.ScheduleStatusLabel) ? "Chưa tải được lịch diễn" : show.ScheduleStatusLabel)</span></div>
+            <div class="show-details__summary">
+                <div class="show-details__heading">
+                    <h2 id="show-details-title">@show.ShowName</h2>
+                    @if (!string.IsNullOrWhiteSpace(show.WorkOrigin))
+                    {
+                        <p class="show-details__origin">@show.WorkOrigin</p>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(show.ShortDescription))
+                {
+                    <p class="show-details__synopsis">@show.ShortDescription</p>
+                }
+                <dl class="show-details__facts">
+                    @if (show.CategoryData != null && show.CategoryData.Count > 0)
+                    {
+                        <div><img src="~/images/show/icon-type.svg" alt="" /><dt>Lĩnh vực</dt><dd>@string.Join(" / ", show.CategoryData.Select(x => x.CategoryName))</dd></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(show.TargetAudience))
+                    {
+                        <div><img src="~/images/show/icon-age.svg" alt="" /><dt>Đối tượng</dt><dd>@show.TargetAudience</dd></div>
+                    }
+                    @if (show.Duration.HasValue)
+                    {
+                        <div><img src="~/images/show/icon-time.svg" alt="" /><dt>Thời lượng</dt><dd>@show.Duration phút</dd></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(show.Producer))
+                    {
+                        <div><img src="~/images/show/icon-producer.svg" alt="" /><dt>Đơn vị sản xuất</dt><dd>@show.Producer</dd></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(show.SuitableVenue))
+                    {
+                        <div><img src="~/images/show/icon-building.svg" alt="" /><dt>Không gian phù hợp</dt><dd>@show.SuitableVenue</dd></div>
+                    }
+                </dl>
+                <div class="show-details__actions">
+                    @if (Model.TrailerUrl != null)
+                    {
+                        <a class="show-details__outline" href="@Model.TrailerUrl" target="_blank" rel="noopener noreferrer"><img src="~/images/show/icon-video.svg" alt="" />Xem trailer</a>
+                    }
+                    <a class="show-details__outline" href="#lien-he-tu-van"><img src="~/images/show/icon-phone.svg" alt="" />Liên hệ</a>
+                    @if (show.CanBook)
+                    {
+                        <a class="show-details__book" href="@Url.ShowBooking(show.ShowName, show.ShowID, step: 2, scheduleId: show.DisplayScheduleId)"><img src="~/images/show/icon-ticket.svg" alt="" />Đặt vé ngay</a>
+                    }
+                </div>
+            </div>
+        </section>
+        @if (!string.IsNullOrWhiteSpace(Model.DescriptionHtml) || !string.IsNullOrWhiteSpace(show.SubTitle))
+        {
+            <section class="show-details__story" aria-labelledby="show-story-title"><div class="son-container">
+                <h2 id="show-story-title">Nội dung <em>vở diễn</em></h2>
+                @if (!string.IsNullOrWhiteSpace(show.SubTitle))
+                {
+                    <div class="show-details__story-grid">
+                        <blockquote>@show.SubTitle</blockquote>
+                        <div class="show-details__story-text show-details__content">@Html.Raw(Model.DescriptionHtml)</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="show-details__story-text show-details__content">@Html.Raw(Model.DescriptionHtml)</div>
+                }
+            </div></section>
+        }
+        @if (roles != null && roles.Count > 0)
+        {
+            <section class="show-details__team son-container" aria-labelledby="show-team-title">
+                <h2 id="show-team-title">Đội ngũ chế tác &amp; <em>biểu diễn</em></h2>
+                <div class="show-details__team-grid">
+                    @foreach (var role in roles)
+                    {
+                        <div>
+                            @if (!string.IsNullOrWhiteSpace(role.Icon))
+                            {
+                                <span class="show-details__role-icon"><i class="fa-solid @role.Icon" aria-hidden="true"></i></span>
+                            }
+                            <p>
+                                @if (!string.IsNullOrWhiteSpace(role.Title))
+                                {
+                                    <strong>@role.Title</strong><br />
+                                }
+                                @role.Content
+                            </p>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+        @if (Model.GalleryImages.Count > 0)
+        {
+            <section class="show-details__gallery son-container" aria-labelledby="show-gallery-title">
+                <h2 id="show-gallery-title">Hình ảnh chương trình</h2>
+                <div class="show-details__gallery-grid">
+                    @for (var index = 0; index < Model.GalleryImages.Count; index++)
+                    {
+                        <a href="@Model.GalleryImages[index]" target="_blank" rel="noopener noreferrer" aria-label="Xem ảnh @(index + 1) của @show.ShowName (mở tab mới)">
+                            <img src="@Model.GalleryImages[index]" alt="@show.ShowName — hình ảnh @(index + 1)" loading="lazy" decoding="async" />
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+        @if (values != null && values.Count > 0)
+        {
+            <section class="show-details__values" aria-labelledby="show-values-title"><div class="son-container">
+                <h2 id="show-values-title">Những giá trị <em>dành cho trẻ em</em></h2>
+                <div class="show-details__value-grid">
+                    @foreach (var value in values)
+                    {
+                        <div>
+                            @if (!string.IsNullOrWhiteSpace(value.Icon))
+                            {
+                                <span class="show-details__value-icon"><i class="fa-solid @value.Icon" aria-hidden="true"></i></span>
+                            }
+                            <strong>@value.Text</strong>
+                        </div>
+                    }
+                </div>
+            </div></section>
+        }
+    }
+</main>

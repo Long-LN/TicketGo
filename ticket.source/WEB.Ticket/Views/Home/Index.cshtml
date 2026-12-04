@@ -1,0 +1,156 @@
+@model WEB.Ticket.Models.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "son-home";
+    var fallbackImage = Url.Content("~/images/home/media-placeholder.svg");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-index.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/home-index.js" asp-append-version="true" defer></script>
+    <script src="~/js/home-media.js" asp-append-version="true" defer></script>
+}
+
+<main id="main-content" class="home-page" data-home-media-fallback="@fallbackImage">
+    <div class="son-container home-hero">
+        @await Component.InvokeAsync("Banner", new
+        {
+            CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.Home,
+            homeSlides = Model.Banners,
+            homeBannersAvailable = Model.BannersAvailable
+        })
+    </div>
+
+    <div class="home-events son-container">
+        @foreach (var group in Model.ShowSections)
+        {
+            var headingId = $"home-category-{group.CategoryId}";
+            var cardsId = $"home-cards-{group.CategoryId}";
+            var carousel = group.Shows.Count > 4;
+            <section class="home-section home-events__group" aria-labelledby="@headingId">
+                <div class="home-section__heading">
+                    <h2 id="@headingId">@group.Name</h2>
+                    <a class="home-view-all" href="@Url.Action("Index", "Show", new { category = group.CategoryId })">Xem tất cả <span aria-hidden="true">→</span></a>
+                </div>
+                @if (group.Shows.Count > 0)
+                {
+                    <div class="home-show-list @(carousel ? "home-show-list--carousel swiper" : "")"
+                         role="@(carousel ? "region" : null)" aria-labelledby="@(carousel ? headingId : null)">
+                        <div class="home-show-grid @(carousel ? "swiper-wrapper" : "")" id="@cardsId">
+                            @foreach (var show in group.Shows)
+                            {
+                                <partial name="_ShowCard" model="show" view-data="@(new ViewDataDictionary(ViewData) { ["IsCarousel"] = carousel })" />
+                            }
+                        </div>
+                    </div>
+                    @if (carousel)
+                    {
+                        <div class="home-carousel-controls" data-home-carousel-controls hidden>
+                            <button type="button" data-home-prev aria-controls="@cardsId" aria-label="Xem thẻ trước"><span aria-hidden="true">←</span></button>
+                            <button type="button" data-home-next aria-controls="@cardsId" aria-label="Xem thẻ tiếp theo"><span aria-hidden="true">→</span></button>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="home-empty">@(group.Available ? "Chưa có sự kiện trong Lĩnh vực này." : "Chưa tải được sự kiện. Vui lòng thử lại sau.")</p>
+                }
+            </section>
+        }
+        @if (Model.ShowSections.Count == 0)
+        {
+            <section class="home-section" aria-labelledby="home-events-title">
+                <div class="home-section__heading">
+                    <h2 id="home-events-title">Sự kiện</h2>
+                    <a class="home-view-all" href="@Url.Action("Index", "Show")">Xem tất cả <span aria-hidden="true">→</span></a>
+                </div>
+                <p class="home-empty">@(Model.CategoriesAvailable ? "Các Lĩnh vực đang được cập nhật." : "Chưa tải được danh sách Lĩnh vực. Vui lòng thử lại sau.")</p>
+            </section>
+        }
+    </div>
+
+    <section class="home-section home-locations" aria-labelledby="home-locations-title">
+        <div class="son-container">
+            <div class="home-section__heading"><h2 id="home-locations-title">Top địa điểm yêu thích</h2></div>
+            @if (Model.Locations.Count > 0)
+            {
+                <ul class="home-location-grid">
+                    @foreach (var location in Model.Locations)
+                    {
+                        var photo = location.Name.Trim().ToUpperInvariant() switch
+                        {
+                            "HÀ NỘI" => "ha-noi",
+                            "TP. HỒ CHÍ MINH" or "THÀNH PHỐ HỒ CHÍ MINH" or "HỒ CHÍ MINH" => "ho-chi-minh",
+                            "HẢI PHÒNG" => "hai-phong",
+                            "ĐÀ NẴNG" => "da-nang",
+                            _ => null
+                        };
+                        <li>
+                            <a class="home-location-card" href="@Url.Action("Index", "Show", new { city = location.ProvinceId })">
+                                @if (photo != null)
+                                {
+                                    <img class="home-location-card__image" src="@Url.Content($"~/images/locations/{photo}.jpg")" alt="" width="900" height="900" loading="lazy" decoding="async" />
+                                }
+                                <span class="home-location-card__name">@location.Name</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="home-empty">@(Model.LocationsAvailable ? "Địa điểm đang được cập nhật." : "Chưa tải được địa điểm. Vui lòng thử lại sau.")</p>
+            }
+        </div>
+    </section>
+
+    <section class="home-section home-sponsors" aria-labelledby="home-sponsors-title">
+        <div class="son-container">
+            <div class="home-section__heading"><h2 id="home-sponsors-title">Nhà tài trợ</h2></div>
+            <ul class="home-sponsor-grid">
+                <li class="home-sponsor"><img src="~/images/sponsors/mb.svg" asp-append-version="true" alt="MB" width="112" height="54" loading="lazy" /></li>
+                <li class="home-sponsor"><img src="~/images/home/partner-techcombank.png" asp-append-version="true" alt="Techcombank" width="112" height="54" loading="lazy" /></li>
+                <li class="home-sponsor"><img src="~/images/sponsors/vpbank.svg" asp-append-version="true" alt="VPBank" width="112" height="54" loading="lazy" /></li>
+                <li class="home-sponsor"><img src="~/images/sponsors/momo.svg" alt="MoMo" width="112" height="54" loading="lazy" /></li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="home-section home-news son-container" aria-labelledby="home-news-title">
+        <div class="home-section__heading">
+            <h2 id="home-news-title">Blog</h2>
+            <a class="home-view-all" href="~/tin-tuc">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        @if (Model.News.Count > 0)
+        {
+            <div class="home-news-grid">
+                @foreach (var article in Model.News)
+                {
+                    var articleUrl = Url.NewsDetail(article.Title, article.ArticleID);
+                    <article class="home-news-card">
+                        <a class="home-news-card__image" href="@articleUrl" aria-label="@article.Title">
+                            <img src="@(article.ImageUrl ?? fallbackImage)" alt="" loading="lazy" />
+                        </a>
+                        <div class="home-news-card__body">
+                            @if (article.PublishedAt.HasValue)
+                            {
+                                <time datetime="@article.PublishedAt.Value.ToString("yyyy-MM-dd")">@article.PublishedAt.Value.ToString("dd/MM/yyyy")</time>
+                            }
+                            <h3><a href="@articleUrl">@article.Title</a></h3>
+                            @if (!string.IsNullOrWhiteSpace(article.Description))
+                            {
+                                <p>@article.Description</p>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="home-empty">@(Model.NewsAvailable ? "Chưa có bài viết." : "Chưa tải được bài viết. Vui lòng thử lại sau.")</p>
+        }
+    </section>
+</main>

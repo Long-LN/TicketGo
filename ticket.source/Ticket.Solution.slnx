@@ -1,0 +1,94 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Alpha" />
+    <BuildType Name="Aspire" />
+    <BuildType Name="BlueGreen" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/APIClient/">
+    <Project Path="APIClient.Ticket.CDN/APIClient.Ticket.CDN.csproj" Id="2dff1ef4-26fc-4b9c-8d0f-89aea381c7aa">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="Aspire|*" Project="Release" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+    <Project Path="APIClient.TicketAPIs.HomePage/APIClient.TicketAPIs.HomePage.csproj" Id="d0c2afd6-d283-4389-acf1-8eeda3167cc8">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+    <Project Path="APIClient.LibraryAPIs/APIClient.LibraryAPIs.csproj" Id="afa3929d-b247-4777-a7c2-e4a14f257d57">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/APIs/">
+    <Project Path="APIs.AppCheckIn/APIs.AppCheckIn.csproj" Id="c30e335c-e715-4e51-ba23-9a03d51002fb" />
+    <Project Path="APIs.HomePage/APIs.HomePage.csproj" Id="cbf42716-e891-49b0-9bf8-30b9ffcc3247" />
+  </Folder>
+  <Folder Name="/Aspire/">
+    <Project Path="Aspire/Aspire.ServiceDefaults/Aspire.ServiceDefaults.csproj">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/DataAccess/">
+    <Project Path="DataAccess.Ticket/DataAccess.Ticket.csproj" />
+    <Project Path="EntityFramework.Ticket/EntityFramework.Ticket.csproj" Id="32aa33c5-2c00-4d28-846d-c948a5e2556a">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="Aspire|*" Project="Release" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/Libs/">
+    <Project Path="DBHelpers/DBHelpers.csproj" />
+    <Project Path="MySQLHelpers/MySQLHelpers.csproj" />
+    <Project Path="Lib.Redis/Lib.Redis.csproj" />
+    <Project Path="Lib.Utils/Lib.Utils.csproj" />
+  </Folder>
+  <Folder Name="/Model/">
+    <Project Path="Model.AppCheckIn/Model.AppCheckIn.csproj" Id="254bdf85-7ea0-4678-964f-3cfabcebb87f">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+    <Project Path="Model.HomePage/Model.HomePage.csproj" Id="ea230d06-078c-42bc-87b4-2f9768a3c160">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/Service/">
+    <Project Path="Service.AppCheckIn/Service.AppCheckIn.csproj" Id="3c180d79-8486-4a1c-a04a-221e2838668e">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="Aspire|*" Project="Release" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+    <Project Path="Service.Common/Service.Common.csproj" Id="b45f8d62-c541-46c5-8165-707935fc1ef7">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+    <Project Path="Service.HomePage/Service.HomePage.csproj" Id="469883e1-bee8-4cdc-91b6-f8c324267fea">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/Web/">
+    <Project Path="Identity.WebTicket/Identity.WebTicket.csproj" Id="45d6ca34-c1e0-4335-99cb-bf959b974dd5">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="Aspire|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+    <Project Path="SignalRHub.Ticket/SignalRHub.Ticket.csproj" Id="9a29cdb2-7b03-4682-afaa-db5033cc29c5">
+      <BuildType Solution="Alpha|*" Project="Debug" />
+      <BuildType Solution="BlueGreen|*" Project="Debug" />
+    </Project>
+    <Project Path="WEB.CheckIn/WEB.CheckIn.csproj" Id="8ff8cbc3-0e12-43a9-8e08-56bc10295571" />
+    <Project Path="WEB.Ticket/WEB.Ticket.csproj" Id="ee500fc4-337e-451e-877c-885936f522e2" />
+  </Folder>
+  <Folder Name="/_Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitlab-ci.yml" />
+    <File Path="folderName.txt" />
+    <File Path="imagename.txt" />
+    <File Path="Script/build_project.sh" />
+  </Folder>
+</Solution>

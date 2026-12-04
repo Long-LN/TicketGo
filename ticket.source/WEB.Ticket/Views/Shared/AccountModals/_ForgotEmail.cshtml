@@ -1,0 +1,14 @@
+<div class="son-account-overlay" role="dialog" aria-modal="true" aria-labelledby="sonAccountModalTitle" data-account-modal="forgot-email">
+    <div class="son-account-modal">
+        <img class="son-account-modal__brush" src="~/images/home/login-brush.png" alt="" aria-hidden="true" />
+        <button class="son-account-modal__close" type="button" data-account-modal-close aria-label="Đóng"><img src="~/images/home/login-close.svg" width="48" height="48" alt="" /></button>
+        <div class="son-account-modal__content">
+            <h2 id="sonAccountModalTitle">XÁC NHẬN QUA EMAIL</h2>
+            <p class="son-account-modal__intro">Chúng tôi đã gửi liên kết lấy lại mật khẩu đến email<span data-account-email-recipient> của bạn</span><span class="son-account-modal__mobile-email"> của bạn</span>. Vui lòng kiểm tra hộp thư và thực hiện theo hướng dẫn.</p>
+            <p class="son-account-modal__notice son-account-modal__notice--email"><img src="~/images/home/register-email-alert.svg" width="20" height="20" alt="" /><span><strong>Lưu ý:</strong> Nếu không tìm thấy email trong Hộp thư đến, bạn vui lòng kiểm tra thêm tại thư mục Spam (Thư rác).</span></p>
+            <p class="son-account-modal__resend"><span>Còn <span id="sonForgotEmailSeconds">59</span> s</span><span class="son-account-modal__divider" aria-hidden="true"><span class="son-account-modal__desktop-divider">|</span><img class="son-account-modal__mobile-divider" src="~/images/home/mobile-register-email-divider.svg" width="18" height="1" alt="" /></span> <button type="button" id="sonForgotEmailResend" disabled>Gửi lại mã Email</button></p>
+            <button class="son-account-modal__primary" type="button" data-account-modal-login>ĐĂNG NHẬP</button>
+        </div>
+    </div>
+</div>
+

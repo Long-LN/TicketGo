@@ -1,0 +1,43 @@
+@model DataAccess.Ticket.DTO.GateWebScheduleDto
+@{
+    var showName = Model.ShowName ?? string.Empty;
+    var normalizedShowName = showName.Trim().ToUpperInvariant();
+    var posterPath = !string.IsNullOrWhiteSpace(Model.PosterUrl) ? Model.PosterUrl
+        : normalizedShowName.Contains("BẦY CHIM THIÊN NGA") ? "~/images/home/poster-swan.png"
+        : normalizedShowName.Contains("KHÔNG GIA ĐÌNH") ? "~/images/home/poster-khong-gia-dinh.png"
+        : normalizedShowName.Contains("BỮA TIỆC CỦA ELSA") ? "~/images/home/poster-elsa.png"
+        : null;
+    var statusIcon = Model.SortPriority == 1 ? "status-ready.svg" : Model.SortPriority == 2 ? "status-waiting.svg" : "status-expired.svg";
+    var statusText = !string.IsNullOrWhiteSpace(Model.CheckInStatusText) ? Model.CheckInStatusText
+        : Model.SortPriority == 1 ? "Sẵn sàng check-in"
+        : Model.SortPriority == 2 ? "Chưa đến giờ check-in"
+        : "Đã hết giờ check-in";
+}
+
+<div class="home-show-info">
+    <div class="home-show-poster">
+        @if (posterPath != null)
+        {
+            <img src="@Url.Content(posterPath)" alt="" />
+        }
+        else
+        {
+            <span class="home-poster-placeholder" aria-hidden="true">Ticket</span>
+        }
+    </div>
+    <div class="home-show-details">
+        <strong class="home-show-title">@showName</strong>
+        <span class="home-show-meta">
+            <img src="~/images/home/place.svg" alt="" width="12" height="12" />
+            <span>@Model.HallName</span>
+        </span>
+        <span class="home-show-meta">
+            <img src="~/images/home/time.svg" alt="" width="12" height="12" />
+            <span>Giờ checkin <b>@Model.CheckInTime?.ToString("HH:mm") - @Model.CheckInEndTime?.ToString("HH:mm")</b></span>
+        </span>
+        <span class="home-show-status">
+            <img src="~/images/home/@statusIcon" alt="" width="14" height="14" />
+            <span>@statusText</span>
+        </span>
+    </div>
+</div>

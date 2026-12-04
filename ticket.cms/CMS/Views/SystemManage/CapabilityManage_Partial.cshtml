@@ -1,0 +1,65 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model CapabilityGetList
+
+@if (ViewBag.LoadError == true)
+{
+    <tr>
+        <td colspan="9" class="text-center text-danger p-4">
+            <div class="capability-empty-message">
+                <i class="fas fa-exclamation-triangle fa-2x d-block mb-2"></i>
+                Không tải được dữ liệu năng lực, vui lòng tải lại trang
+            </div>
+        </td>
+    </tr>
+    return;
+}
+
+@if (Model == null || Model.Capabilities == null || !Model.Capabilities.Any())
+{
+    <tr>
+        <td colspan="9" class="text-center text-muted p-4">
+            <div class="capability-empty-message">
+                <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+                Không tìm thấy dữ liệu năng lực
+            </div>
+        </td>
+    </tr>
+    return;
+}
+
+@foreach (var (obj, index) in Model.Capabilities.Select((value, index) => (value, index)))
+{
+    <tr>
+        <td class="text-center align-middle">@(index + 1)</td>
+        <td class="text-center align-middle capability-position">@(obj.Position.HasValue ? "Vị trí " + obj.Position : "—")</td>
+        <td class="text-center align-middle">
+            @if (!string.IsNullOrWhiteSpace(obj.Icon))
+            {
+                <img src="@obj.Icon" alt="@obj.Title" class="capability-list-icon" />
+            }
+            else
+            {
+                <span class="text-muted">Chưa có ảnh</span>
+            }
+        </td>
+        <td class="align-middle capability-title"><strong>@obj.Title</strong></td>
+        <td class="align-middle capability-content-column">@obj.Description</td>
+        <td class="align-middle capability-link">@obj.LinkCta</td>
+        <td class="text-center align-middle">@obj.CreatedDate.ToString("dd/MM/yyyy")</td>
+        <td class="align-middle">@obj.CreatedBy</td>
+        <td class="text-center align-middle">
+            <div class="btn-group">
+                <button class="btn cms-table-action cms-action-edit btn-sm btn-outline-warning mr-1"
+                        title="Chỉnh sửa"
+                        onclick="CapabilityManage.loadCapabilityInfo(@obj.CapabilityID)">
+                    <i class="fas fa-edit"></i>
+                <span>Sửa</span></button>
+                <button class="btn cms-table-action cms-action-delete btn-sm btn-outline-danger"
+                        title="Xóa"
+                        onclick="CapabilityManage.capabilityDelete(@obj.CapabilityID)">
+                    <i class="fas fa-trash-alt"></i>
+                <span>Xóa</span></button>
+            </div>
+        </td>
+    </tr>
+}

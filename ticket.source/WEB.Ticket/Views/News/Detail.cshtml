@@ -1,0 +1,39 @@
+@model WEB.Ticket.Models.NewsDetailViewModel
+@{
+    var article = Model.Article;
+    ViewData["Title"] = article?.Title ?? "Blog";
+    ViewData["SEOTitle"] = string.IsNullOrWhiteSpace(article?.SeoTitle) ? article?.Title : article.SeoTitle;
+    ViewData["SEODescription"] = string.IsNullOrWhiteSpace(article?.SeoDescription) ? article?.Description : article.SeoDescription;
+    ViewData["SEOKeyword"] = article?.SeoKeyword;
+    ViewData["SEOImage"] = Model.SeoImageUrl;
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "news-design-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/news.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/article-content.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/home-media.js" asp-append-version="true" defer></script>
+}
+<main id="main-content" class="news-design news-design--detail" data-home-media-fallback="@Url.Content("~/images/home/media-placeholder.svg")">
+    @if (article == null)
+    {
+        <div class="son-container news-design__article"><h1>@(Model.IsNotFound ? "Không tìm thấy bài viết" : "Chưa tải được bài viết")</h1><p class="news-design__empty" role="alert">@(Model.IsNotFound ? "Bài viết không tồn tại hoặc đã ngừng hiển thị." : "Chưa tải được bài viết. Vui lòng thử lại sau.")</p><a class="son-button son-button--outline" href="@Url.Action("Index", "News")">Quay lại Blog</a></div>
+    }
+    else
+    {
+        @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.NewsDetail, detailTitle = article.Title, detailImageUrl = Model.ImageUrl })
+        <article class="news-design__article son-container" aria-label="@article.Title">
+            @if (!string.IsNullOrWhiteSpace(Model.ContentHtml))
+            {
+                <div class="news-design__article-copy article-content">@Html.Raw(Model.ContentHtml)</div>
+            }
+            else
+            {
+                <p>Nội dung bài viết đang được cập nhật.</p>
+            }
+            <a class="son-button son-button--outline" href="@Url.Action("Index", "News")">← Quay lại Blog</a>
+        </article>
+    }
+</main>

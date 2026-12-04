@@ -1,0 +1,54 @@
+@using CMS.Helpers
+@{
+    ViewData["Title"] = "QUẢN LÝ ĐỊA ĐIỂM";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/venue/venue-manager.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/wp1-pagination.css" asp-append-version="true" />
+}
+<section class="venue-page" id="venuePage" data-list-url="@Url.Action("GetList")" data-detail-url="@Url.Action("GetById")"
+         data-create-url="@Url.Action("Create")" data-update-url="@Url.Action("Update")" data-delete-url="@Url.Action("Delete")">
+    @Html.AntiForgeryToken()
+    <div class="page-heading">
+        <div><h2>QUẢN LÝ ĐỊA ĐIỂM</h2><p>Quản lý hệ thống nhà hát, hội trường và địa điểm tổ chức biểu diễn toàn quốc</p></div>
+        @if (IdentityHelper.Permission.IsInsert)
+        {
+            <button type="button" class="btn-gold-sm" id="venueAdd"><i class="fas fa-plus" aria-hidden="true"></i> THÊM ĐỊA ĐIỂM MỚI</button>
+        }
+    </div>
+    <form id="venueFilters" class="filter-bar-card">
+        <div class="venue-search"><label for="venueSearchInput">TÌM KIẾM ĐỊA ĐIỂM</label><input id="venueSearchInput" class="filter-control" placeholder="Nhập tên địa điểm, địa chỉ..." maxlength="200" /></div>
+        <div class="venue-date"><label for="venueDateRange">LỌC THỜI GIAN</label><button type="button" id="venueDateRange" class="filter-control date-range-picker-trigger"><span><i class="far fa-calendar-alt" aria-hidden="true"></i> <span id="venueRangeText">Tất cả thời gian</span></span><i class="fas fa-chevron-down" aria-hidden="true"></i></button></div>
+        <div class="venue-status"><label for="venueStatusFilter">TRẠNG THÁI</label><select id="venueStatusFilter" class="filter-control"><option value="ALL">-- Tất cả trạng thái --</option><option value="ACTIVE">Đang hoạt động</option><option value="PAUSED">Tạm dừng</option><option value="INACTIVE">Chưa hoạt động</option></select></div>
+        <button type="submit" class="btn-gold-sm"><i class="fas fa-search" aria-hidden="true"></i> TÌM KIẾM</button>
+    </form>
+    <div id="venueMessage" role="status" hidden></div>
+    <div id="venueList" aria-live="polite"></div>
+
+    <div class="modal fade venue-modal" id="addVenueModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="addVenueModalTitle" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content modal-box">
+            <button type="button" class="modal-close-btn" data-dismiss="modal" title="Đóng" aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+            <h3 id="addVenueModalTitle">THÊM MỚI ĐỊA ĐIỂM</h3>
+            <form id="venueForm">
+                <input type="hidden" id="venueID" value="0" />
+                <div class="venue-field"><label for="venueInputName">TÊN ĐỊA ĐIỂM *</label><input id="venueInputName" class="filter-control" placeholder="vd: Nhà Hát Tuổi Trẻ Việt Nam" required maxlength="200" /></div>
+                <div class="venue-field"><label for="venueInputAddress">ĐỊA CHỈ CHI TIẾT *</label><input id="venueInputAddress" class="filter-control" placeholder="11 Ngô Thì Nhậm, Hai Bà Trưng, Hà Nội" required maxlength="300" /></div>
+                <div class="venue-field venue-status-field"><label for="venueInputStatus">TRẠNG THÁI *</label><select id="venueInputStatus" class="filter-control" required><option value="ACTIVE">Đang hoạt động</option><option value="PAUSED">Tạm dừng</option><option value="INACTIVE">Chưa hoạt động</option></select></div>
+                <p class="venue-error" id="venueFormError" role="alert" hidden></p>
+                <div class="venue-modal-actions"><button type="button" class="btn-tbl-action btn-tbl-cancel" data-dismiss="modal">HỦY BỎ</button><button type="submit" class="btn-gold-sm" id="venueSave">LƯU ĐỊA ĐIỂM</button></div>
+            </form>
+        </div></div>
+    </div>
+    <div class="modal fade venue-modal" id="deleteVenueModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="deleteVenueTitle" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content modal-box">
+            <button type="button" class="modal-close-btn" data-dismiss="modal" title="Đóng" aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+            <h3 id="deleteVenueTitle">XÁC NHẬN XÓA ĐỊA ĐIỂM</h3><p>Bạn có chắc chắn muốn xóa địa điểm này không?</p>
+            <p class="venue-error" id="venueDeleteError" role="alert" hidden></p>
+            <div class="venue-modal-actions"><button type="button" class="btn-tbl-action btn-tbl-cancel" data-dismiss="modal">HỦY BỎ</button><button type="button" class="btn-tbl-action btn-tbl-delete" id="venueDeleteConfirm">XÁC NHẬN</button></div>
+        </div></div>
+    </div>
+</section>
+@section Scripts {
+    <script src="~/js/wp1-pagination.js" asp-append-version="true"></script>
+    <script src="~/js/venue/venue-manager.js" asp-append-version="true"></script>
+}

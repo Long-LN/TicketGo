@@ -1,0 +1,373 @@
+@using CMS.Helpers
+@using APIClient.Ticket.Admin.IAPIClient
+@using Model.Admin.Enums
+@{
+    ViewData["Title"] = "QUẢN LÝ SHOW DIỄN";
+    var listStatus = EStatusShow.GetAll();
+    var listCategory = (List<APIClient.Ticket.Admin.Models.ClientResponse.TicketAPIsAdmin.CategoryDto>)ViewBag.Categories;
+}
+
+
+
+<div class="container-fluid show-manager" id="showPage">
+    <p class="text-muted show-page-description">Quản lý danh sách các vở kịch, đại nhạc hội và chương trình biểu diễn</p>
+        <form id="showFilters" class="filter-bar-card show-filters">
+                <div class="show-filter-search">
+                    <label for="txtSearch">TÌM TÊN / MÃ SHOW</label>
+                    <input type="text" id="txtSearch" class="filter-control" placeholder="Nhập tên show, mã show..." maxlength="100">
+                </div>
+                <div class="show-filter-date">
+                    <label id="showDateLabel">THỜI GIAN DIỄN</label>
+                    <div class="show-date-filter">
+                        <button type="button" id="showDateRange" class="filter-control date-range-picker-trigger" aria-labelledby="showDateLabel showRangeText">
+                            <span><i class="far fa-calendar-alt mr-2" aria-hidden="true"></i><span id="showRangeText">Tất cả thời gian</span></span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="show-filter-category">
+                    <label for="ddlCategory">THỂ LOẠI</label>
+                    <select id="ddlCategory" class="filter-control select2">
+                        <option value="">Tất cả</option>
+                        @foreach (var category in listCategory)
+                        {
+                            <option value="@category.CategoryID">@category.CategoryName</option>
+                        }
+                    </select>
+                </div>
+                <div class="show-filter-status">
+                    <label for="ddlStatus">TRẠNG THÁI SHOW</label>
+                    <select id="ddlStatus" class="filter-control select2">
+                        <option value="ALL">-- Tất cả trạng thái --</option>
+                        @foreach (var status in listStatus)
+                        {
+                            <option value="@status.Id" data-color="@status.Description">@status.Name</option>
+                        }
+                    </select>
+                </div>
+                    <button type="submit" id="btnSearch" class="btn-gold-sm">
+                        <i class="fas fa-search mr-1" aria-hidden="true"></i> TÌM KIẾM
+                    </button>
+        </form>
+
+    <div class="card shadow-none border-0">
+        <div class="card-body p-0">
+            <div id="ShowsPartial" aria-live="polite">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="showModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content" id="showInfoPartial" >
+
+        </div>
+    </div>
+
+
+</div>
+
+@section Scripts {
+    <script src="~/js/wp1-pagination.js" asp-append-version="true"></script>
+    <script src="~/js/show/show-content.js" asp-append-version="true"></script>
+    <script src="~/js/show/show-media.js" asp-append-version="true"></script>
+    <script>
+        let showPage = 1, showFromDate = '', showToDate = '', showListRequest, showSearchTimer;
+        let showListVersion = 0;
+        let showListKeyword = '';
+        let showEditorRequest, showEditorVersion = 0, showModalClosing = false;
+        const showStatusStates = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(listStatus.Select(state => new { id = state.Id, label = state.Name })));
+        const showStatusTransitions = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(listStatus.ToDictionary(state => state.Id, state => listStatus.Where(target => target.Id != state.Id && EStatusShow.CanChangeStatus(state.Id, target.Id)).Select(target => target.Id))));
+        $(document).ready(function () {
+            $('#showFilters .select2').select2({ dropdownCssClass: 'show-filter-dropdown' });
+            $('#showFilters').on('submit', function (event) { event.preventDefault(); GetList(1); });
+            $('#txtSearch').on('input', function () {
+                clearTimeout(showSearchTimer);
+                // Invalidate a response immediately, including during the debounce interval.
+                showListVersion++;
+                if (showListRequest) showListRequest.abort();
+                showSearchTimer = setTimeout(function () { GetList(1); }, 300);
+            });
+            $('#ddlStatus, #ddlCategory').on('change', function () { GetList(1); });
+            $('#showDateRange').daterangepicker({
+                parentEl: '#showPage', autoUpdateInput: false, opens: 'right', linkedCalendars: true,
+                locale: { format: 'DD/MM/YYYY', applyLabel: 'ÁP DỤNG', cancelLabel: 'XÓA LỌC', firstDay: 1,
+                    daysOfWeek: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+                    monthNames: ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'] }
+            }).on('show.daterangepicker', function (event, picker) {
+                picker.container.find('.cancelBtn').toggle(Boolean(showFromDate || showToDate));
+            }).on('apply.daterangepicker', function (event, picker) {
+                showFromDate = picker.startDate.format('DD/MM/YYYY');
+                showToDate = picker.endDate.format('DD/MM/YYYY');
+                $('#showRangeText').text(showFromDate + ' - ' + showToDate);
+                GetList(1);
+            }).on('cancel.daterangepicker', function (event, picker) {
+                if (!showFromDate && !showToDate) return;
+                picker.setStartDate(moment()); picker.setEndDate(moment());
+                showFromDate = ''; showToDate = '';
+                $('#showRangeText').text('Tất cả thời gian');
+                GetList(1);
+            });
+            $('#ShowsPartial').on('click', '[data-page]', function () { if (this.disabled) return; GetList(Number(this.dataset.page)); });
+            $('#btnAddNew').on('click', function () { editShow(0, false); });
+            $('#showModal').on('hide.bs.modal', function (event) {
+                if (event.target !== this) return;
+                showModalClosing = true;
+                showEditorVersion++;
+                if (showEditorRequest) showEditorRequest.abort();
+                showEditorRequest = null;
+                $('#showInfoPartial').attr('aria-busy', 'false');
+            }).on('hidden.bs.modal', function (event) {
+                if (event.target !== this) return;
+                disposeShowEditor(document.getElementById('showForm'));
+                $('#showInfoPartial').empty();
+                showModalClosing = false;
+            });
+            GetList(1);
+        });
+
+        function GetList(targetPage) {
+            clearTimeout(showSearchTimer);
+            showPage = Math.max(1, targetPage || showPage);
+            const keyword = $('#txtSearch').val();
+            if (keyword !== showListKeyword) showPage = 1;
+            showListKeyword = keyword;
+            const version = ++showListVersion;
+            if (showListRequest) showListRequest.abort();
+            $('#ShowsPartial').attr('aria-busy', 'true');
+            showListRequest = $.ajax({
+                type: 'GET', url: UrlRoot + 'Show/ShowGetList',
+                data: {
+                    Status: $('#ddlStatus').val(), CategoryId: $('#ddlCategory').val(),
+                    Keyword: keyword, FromDate: showFromDate, ToDate: showToDate,
+                    PageIndex: showPage, PageSize: 10
+                }
+            }).done(function (html) {
+                if (version !== showListVersion) return;
+                const response = $('<div>').append($.parseHTML(html, document, true));
+                const paging = response.find('.show-paging');
+                if (!paging.length) {
+                    $('#ShowsPartial').text('Không tải được danh sách show. Vui lòng kiểm tra phiên đăng nhập.');
+                    return;
+                }
+                const lastPage = Number(paging.attr('data-pages'));
+                if (showPage > lastPage) { GetList(lastPage); return; }
+                $('#ShowsPartial').html(html);
+                $('.show-paging').html(Wp1Pagination.render(paging.attr('data-total'), showPage, 10));
+            }).fail(function (xhr, status) {
+                if (status !== 'abort' && version === showListVersion)
+                    $('#ShowsPartial').empty().append($('<div>', { class: 'alert alert-danger' }).text(xhr.responseJSON?.Description || 'Không tải được danh sách show.'));
+            }).always(function () {
+                if (version === showListVersion) $('#ShowsPartial').attr('aria-busy', 'false');
+            });
+        }
+
+        function editShow(id, readonly) {
+            if (showModalClosing || document.getElementById('showForm')?.dataset.saving === 'true') return;
+            const version = ++showEditorVersion;
+            if (showEditorRequest) showEditorRequest.abort();
+            $('#showInfoPartial').attr('aria-busy', 'true');
+            showEditorRequest = $.ajax({
+                type: 'GET',
+                url: UrlRoot + "Show/" + (id === 0 ? "ShowCreate" : readonly ? "ShowGetDetails" : "ShowEdit"),
+                data: { 'ShowID': id, 'Readonly' : readonly},
+                success: function (data) {
+                    if (version !== showEditorVersion) return;
+                    const response = $('<div>').append($.parseHTML(data, document, true));
+                    if (!response.find('#showForm').length) {
+                        Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Không tải được thông tin show. Vui lòng kiểm tra phiên đăng nhập.' });
+                        return;
+                    }
+                    disposeShowEditor(document.getElementById('showForm'));
+                    $('#showInfoPartial').html(data);
+                    if(id > 0){
+                        if(readonly){
+                            $('#modalTitle').text('Thông Tin Show Diễn');
+                        }
+                        else{
+                            $('#modalTitle').text('Chỉnh Sửa Show Diễn');
+                        }
+                    }
+                    else{
+                        $('#modalTitle').text('Tạo Show Diễn Mới');
+                    }
+
+                    $('#showModal').modal('show');
+                },
+                error: function (xhr, status) {
+                    if (status === 'abort' || version !== showEditorVersion) return;
+                    Swal.fire({ icon: 'error', title: 'Lỗi', text: xhr.responseJSON?.Description || 'Không tải được thông tin show.' });
+                },
+                complete: function () {
+                    if (version !== showEditorVersion) return;
+                    showEditorRequest = null;
+                    $('#showInfoPartial').attr('aria-busy', 'false');
+                }
+            });
+        }
+
+        function initShowStatusControl(select) {
+            if (!select) return;
+            const control = $(select), mode = control.attr('data-status-mode');
+            control.select2({
+                minimumResultsForSearch: Infinity, width: '100%',
+                dropdownParent: control.parent(),
+                dropdownCssClass: mode === 'list' ? 'custom-color-dropdown-status-show' : 'show-status-dropdown',
+                templateResult: function (option) {
+                    if (!option.id) return option.text;
+                    const current = control.attr('data-current-status');
+                    if (mode === 'list') return option.id === current ? null : formatOption(option);
+                    const isCurrent = option.id === current && mode === 'edit';
+                    const disabled = option.element?.disabled;
+                    const row = $('<span>', { class: 'show-status-option' }).text(option.text);
+                    if (isCurrent || disabled) {
+                        row.addClass(isCurrent ? 'is-current' : 'is-unavailable')
+                            .prepend($('<i>', { class: isCurrent ? 'fas fa-check-circle' : 'fas fa-lock', 'aria-hidden': 'true' }))
+                            .append($('<small>').text(isCurrent ? 'Hiện tại' : 'Không khả dụng'));
+                    }
+                    return row;
+                }
+            }).on('change.showStatus', function () {
+                changeShowStatus(this);
+            });
+            if (mode !== 'edit') updateSelectBackground(select);
+        }
+
+        function resetShowStatusControl(select) {
+            const control = $(select), mode = control.attr('data-status-mode');
+            control.val(mode === 'edit' ? '' : control.attr('data-current-status')).trigger('change.select2');
+            if (mode === 'list') updateSelectBackground(select);
+        }
+
+        function refreshShowStatusControl(select, current) {
+            const control = $(select), mode = control.attr('data-status-mode');
+            control.off('.showStatus').select2('destroy').empty().attr('data-current-status', current);
+            if (mode === 'edit') control.append(new Option('Chọn trạng thái mới', '', true, true));
+            showStatusStates.forEach(state => {
+                const valid = showStatusTransitions[current]?.includes(state.id);
+                if (mode === 'list' && state.id !== current && !valid) return;
+                const option = new Option(state.label, state.id, false, mode === 'list' && state.id === current);
+                option.disabled = !valid;
+                control.append(option);
+            });
+            initShowStatusControl(select);
+        }
+
+        async function changeShowStatus(select) {
+            const control = $(select), current = control.attr('data-current-status'), target = control.val();
+            if (!target || current === target || control.attr('data-status-busy') === 'true') return;
+            if (!showStatusTransitions[current]?.includes(target)) {
+                resetShowStatusControl(select);
+                Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Chuyển trạng thái không hợp lệ' });
+                return;
+            }
+            const form = control.closest('#showForm');
+            form.attr('data-status-pending', 'true').find('#btnSaveShow').prop('disabled', true);
+            control.attr('data-status-busy', 'true').prop('disabled', true);
+            // Keep the displayed selection at the persisted state until the server succeeds.
+            resetShowStatusControl(select);
+            try {
+                const transition = document.createElement('div');
+                transition.className = 'show-status-confirmation';
+                const heading = document.createElement('strong');
+                const label = id => showStatusStates.find(state => state.id === id)?.label || id;
+                heading.textContent = label(current) + ' → ' + label(target);
+                const message = document.createElement('p');
+                message.textContent = 'Bạn có chắc chắn muốn chuyển trạng thái show?';
+                const note = document.createElement('small');
+                note.textContent = 'Chỉ cập nhật trạng thái show.';
+                transition.append(heading, message, note);
+                const confirmation = await Swal.fire({
+                    title: 'Xác nhận chuyển trạng thái', html: transition,
+                    showCancelButton: true, cancelButtonText: 'Hủy', confirmButtonText: 'Xác nhận'
+                });
+                if (!confirmation.isConfirmed || !select.isConnected) return;
+                const response = await $.ajax({ type: 'POST', url: UrlRoot + 'Show/ChangeStatus',
+                    data: { ShowID: control.attr('data-id-show'), Status: target }
+                });
+                if (form.length && !form[0].isConnected) return;
+                if (response.ResponseCode <= 0) {
+                    Swal.fire({ icon: 'error', title: 'Lỗi', text: response.Description || 'Chuyển trạng thái không hợp lệ' });
+                    return;
+                }
+                form.find('#SavedStatus').val(target);
+                form.find('#showCurrentStatus').attr('data-show-status', target).text(label(target));
+                if (select.isConnected) refreshShowStatusControl(select, target);
+                GetList();
+                Swal.fire({ icon: 'success', title: 'Đã cập nhật trạng thái show diễn!', timer: 1500, toast: true, position: 'top', showConfirmButton: false });
+            } catch (xhr) {
+                if (form.length && !form[0].isConnected) return;
+                Swal.fire({ icon: 'error', title: 'Lỗi', text: xhr.responseJSON?.Description || 'Không thể cập nhật trạng thái show diễn.' });
+            } finally {
+                resetShowStatusControl(select);
+                control.attr('data-status-busy', 'false').prop('disabled', control.attr('data-status-mode') === 'list' && !showStatusTransitions[control.attr('data-current-status')]?.length);
+                form.attr('data-status-pending', 'false').find('#btnSaveShow').prop('disabled', false);
+            }
+        }
+
+        function deleteShow(id, button) {
+            const name = button?.closest('tr')?.querySelector('.show-list-name')?.textContent.trim() || '';
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: 'Bạn có chắc chắn muốn xóa show này không?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dd4b39',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy',
+                showLoaderOnConfirm: true,
+                preConfirm: () => {
+                    return $.ajax({
+                        type: 'POST',
+                        url: UrlRoot + "Show/DeleteShow",
+                        data: { ShowID: id },
+                        success: function (data) {
+                            if (data.ResponseCode > 0) {
+                                Swal.fire({ icon: 'success', title: 'Đã xóa thành công show diễn ' + name + '!', timer: 1500, showConfirmButton: false });
+                                GetList();
+                            } else {
+                                Swal.fire({ icon: 'error', title: "Lỗi", text: data.Description });
+                            }
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ icon: 'error', title: 'Lỗi', text: xhr.responseJSON?.Description || 'Không xóa được show.' });
+                        }
+                    });
+                }
+            });
+        }
+
+        function formatOption(option) {
+            if (!option.id) {
+                return option.text;
+            }
+
+            return $('<span>', { 'class': 'show-status-pill' })
+                .attr('data-show-status', option.id)
+                .text(option.text);
+        }
+
+        function updateSelectBackground(selectElement) {
+            $(selectElement).next('.select2-container').find('.select2-selection')
+                .addClass('show-status-pill')
+                .attr('data-show-status', selectElement.value);
+        }
+    </script>
+}
+@section PageActions {
+    @if (IdentityHelper.Permission.IsInsert)
+    {
+    <button type="button" id="btnAddNew" class="btn-gold-sm">
+                    <i class="fas fa-plus" aria-hidden="true"></i> THÊM SHOW DIỄN MỚI
+                </button>
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/show/show-manager.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/show/show-get-list.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/wp1-pagination.css" asp-append-version="true" />
+}

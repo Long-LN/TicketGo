@@ -1,0 +1,148 @@
+@using APIClient.TicketAPIs.HomePage.Models
+@using Lib.Utils.Enum
+@{
+    ViewData["Title"] = "Vé của tôi";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "my-ticket-page";
+
+    var orders = ViewBag.Orders as List<ClientResponse.CircusAPIs.HomePageMyOrderModel> ?? new List<ClientResponse.CircusAPIs.HomePageMyOrderModel>();
+    var successCount = orders.Count(order => string.Equals(order.Status, EPaymentStatus.SUCCESS.Id, StringComparison.OrdinalIgnoreCase) || string.Equals(order.Status, EPaymentStatus.SUSPECT.Id, StringComparison.OrdinalIgnoreCase));
+    var pendingCount = orders.Count(order => string.Equals(order.Status, EPaymentStatus.PENDING_REFUND.Id, StringComparison.OrdinalIgnoreCase));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/swiper/swiper-bundle.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/my-ticket.css" asp-append-version="true" />
+}
+
+<main id="main-content" class="my-ticket" data-ticket-detail-url="@Url.Action("Details", "MyTicket")" data-ticket-cancel-url="@Url.Action("CancelTicket", "MyTicket")" data-ticket-index-url="@Url.Action("Index", "MyTicket")">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.AccountProfile })
+
+    <nav class="my-ticket__account-tabs" aria-label="Quản lý tài khoản">
+        <div class="son-container my-ticket__account-tabs-inner">
+            <a class="my-ticket__account-tab" href="~/thong-tin-tai-khoan">
+                <picture class="my-ticket__tab-icon"><source media="(max-width: 800px)" srcset="@Url.Content("~/images/my-ticket/mobile-tab-user.svg")" /><img src="~/images/my-ticket/tab-user.svg" alt="" /></picture>
+                <span>Thông tin tài khoản</span>
+            </a>
+            <a class="my-ticket__account-tab is-active" href="~/ve-cua-toi" aria-current="page">
+                <picture class="my-ticket__tab-icon"><source media="(max-width: 800px)" srcset="@Url.Content("~/images/my-ticket/mobile-tab-ticket.svg")" /><img src="~/images/my-ticket/tab-ticket.svg" alt="" /></picture>
+                <span>Vé của tôi</span>
+            </a>
+        </div>
+    </nav>
+
+    <section class="my-ticket__content">
+        <div class="son-container">
+            <div class="my-ticket__panel">
+                <div class="my-ticket__filters" role="tablist" aria-label="Lọc đơn vé">
+                    <button class="my-ticket__filter is-active" type="button" role="tab" aria-selected="true" data-ticket-filter="all">Tất cả đơn vé (@orders.Count)</button>
+                    <button class="my-ticket__filter" type="button" role="tab" aria-selected="false" data-ticket-filter="success">Thành công (@successCount)</button>
+                    <button class="my-ticket__filter" type="button" role="tab" aria-selected="false" data-ticket-filter="pending">Chờ hoàn tiền (@pendingCount)</button>
+                </div>
+
+                <div class="my-ticket__table-scroll">
+                    <table class="my-ticket__table">
+                        <thead>
+                            <tr>
+                                <th scope="col">STT</th>
+                                <th scope="col">Mã đơn vé</th>
+                                <th scope="col">Show diễn</th>
+                                <th scope="col">Địa điểm</th>
+                                <th scope="col">Lịch diễn</th>
+                                <th scope="col">Số lượng ghế</th>
+                                <th scope="col">Giá trị đơn hàng</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Chức năng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < orders.Count; i++)
+                            {
+                                var order = orders[i];
+                                var status = (order.Status ?? string.Empty).ToUpperInvariant();
+                                var isSuccess = status == EPaymentStatus.SUCCESS.Id;
+                                var isPending = status == EPaymentStatus.PENDING_REFUND.Id;
+                                var isRefunded = status == EPaymentStatus.REFUNDED.Id;
+                                var isSuspect = status == EPaymentStatus.SUSPECT.Id;
+                                var statusLabel = isSuccess ? "Thành công" : isPending ? "Chờ hoàn tiền" : isRefunded ? "Đã hoàn tiền" : isSuspect ? "Nghi vấn" : status;
+                                var statusClass = isSuccess ? "success" : isPending ? "pending" : isRefunded ? "refunded" : "other";
+                                var statusIcon = isSuccess ? "status-success.svg" : isPending ? "status-wait.svg" : isRefunded ? "status-refund.svg" : "status-wait.svg";
+                                var filterGroup = isSuccess || isSuspect ? "success" : isPending ? "pending" : "other";
+                                <tr data-ticket-row data-status="@filterGroup">
+                                    <td data-label="STT">@(i + 1)</td>
+                                    <td data-label="Mã đơn vé" class="my-ticket__order-header">
+                                        <span class="my-ticket__order-number my-ticket__mobile"><img src="~/images/my-ticket/mobile-order-circle.svg" alt="" /><img src="~/images/my-ticket/mobile-order-number.svg" alt="" /><span>@(i + 1)</span></span>
+                                        <span class="my-ticket__order-summary">
+                                            <span class="my-ticket__order-code"><span class="my-ticket__order-caption my-ticket__mobile">Mã đơn vé: </span><span>@order.PaymentCode</span></span>
+                                            <span class="my-ticket__status my-ticket__status--@statusClass my-ticket__mobile"><img src="@Url.Content($"~/images/my-ticket/mobile-{statusIcon}")" alt="" />@statusLabel</span>
+                                        </span>
+                                    </td>
+                                    <td data-label="Show diễn">
+                                        <span class="my-ticket__desktop">@order.ShowName</span>
+                                        <div class="my-ticket__order-info my-ticket__mobile">
+                                            <button class="my-ticket__show-link" type="button" data-ticket-open="detail" data-order-id="@order.OrderID" aria-label="Chi tiết đơn vé @order.PaymentCode, @order.ShowName"><span>@order.ShowName</span><img src="~/images/my-ticket/mobile-arrow-right.svg" alt="" /></button>
+                                            <div class="my-ticket__metadata">
+                                                <button class="my-ticket__place-link" type="button" data-ticket-open="detail" data-order-id="@order.OrderID" aria-label="Xem địa điểm trong chi tiết đơn vé @order.PaymentCode"><img src="~/images/my-ticket/mobile-place.svg" alt="" /><span>Xem trong chi tiết</span></button>
+                                                <span><img src="~/images/my-ticket/mobile-time.svg" alt="" /><time datetime="@order.ScheduleTime.ToString("s")">@order.ScheduleTime.ToString("dd/MM/yyyy - HH:mm")</time></span>
+                                                <span><img src="~/images/my-ticket/mobile-seat.svg" alt="" />@order.TotalTickets ghế</span>
+                                                <span><img src="~/images/my-ticket/mobile-money.svg" alt="" />@order.TotalAmount.ToString("N0") đ</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-label="Địa điểm" class="my-ticket__venue">Xem trong chi tiết</td>
+                                    <td data-label="Lịch diễn"><time datetime="@order.ScheduleTime.ToString("s")">@order.ScheduleTime.ToString("dd/MM/yyyy")<br />@order.ScheduleTime.ToString("HH:mm")</time></td>
+                                    <td data-label="Số lượng ghế">@order.TotalTickets ghế</td>
+                                    <td data-label="Giá trị đơn hàng">@order.TotalAmount.ToString("N0") đ</td>
+                                    <td data-label="Trạng thái">
+                                        <span class="my-ticket__status my-ticket__status--@statusClass"><img src="@Url.Content($"~/images/my-ticket/{statusIcon}")" alt="" />@statusLabel</span>
+                                    </td>
+                                    <td data-label="Chức năng" class="@(isSuccess ? string.Empty : "my-ticket__no-cancel")">
+                                        <div class="my-ticket__row-actions">
+                                            <button class="my-ticket__row-button" type="button" data-ticket-open="detail" data-order-id="@order.OrderID" aria-label="Chi tiết đơn vé @order.PaymentCode"><img src="~/images/my-ticket/eye.svg" alt="" /><span>Chi tiết</span></button>
+                                            @if (isSuccess)
+                                            {
+                                                <button class="my-ticket__row-button" type="button" data-ticket-open="cancel" data-order-id="@order.OrderID" aria-label="Hủy đơn vé @order.PaymentCode"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/my-ticket/mobile-delete.svg")" /><img src="~/images/my-ticket/delete.svg" alt="" /></picture><span>Hủy vé</span></button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (orders.Count == 0)
+                {
+                    <p class="my-ticket__empty">Bạn chưa có đơn đặt vé nào.</p>
+                }
+                else
+                {
+                    <p class="my-ticket__empty" data-ticket-empty-filter hidden>Không có đơn vé trong trạng thái này.</p>
+                }
+            </div>
+        </div>
+    </section>
+
+    <div class="my-ticket__modal" data-ticket-modal hidden>
+        <div class="my-ticket__modal-backdrop" data-ticket-close></div>
+        <div class="my-ticket__modal-dialog" role="dialog" aria-modal="true" aria-label="Thông tin vé" tabindex="-1" data-ticket-dialog>
+            <button class="my-ticket__modal-close" type="button" data-ticket-close aria-label="Đóng"><img src="~/images/my-ticket/close.svg" alt="" /></button>
+            <div data-ticket-modal-content></div>
+        </div>
+    </div>
+
+    <div class="my-ticket__modal my-ticket__modal--error" data-ticket-error-modal hidden>
+        <div class="my-ticket__modal-backdrop" data-ticket-error-close></div>
+        <div class="my-ticket__error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ticket-error-title" aria-describedby="ticket-error-description" tabindex="-1" data-ticket-error-dialog>
+            <button class="my-ticket__error-close" type="button" data-ticket-error-close aria-label="Đóng"><img src="~/images/my-ticket/close.svg" alt="" /></button>
+            <picture class="my-ticket__error-icon"><source media="(max-width: 800px)" srcset="@Url.Content("~/images/my-ticket/mobile-refund-warning.svg")" /><img src="~/images/my-ticket/warning.svg" alt="" /></picture>
+            <h2 id="ticket-error-title">KHÔNG THỂ HỦY VÉ</h2>
+            <p id="ticket-error-description" data-ticket-error-message>Vé chỉ hỗ trợ hủy trước ngày diễn tối thiểu 7 ngày</p>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/lib/swiper/swiper-bundle.min.js" asp-append-version="true" defer></script>
+    <script src="~/js/my-ticket.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,423 @@
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    var canInsertUser = IdentityHelper.Permission.IsInsert;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/home/manager-user.css" asp-append-version="true" />
+}
+<div class="container-fluid manager-user">
+    <!-- Filter Section -->
+    <div class="card cms-filter-card card-outline">
+        <div class="card-header">
+            <h3 class="card-title">Bộ lọc tìm kiếm</h3>
+
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <label>Trạng thái</label>
+                    <select id="ddlActive" class="form-control select2">
+                        <option value="-1">Lấy tất cả</option>
+                        <option value="1">Hoạt động</option>
+                        <option value="0">Khóa</option>
+                    </select>
+                </div>
+            </div>
+            @if (canInsertUser)
+            {
+                <div class="mt-4">
+                    <button id="btnAddNew" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Thêm User
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+    <div id="UsersPartial">
+    </div>
+</div>
+
+<!-- User Modal (Add/Edit) -->
+<div class="modal fade manager-user" id="userModal" data-backdrop="static" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form id="userForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0">
+                    <h5 class="modal-title font-weight-bold" id="modalTitle">Thêm Người Dùng Mới</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body px-4">
+                    <input type="hidden" id="editUserId" value="0">
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">UserName : <span class="required-star">*</span></label>
+                        <div class="col-sm-7">
+                            <input type="text" name="username" id="m_username" class="form-control" placeholder="Nhập tên Tài Khoản">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">FullName : <span class="required-star">*</span></label>
+                        <div class="col-sm-7">
+                            <input type="text" name="fullname" id="m_fullname" class="form-control" placeholder="Nhập họ tên">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">Email : <span class="required-star">*</span></label>
+                        <div class="col-sm-7">
+                            <input type="email" name="email" id="m_email" class="form-control" placeholder="Nhập địa chỉ Email">
+                        </div>
+                    </div>
+
+                    <div id="passwordGroup">
+                        <div class="form-group row">
+                            <label for="m_password" class="col-sm-4 col-form-label text-right">Mật khẩu mới : <span class="required-star password-required">*</span></label>
+                            <div class="col-sm-7">
+                                <input type="password" name="password" id="m_password" class="form-control" placeholder="Nhập mật khẩu mới" autocomplete="new-password" maxlength="128" aria-describedby="passwordPolicy passwordEditHint">
+                                <small id="passwordPolicy" class="form-text text-muted">@ContentSecurity.PasswordMessage</small>
+                                <small id="passwordEditHint" class="form-text text-muted d-none">Để trống cả hai ô nếu không đổi mật khẩu.</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="m_repassword" class="col-sm-4 col-form-label text-right">Xác nhận mật khẩu : <span class="required-star password-required">*</span></label>
+                            <div class="col-sm-7">
+                                <input type="password" name="repassword" id="m_repassword" class="form-control" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" maxlength="128">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">Status :</label>
+                        <div class="col-sm-7 pt-2">
+                            <input type="checkbox" id="m_status" name="status">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">Admin :</label>
+                        <div class="col-sm-7 pt-2">
+                            <input type="checkbox" id="m_admin" name="admin">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-custom justify-content-center">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save mr-1"></i> Lưu lại
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-success">
+                        <i class="fas fa-sync mr-1"></i> Làm mới
+                    </button>
+                    <button type="button" class="btn btn-light border" data-dismiss="modal">
+                        <i class="fas fa-backward mr-1"></i> Back
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PHÂN QUYỀN -->
+<div class="modal fade manager-user" id="modalPermission" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content" id="GrantUserInfoPatial">
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            GetList();
+            $('.select2').select2();
+            $("#ddlActive").change(function () {
+                GetList();
+            });
+            // Nút Thêm Mới
+            $('#btnAddNew').click(function() {
+                resetForm();
+                $('#modalTitle').text('Thêm Người Dùng Mới');
+                $('.password-required').removeClass('d-none');
+                $('#passwordEditHint').addClass('d-none');
+                $('#editUserId').val('0');
+                $('#userModal').modal('show');
+            });
+            $('#btnReset').click(function() {
+                const id = $('#editUserId').val();
+                resetForm();
+                $('#editUserId').val(id);
+            });
+            $('#userModal').on('hidden.bs.modal', function () {
+                $('#m_password, #m_repassword').val('');
+            });
+                // Validation Rules
+            $("#userForm").validate({
+                rules: {
+                    username: { required: true, minlength: 4 },
+                    fullname: { required: true },
+                    email: { required: true, email: true },
+                    password: {
+                        required: function() {
+                            return Number($('#editUserId').val()) <= 0 || $('#m_repassword').val().length > 0;
+                        },
+                        minlength: 12,
+                        maxlength: 128
+                    },
+                    repassword: {
+                        required: function() {
+                            return Number($('#editUserId').val()) <= 0 || $('#m_password').val().length > 0;
+                        },
+                        equalTo: "#m_password"
+                    }
+                },
+                messages: {
+                    username: { required: "Vui lòng nhập tên tài khoản", minlength: "Tối thiểu 4 ký tự" },
+                    fullname: "Vui lòng nhập họ tên",
+                    email: "Email không hợp lệ",
+                    password: { required: "Vui lòng nhập mật khẩu mới", minlength: "Tối thiểu 12 ký tự", maxlength: "Tối đa 128 ký tự" },
+                    repassword: { required: "Vui lòng nhập lại mật khẩu", equalTo: "Mật khẩu không khớp" }
+                },
+                errorElement: 'span',
+                errorPlacement: function (error, element) {
+                    error.addClass('invalid-feedback');
+                    element.closest('.col-sm-7').append(error);
+                },
+                highlight: function (element) {
+                    $(element).addClass('is-invalid');
+                },
+                unhighlight: function (element) {
+                    $(element).removeClass('is-invalid');
+                },
+                submitHandler: function(form) {
+                    handleSave();
+                    return false;
+                }
+            });
+        });
+
+        function GetList() {
+            var parameters = {
+                isActive: $('#ddlActive :selected').val(),
+            };
+            var urlRequestAns = UrlRoot + "Home/ListUsers";
+            $.ajax({
+                type: 'GET',
+                url: urlRequestAns,
+                data: parameters,
+                success: function (data) {
+                    $("#UsersPartial").html(data);
+                },
+                error: function () {
+                }
+            });
+        };
+
+        function resetForm() {
+            $('#userForm')[0].reset();
+            $('#userForm').validate().resetForm();
+            $('#userForm .is-invalid').removeClass('is-invalid');
+            $('#userForm span.invalid-feedback').remove();
+        }
+
+        function handleSave() {
+            const id = $('#editUserId').val();
+            var param = {
+                    'UserID': id,
+                    'Username': $('#m_username').val(),
+                    'FullName': $('#m_fullname').val(),
+                    'Email': $('#m_email').val(),
+                    'Password': $("#m_password").val(),
+                    'ConfirmPassword': $("#m_repassword").val(),
+                    '__RequestVerificationToken': $('#userForm input[name="__RequestVerificationToken"]').val(),
+                    'Status': $('#m_status').is(':checked'),
+                    'IsAdministrator': $('#m_admin').is(':checked')
+                };
+                const btnSave = $('#userForm button[type=submit]').loading("Đang lưu...");
+                $.ajax({
+                    type: 'POST',
+                    url: UrlRoot + "Home/SaveDataUser",
+                    data: param,
+                    async: true,
+                    success: function (data) {
+                    btnSave.unloading();
+                    if (data.ResponseCode >= 0) {
+                        $('#userModal').modal('hide');
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: Number(id) <= 0 ? 'Đã tạo người dùng mới!' : 'Đã cập nhật thông tin người dùng!',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                        GetList();
+                    }
+                    else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: "Thông báo",
+                            text: data.Description,
+                            showConfirmButton: false
+                        });
+                    }
+                    },
+                    error: function () {
+                        btnSave.unloading();
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Thông báo',
+                            text: 'Không thể lưu người dùng. Vui lòng kiểm tra quyền truy cập hoặc tải lại trang.'
+                        });
+                    }
+                });
+        }
+
+        function editUser(id) {
+            resetForm();
+            $.ajax({
+                type: 'GET',
+                url: UrlRoot + "Home/GetUserInfo",
+                data: {
+                    'id': id
+                },
+                success: function (user) {
+                    $('#editUserId').val(user.UserID);
+                    $('#m_username').val(user.Username);
+                    $('#m_fullname').val(user.FullName);
+                    $('#m_email').val(user.Email);
+                    $('#m_status').prop('checked', user.Status);
+                    $('#m_admin').prop('checked', user.IsAdministrator);
+
+                    $('#modalTitle').text('Chỉnh Sửa Người Dùng');
+                    $('.password-required').addClass('d-none');
+                    $('#passwordEditHint').removeClass('d-none');
+                    $('#userModal').modal('show');
+
+                }
+            });
+        }
+
+        function grantUser(id) {
+            resetForm();
+            $.ajax({
+                type: 'GET',
+                url: UrlRoot + "Home/GetGrantUserInfo",
+                data: {
+                    'id': id
+                },
+                success: function (data) {
+                    $('#GrantUserInfoPatial').html(data);
+                    $('#modalPermission').modal('show');
+                }
+            });
+        }
+
+        // --- XÓA DỮ LIỆU ---
+        function deleteUser(id) {
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: "Dữ liệu người dùng sẽ không thể khôi phục!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dd4b39',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy bỏ',
+                showLoaderOnConfirm: true,
+                preConfirm: (resolve, reject) => {
+                    return $.ajax({
+                        type: 'POST',
+                        url: UrlRoot + "Home/DeleteUser",
+                        data: {
+                            id: id
+                        },
+                        success: function (data) {
+                            if (data.ResponseCode >= 0) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Thành công!',
+                                    text: 'Đã xóa thành công',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                                GetList();
+                                resolve();
+                            }
+                            else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: "Thông báo",
+                                    text: data.Description,
+                                    showConfirmButton: false
+                                });
+                                reject();
+                            }
+                        }
+                    });
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                }
+            }).catch((error) => {
+
+            })
+        }
+        function changeStatusUser(id, isLock) {
+            const action = isLock ? 'Khóa' : 'Mở khóa';
+            Swal.fire({
+                title: `Xác nhận ${action.toLowerCase()}`,
+                text: `${action} tài khoản này?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dd4b39',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đồng ý',
+                cancelButtonText: 'Hủy bỏ',
+                showLoaderOnConfirm: true,
+                preConfirm: () => {
+                    return $.ajax({
+                        type: 'POST',
+                        url: UrlRoot + "Home/UpdateActiveUser",
+                        data: {
+                            id: id
+                        },
+                        success: function (data) {
+                            if (data.ResponseCode >= 0) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Thành công!',
+                                    text: `${action} thành công`,
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                                GetList();
+                                resolve();
+                            }
+                            else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: "Thông báo",
+                                    text: data.Description,
+                                    showConfirmButton: false
+                                });
+                                reject();
+                            }
+                        }
+                    });
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                }
+            }).catch((error) => {
+
+            })
+        }
+    </script>
+}

@@ -1,0 +1,261 @@
+@{
+    ViewData["Title"] = "Lịch sử sử dụng Voucher";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div id="MainContainer">
+    <!-- Ẩn header mặc định của AdminLTE -->
+    <style>
+        .content-header { display: none !important; }
+        
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-top: 15px;
+        }
+
+        .page-heading h2 {
+            font-family: 'Times New Roman', Times, serif;
+            color: var(--cms-accent); /* Đỏ chuẩn theo ảnh mẫu */
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 0 0 4px 0;
+        }
+
+        .btn-tbl-view-header {
+            background: #3b82f6; /* Nút màu xanh dương */
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-bar-card {
+            background: var(--cms-card);
+            border: 1px solid var(--cms-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        
+        .filter-bar-card label {
+            font-size: 0.75rem;
+            color: var(--cms-gold-text); /* Màu vàng Gold */
+            font-weight: 700;
+            display: block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        
+        .filter-control {
+            border: 1px solid var(--cms-border);
+            border-radius: 6px;
+            height: 38px;
+            padding: 0 12px;
+            font-size: 0.85rem;
+            color: var(--cms-text);
+            background: var(--cms-card);
+            width: 100%;
+        }
+
+        .btn-search-gold {
+            background-color: #e46a16;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            height: 38px;
+            font-weight: 700;
+            padding: 0 20px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .voucher-table-wrapper {
+            background: var(--cms-card);
+            border-radius: 12px;
+            border: 1px solid var(--cms-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+
+        #voucherHistoryTable {
+            font-size: 0.75rem;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #voucherHistoryTable th {
+            font-size: 0.7rem;
+            padding: 12px 5px;
+            letter-spacing: -0.2px;
+            vertical-align: middle;
+            line-height: 1.2;
+            color: var(--cms-gold-text);
+            background: var(--cms-surface);
+            text-transform: uppercase;
+            font-weight: 800;
+            border-bottom: 2px solid #fde68a;
+            border-top: none;
+        }
+
+        #voucherHistoryTable td {
+            font-size: 0.75rem;
+            padding: 10px 5px;
+            vertical-align: middle;
+            line-height: 1.25;
+            border-bottom: 1px solid var(--cms-border);
+        }
+
+        #voucherHistoryTable .status-pill {
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        #voucherHistoryTable .status-pill.active {
+            color: var(--cms-success);
+            background: rgba(16, 185, 129, .12);
+            border: 1px solid #a7f3d0;
+        }
+
+        #voucherHistoryTable .status-pill.locked {
+            color: var(--cms-danger);
+            background: rgba(239, 68, 68, .12);
+            border: 1px solid #fecaca;
+        }
+
+        #voucherHistoryTable .status-pill.pending {
+            color: var(--cms-warning);
+            background: var(--cms-surface);
+            border: 1px solid #fcd34d;
+        }
+    </style>
+
+    <section class="content">
+        <div class="container-fluid" style="min-height: calc(100vh - 50px); padding: 20px;">
+            
+            <div class="page-heading">
+                <div>
+                    <h2>LỊCH SỬ SỬ DỤNG MÃ GIẢM GIÁ</h2>
+                    <p style="color: var(--cms-muted); font-size: 0.85rem; margin: 0;">Báo cáo lịch sử áp dụng voucher theo tài khoản, mã giao dịch và mã đơn hàng real-time</p>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-tbl-view-header" onclick="window.location.href= UrlRoot + 'Voucher/VoucherManagement'">
+                        <i class="fas fa-arrow-left"></i> QUAY LẠI QUẢN LÝ VOUCHER
+                    </button>
+                </div>
+            </div>
+
+            <form id="frmSearchHistory" onsubmit="event.preventDefault(); loadHistory();">
+                <div class="filter-bar-card">
+                    <div style="flex: 1.2; min-width: 140px;">
+                        <label>TÌM KIẾM THEO TÀI KHOẢN</label>
+                        <input type="text" id="Keyword_Account" class="filter-control" placeholder="SĐT, Email, Tên KH...">
+                    </div>
+
+                    <div style="flex: 1; min-width: 110px;">
+                        <label>MÃ GIAO DỊCH</label>
+                        <input type="text" id="Keyword_Trans" class="filter-control" placeholder="Mã TX_...">
+                    </div>
+
+                    <div style="flex: 1; min-width: 110px;">
+                        <label>MÃ ĐƠN VÉ</label>
+                        <input type="text" id="Keyword_Order" class="filter-control" placeholder="Mã ORD_...">
+                    </div>
+
+                    <div style="width: 230px; flex-shrink: 0; position: relative;">
+                        @await Html.PartialAsync("_DateRangePicker", new CMS.Models.DateRangePickerModel {
+                            Label = "THỜI GIAN SỬ DỤNG VOUCHER",
+                            ContainerId = "historyDateRangeContainer",
+                            InputId = "txtHistoryDateRange",
+                            FromDateId = "txtHistoryFromDate",
+                            ToDateId = "txtHistoryToDate",
+                            FromDate = null,
+                            ToDate = null
+                        })
+                    </div>
+
+                    <div style="width: 160px; flex-shrink: 0;">
+                        <label>TRẠNG THÁI</label>
+                        <select id="OrderStatus" name="OrderStatus" class="filter-control">
+                            <option value="ALL">-- Tất cả trạng thái --</option>
+                            <option value="INIT">Khởi tạo</option>
+                            <option value="SUCCESS">Thành công</option>
+                            <option value="CANCELLED">Đã hủy</option>
+                        </select>
+                    </div>
+
+                    <div style="width: 100px; flex-shrink: 0;">
+                        <button type="submit" class="btn-search-gold" style="background: linear-gradient(90deg, #d95e14 0%, #b48529 100%); box-shadow: 0 4px 10px rgba(217, 94, 20, 0.3); padding: 0;">
+                            <i class="fas fa-search"></i> TÌM KIẾM
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="voucher-table-wrapper">
+                <div id="divVoucherHistoryList">
+                    <!-- Partial view VoucherGetUsageHistory.cshtml content will load here -->
+                </div>
+                <div id="voucherHistoryPaginationContainer" style="padding: 10px; background: var(--cms-card); border-top: 1px solid var(--cms-border);"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        function loadHistory(pageIndex) {
+            if (typeof Utils !== 'undefined') Utils.Loading();
+            
+            // Lấy giá trị từ 1 trong 3 ô (ưu tiên ô nào có nhập text)
+            var keyword = $('#Keyword_Account').val().trim() || $('#Keyword_Trans').val().trim() || $('#Keyword_Order').val().trim();
+            var fromDate = $('#txtHistoryFromDate').val();
+            var toDate = $('#txtHistoryToDate').val();
+            
+            var formData = $('#frmSearchHistory').serialize();
+            formData += "&Keyword=" + encodeURIComponent(keyword);
+            formData += "&FromDate=" + encodeURIComponent(fromDate || '');
+            formData += "&ToDate=" + encodeURIComponent(toDate || '');
+            formData += "&PageIndex=" + (pageIndex || 1);
+            
+            $.post(UrlRoot + 'Voucher/VoucherGetUsageHistory', formData, function (res) {
+                $('#divVoucherHistoryList').html(res);
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+            }).fail(function() {
+                $('#divVoucherHistoryList').html('<div style="padding: 30px; text-align: center; color: var(--cms-danger);"><i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>Có lỗi xảy ra khi tải danh sách lịch sử. Vui lòng thử lại.</div>');
+                if (typeof Utils !== 'undefined') Utils.UnLoading();
+            });
+        }
+        
+        function changeVoucherHistoryPage(pageIndex) {
+            loadHistory(pageIndex);
+        }
+
+        $(document).ready(function () { 
+            loadHistory(); 
+        });
+    </script>
+}

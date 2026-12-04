@@ -1,0 +1,107 @@
+@using System.Globalization
+@using WEB.CheckIn.Models
+@model HistoryDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết suất diễn";
+    ViewData["BodyClass"] = "home-design-body history-detail-design-body";
+    var schedule = Model.scheduleDto;
+    var numberCulture = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<div class="history-detail-page">
+    <section class="history-detail-overview" aria-label="Thông tin suất diễn">
+        <div class="home-show-card status-closed history-detail-schedule">
+            @await Html.PartialAsync("_HomeShowInfo", schedule)
+        </div>
+
+        <div class="history-detail-stats" aria-label="Thống kê check-in">
+            <div class="history-detail-stat history-detail-stat-total">
+                <img src="~/images/history-detail/ticket.svg" alt="" width="48" height="48" />
+                <div>
+                    <span>Tổng vé</span>
+                    <strong>@Model.TotalTickets.ToString("N0", numberCulture)</strong>
+                </div>
+            </div>
+            <div class="history-detail-stat history-detail-stat-checked">
+                <span class="history-detail-check-icon" aria-hidden="true">
+                    <img src="~/images/history-detail/check-circle.svg" alt="" width="48" height="48" />
+                    <img class="history-detail-check-mark" src="~/images/history-detail/check-mark.svg" alt="" />
+                </span>
+                <div>
+                    <span>Vé đã check-in</span>
+                    <strong>@Model.CheckedInCount.ToString("N0", numberCulture)</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="history-detail-records" aria-labelledby="history-list-title">
+        <div class="history-detail-search">
+            <img src="~/images/home/search.svg" alt="" width="24" height="24" />
+            <label class="visually-hidden" for="txtSearch">Tìm kiếm vé đã check-in</label>
+            <input id="txtSearch" type="search" placeholder="Tìm kiếm..." autocomplete="off" />
+            <button id="clearSearch" type="button" aria-label="Xóa tìm kiếm">
+                <img src="~/images/history-detail/close.svg" alt="" width="16" height="16" />
+            </button>
+        </div>
+
+        <h2 id="history-list-title">Danh sách vé đã check-in</h2>
+        <div class="history-detail-list" id="historyList">
+            @if (Model.CheckInHistory.Any())
+            {
+                foreach (var item in Model.CheckInHistory)
+                {
+                    <article class="history-item">
+                        <img class="history-item-icon" src="~/images/history-detail/success.svg" alt="" width="40" height="40" />
+                        <div class="history-item-content">
+                            <p class="history-item-order"><span>Mã đơn vé: </span><strong>@item.OrderCode</strong></p>
+                            <div class="history-item-info">
+                                <div class="history-item-row">
+                                    <p><span>Khách hàng: </span><strong>@item.CustomerName</strong></p>
+                                    <span class="history-item-side">
+                                        <img src="~/images/history-detail/seat.svg" alt="" width="16" height="16" />
+                                        <strong>@item.SeatName</strong>
+                                    </span>
+                                </div>
+                                <div class="history-item-row">
+                                    <p><span>Check-in bởi: </span><strong>@item.ScannedBy</strong></p>
+                                    <span class="history-item-side">
+                                        <img src="~/images/home/time.svg" alt="" width="12" height="12" />
+                                        <strong>@item.ScannedAt.ToString("HH:mm:ss")</strong>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                }
+            }
+            else
+            {
+                <p class="history-detail-empty">Chưa có dữ liệu soát vé.</p>
+            }
+        </div>
+        <p class="history-detail-empty" id="historySearchEmpty" hidden>Không tìm thấy vé phù hợp.</p>
+    </section>
+</div>
+
+@section Header {
+    <header class="history-detail-header">
+        <a class="history-detail-back" href="@Url.Action("History", "Home")" aria-label="Quay lại lịch sử suất diễn">
+            <img src="~/images/home/arrow-next.svg" alt="" width="24" height="24" />
+        </a>
+        <strong>@schedule?.ShowName</strong>
+    </header>
+}
+
+@section BottomNav {
+    @await Html.PartialAsync("_DesignBottomNav")
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/views/home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/views/history-detail.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/views/history-detail.js" asp-append-version="true"></script>
+}

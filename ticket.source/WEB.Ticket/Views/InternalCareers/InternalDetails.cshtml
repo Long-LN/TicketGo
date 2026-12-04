@@ -1,0 +1,45 @@
+@model WEB.Ticket.Models.InternalActivityDetailViewModel
+@{
+    var article = Model.Article;
+    ViewData["Title"] = article?.Title ?? "Hoạt động nội bộ";
+    ViewData["SEOTitle"] = string.IsNullOrWhiteSpace(article?.SeoTitle) ? article?.Title : article.SeoTitle;
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "internal-careers-page";
+    ViewData["SEODescription"] = string.IsNullOrWhiteSpace(article?.SeoDescription) ? article?.Description : article.SeoDescription;
+    ViewData["SEOKeyword"] = article?.SeoKeyword;
+    ViewData["SEOImage"] = Model.SeoImageUrl;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/internal-careers.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/article-content.css" asp-append-version="true" />
+}
+<main id="main-content" class="career-page">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.InternalActivityDetails, detailTitle = article?.Title, detailImageUrl = article?.ThumbnailUrl })
+    @await Html.PartialAsync("_CareerTabs", "internal")
+    @if (article == null)
+    {
+        <section class="career-detail" aria-label="Trạng thái bài viết nội bộ">
+            <div class="son-container">
+                <p class="career-jobs__empty" role="alert">@(Model.IsNotFound ? "Bài viết không tồn tại hoặc đã ngừng hiển thị." : "Chưa tải được bài viết. Vui lòng thử lại sau.")</p>
+                <a class="career-detail__back" href="~/hoat-dong-noi-bo">Quay lại hoạt động nội bộ</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <article class="career-article son-container" aria-label="@article.Title">
+            @if (!string.IsNullOrWhiteSpace(article.ContentHTML))
+            {
+                <div class="career-article__content article-content">@Html.Raw(article.ContentHTML)</div>
+            }
+            else
+            {
+                @if (Model.ImageUrl != null)
+                {
+                    <img class="career-article__photo" src="@Model.ImageUrl" alt="" />
+                }
+                <div class="career-article__copy"><p>@article.Description</p></div>
+            }
+        </article>
+    }
+</main>

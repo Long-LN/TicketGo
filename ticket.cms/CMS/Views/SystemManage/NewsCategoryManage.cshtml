@@ -1,0 +1,105 @@
+@{
+    ViewData["Title"] = "Quản lý danh mục bài viết";
+}
+
+<div id="MainContainer" class="news-manage-page news-category-page">
+
+    <section class="content">
+        <div class="container-fluid">
+            <p class="news-page-description">Quản lý phân loại các chuyên mục tin tức, sự kiện và bài viết trên hệ thống</p>
+            <div class="card cms-filter-card card-outline card-primary">
+                <div class="card-body">
+                    <div class="row align-items-end news-category-filter-row">
+                        <div class="col-md-3 news-category-filter-status">
+                            <label>Trạng thái</label>
+                            <select id="ddlCategoryStatus" class="form-control">
+                                <option value="ALL">Tất cả trạng thái</option>
+                                <option value="ACTIVE">Hiển thị</option>
+                                <option value="HIDDEN">Ẩn</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5 news-category-filter-keyword">
+                            <label>Tìm kiếm từ khóa</label>
+                            <input type="text" id="txtCategoryKeyword" class="form-control"
+                                   maxlength="100" placeholder="Nhập tên danh mục hoặc tag con..." />
+                        </div>
+                        <div class="col-md-4 text-right news-category-filter-actions">
+                            <button type="button" id="btnCategorySearch" class="btn btn-default">
+                                <i class="fas fa-search"></i> Tìm kiếm
+                            </button>
+                            <button type="button" id="btnAddNewCategory" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Tạo mới
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Show Table -->
+            <div class="card shadow-none border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0 table-bordered">
+                            <thead>
+                                <tr class="text-center">
+                                    <th class="align-middle newscategorymanage-column-0">STT</th>
+                                    <th class="align-middle">Tên danh mục</th>
+                                    <th class="align-middle newscategorymanage-column-1">Tag con</th>
+                                    <th class="align-middle newscategorymanage-column-2">Số bài viết</th>
+                                    <th class="align-middle newscategorymanage-column-3">Trạng thái</th>
+                                    <th class="align-middle newscategorymanage-column-4">Ngày tạo</th>
+                                    <th class="align-middle newscategorymanage-column-5">Người tạo</th>
+                                    <th class="align-middle newscategorymanage-column-6">Chức năng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="show-category-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card-footer clearfix border-top">
+                    <div id="category-pagination-container" class="news-category-pagination"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="newsCategoryModalHost"></div>
+
+<script src="~/js/system-manage/news-manage.js" asp-append-version="true"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        var UrlRoot = '@Url.Content("~/")';
+
+        $(document).ready(function () {
+            // Gọi nạp dữ liệu lần đầu khi vừa mở trang
+            NewsManage.loadCategoryManageData();
+
+            $('#btnCategorySearch').click(function() {
+                NewsManage.loadCategoryManageData(1);
+            });
+
+            $('#ddlCategoryStatus').on('change', function() {
+                NewsManage.loadCategoryManageData(1);
+            });
+
+            $('#txtCategoryKeyword').on('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    NewsManage.loadCategoryManageData(1);
+                }
+            });
+
+            $('#btnAddNewCategory').click(function() {
+                NewsManage.loadNewsCategory(0);
+            });
+        });
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/system-manage/news-manage.css" asp-append-version="true" />
+}

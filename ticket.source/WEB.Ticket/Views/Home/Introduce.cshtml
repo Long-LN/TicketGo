@@ -1,0 +1,15 @@
+@model APIClient.TicketAPIs.HomePage.Models.ClientResponse.CircusAPIs.HomePageNewsDetailNavModel
+@{
+    ViewData["Title"] = "Giới thiệu";
+    ViewData["IsNewHome"] = true;
+}
+
+<main class="ticket-page-content" id="main-content">
+    <h1 class="ticket-section-title">@ViewData["Title"]</h1>
+    @if (Model?.Article != null)
+    {
+        <article class="ticket-page-copy">
+            @Html.Raw(Model.Article.ContentHTML)
+        </article>
+    }
+</main>

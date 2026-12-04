@@ -1,0 +1,99 @@
+/* Điều chỉnh để căn giữa hàng với các nav-item khác */
+.theme-switch-wrapper {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 15px; /* Khoảng cách hai bên giống nav-link */
+}
+
+.theme-switch {
+  display: inline-block;
+  height: 24px; /* Giảm nhẹ chiều cao để thanh thoát hơn */
+  position: relative;
+  width: 48px;
+  margin-bottom: 0; /* Loại bỏ margin mặc định của label */
+}
+
+.theme-switch input {
+  display: none;
+}
+
+.slider {
+  background-color: #ccc;
+  bottom: 0;
+  cursor: pointer;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transition: .4s;
+  border-radius: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+/* Vòng tròn trượt */
+.slider:before {
+  background-color: #fff;
+  bottom: 2px; /* Căn chỉnh lại để tròn đều bên trong */
+  content: "";
+  height: 20px;
+  left: 2px;
+  position: absolute;
+  transition: .4s;
+  width: 20px;
+  border-radius: 50%;
+  z-index: 5;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* Chế độ Dark */
+input:checked + .slider {
+  background-color: #3f6791; /* Màu xanh đặc trưng AdminLTE */
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+/* Icon style */
+.slider i {
+  font-size: 11px;
+  transition: .3s;
+  z-index: 1;
+}
+
+.fa-sun {
+  color: var(--cms-gold-text);
+}
+
+.fa-moon {
+    color: #000000;
+}
+
+/* Làm mờ icon khi bị nút đè lên */
+input:not(:checked) + .slider .fa-sun {
+  opacity: 0.2;
+}
+input:checked + .slider .fa-moon {
+  opacity: 0.2;
+}
+
+/* Đảm bảo navbar-nav có align-items center nếu cần */
+.navbar-nav {
+  align-items: center;
+}
+
+.navbar-page-title {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #1f2d3d;
+  margin-left: 0.5rem;
+  line-height: 1;
+}
+
+.dark-mode .navbar-page-title {
+  color: #f8f9fa;
+}

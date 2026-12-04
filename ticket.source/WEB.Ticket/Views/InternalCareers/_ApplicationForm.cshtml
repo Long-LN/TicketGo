@@ -1,0 +1,40 @@
+@model WEB.Ticket.Models.CareerApplicationFormViewModel
+<section class="career-apply" id="application-form" aria-labelledby="career-apply-heading">
+    <div class="son-container career-apply__inner">
+        <div class="career-apply__intro">
+            <h2 id="career-apply-heading">Sẵn sàng gia nhập cùng chúng tôi?</h2>
+            <p>Điền thông tin ứng tuyển, ban tuyển dụng Ticket sẽ liên hệ trực tiếp với bạn.</p>
+        </div>
+        <form class="career-form" data-career-form action="@Url.Action("SubmitApplication", "InternalCareers")" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" role="alert"></div>
+            <h3><picture><source media="(max-width: 800px)" srcset="~/images/internal-careers/mobile-form-icon.svg" /><img src="~/images/internal-careers/form-icon.svg" width="48" height="48" alt="" /></picture>Đăng ký ứng tuyển</h3>
+            <div class="career-form__row">
+                <label>Họ và tên <span>*</span><input asp-for="FullName" maxlength="100" type="text" placeholder="Nhập họ và tên" autocomplete="name" required /></label>
+                <label>Số điện thoại <span>*</span><input asp-for="PhoneNumber" maxlength="20" type="tel" placeholder="Nhập số điện thoại" autocomplete="tel" pattern="[0-9+ .\(\)\-]{9,20}" required /></label>
+            </div>
+            <div class="career-form__row">
+                <label>Email <span>*</span><input asp-for="Email" maxlength="100" type="email" placeholder="Nhập email" autocomplete="email" required /></label>
+                <label>Vị trí ứng tuyển <span>*</span>
+                    <select asp-for="ArticleID" required aria-label="Vị trí ứng tuyển">
+                        <option value="" disabled selected="@(Model.ArticleID == 0)">Chọn vị trí ứng tuyển</option>
+                        @foreach (var position in Model.Positions)
+                        {
+                            <option value="@position.ArticleID" selected="@(position.ArticleID == Model.ArticleID)">@position.Title</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <label class="career-form__upload">Tải CV <span>*</span>
+                <span class="career-form__drop">
+                    <picture><source media="(max-width: 800px)" srcset="~/images/internal-careers/mobile-upload-cloud.svg" /><img src="~/images/internal-careers/upload-cloud.svg" width="40" height="40" alt="" /></picture>
+                    <strong><picture><source media="(max-width: 800px)" srcset="~/images/internal-careers/mobile-upload.svg" /><img src="~/images/internal-careers/upload.svg" width="14" height="14" alt="" /></picture>Chọn file</strong>
+                    <small class="career-form__file-name" data-career-file-name aria-live="polite">hoặc kéo thả file vào đây</small>
+                    <small class="career-form__file-types">PDF, DOC hoặc DOCX, tối đa 10 MB</small>
+                </span>
+                <input asp-for="CvFile" type="file" accept=".pdf,.doc,.docx" aria-label="Chọn CV" required />
+            </label>
+            <button class="career-form__submit" type="submit">GỬI HỒ SƠ ỨNG TUYỂN <img src="~/images/internal-careers/arrow-right.svg" width="16" height="16" alt="" /></button>
+        </form>
+    </div>
+</section>

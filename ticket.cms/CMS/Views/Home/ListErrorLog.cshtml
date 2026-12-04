@@ -1,0 +1,31 @@
+@using DataAccess.AdminAPI.DTO;
+@using Lib.Utils.Enum;
+@model List<ErrorLog>
+<thead>
+    <tr class="info">
+        <th class="col-lg-1">ErrorTime</th>
+        <th class="col-lg-1">UserName</th>
+        <th class="col-lg-1">ErrorCode</th>
+        <th class="col-lg-1">ErrorState</th>
+        <th class="col-lg-3">ErrorProcedure</th>
+        <th class="col-lg-1">ErrorLine</th>
+        <th class="col-lg-4">ErrorMessage</th>
+    </tr>
+</thead>
+<tbody>
+    @if (Model.Count > 0)
+    {
+        foreach (var obj in Model)
+        {
+            <tr>
+                <td>@string.Format("{0:dd/MM/yyyy HH:mm:ss}", obj.ErrorTime)</td>
+                <td>@obj.UserName</td>
+                <td>@obj.ErrorCode</td>
+                <td>@obj.ErrorState</td>
+                <td>@obj.ErrorProcedure</td>
+                <td>@obj.ErrorLine</td>
+                <td>@obj.ErrorMessage</td>
+            </tr>
+        }
+    }
+</tbody>

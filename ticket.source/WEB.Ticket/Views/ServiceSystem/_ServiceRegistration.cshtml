@@ -1,0 +1,18 @@
+<section class="service-registration" id="service-registration" aria-labelledby="service-registration-title">
+    <div class="service-registration__copy">
+        <h2 id="service-registration-title">Đăng ký dịch vụ</h2>
+        <p>Điền thông tin để nhận tư vấn và ưu đãi tốt nhất</p>
+    </div>
+    <form class="service-registration__form" data-service-form data-consultation action="@Url.Action("SubmitRegistration", "ServiceSystem")" method="post" data-success-code="@Lib.Utils.Enum.EResponseCode.SUCCESS.Id">
+        @Html.AntiForgeryToken()
+        <div class="service-registration__fields">
+            <label><span>Họ và tên <b>*</b></span><input name="FullName" autocomplete="name" placeholder="Nhập họ và tên" required maxlength="100" /></label>
+            <label class="service-registration__email"><span>Email <b>*</b></span><input name="Email" type="email" autocomplete="email" placeholder="Nhập email" required maxlength="100" /></label>
+            <label class="service-registration__phone"><span>Số điện thoại <b>*</b></span><input name="PhoneNumber" type="tel" autocomplete="tel" placeholder="Nhập số điện thoại" required pattern="[+0-9 \(\)\-]{9,20}" maxlength="20" /></label>
+            <label><span>Nội dung quan tâm <b>*</b></span><input name="InterestedProject" placeholder="Nhập nội dung" required maxlength="200" /></label>
+        </div>
+        <button type="submit">GỬI ĐĂNG KÝ <img src="~/images/home/2c84e.svg" alt="" width="16" height="16" /></button>
+        <p class="service-registration__status" role="status" aria-live="polite" hidden></p>
+        <noscript>Vui lòng bật JavaScript để gửi đăng ký hoặc gọi hotline để được tư vấn.</noscript>
+    </form>
+</section>

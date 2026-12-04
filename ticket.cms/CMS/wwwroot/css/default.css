@@ -1,0 +1,116 @@
+/* =======================================================
+           CSS OVERRIDE TEMPUS DOMINUS V5 GIỐNG GIAO DIỆN YÊU CẦU
+           ======================================================= */
+
+/* 1. Khung bên ngoài (Container) */
+.bootstrap-datetimepicker-widget.dropdown-menu {
+    border: 1px solid #e2e2e2 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+    padding: 15px !important;
+    font-family: Arial, sans-serif;
+    width: 260px !important; /* Độ rộng cố định cho đẹp */
+}
+
+/* BỎ TOÀN BỘ ĐƯỜNG GẠCH NGANG (BORDER) CỦA NÚT/BẢNG */
+.bootstrap-datetimepicker-widget table,
+.bootstrap-datetimepicker-widget table th,
+.bootstrap-datetimepicker-widget table td {
+    border: none !important;
+}
+
+/* 2. Tiêu đề (Tháng Năm) & Mũi tên */
+.bootstrap-datetimepicker-widget th.picker-switch {
+    font-weight: 700 !important;
+    font-size: 15px !important;
+    color: var(--cms-secondary) !important;
+}
+
+.bootstrap-datetimepicker-widget th.prev,
+.bootstrap-datetimepicker-widget th.next {
+    color: var(--cms-secondary) !important;
+    font-size: 14px !important;
+}
+/* Bỏ background xám khi hover vào tiêu đề */
+.bootstrap-datetimepicker-widget th:hover {
+    background-color: transparent !important;
+}
+
+/* 3. Dòng các thứ trong tuần (Su, Mo, Tu...) */
+.bootstrap-datetimepicker-widget th.dow {
+    font-weight: 700 !important;
+    color: var(--cms-secondary) !important;
+    padding-bottom: 15px !important;
+}
+
+/* 4. Khoảng cách các ô ngày */
+.bootstrap-datetimepicker-widget table td {
+    height: 34px !important;
+    width: 34px !important;
+    line-height: 34px !important;
+    color: var(--cms-secondary) !important;
+    font-size: 14px !important;
+    padding: 0 !important;
+    transition: background-color 0.2s;
+}
+
+/* 5. Hover vào ngày bình thường */
+.bootstrap-datetimepicker-widget td.day:hover {
+    background-color: var(--cms-hover) !important;
+    cursor: pointer;
+}
+
+/* 6. Ngày của tháng cũ/mới (Xám nhạt) */
+.bootstrap-datetimepicker-widget td.old,
+.bootstrap-datetimepicker-widget td.new {
+    color: var(--cms-muted) !important;
+}
+
+/* 7. NGÀY ĐANG CHỌN (ACTIVE) VÀ GÓC CẮT TRẮNG */
+.bootstrap-datetimepicker-widget td.active,
+.bootstrap-datetimepicker-widget td.active:hover {
+    background-color: #337ab7 !important; /* Màu xanh y hệt hình */
+    color: #fff !important;
+    position: relative !important;
+    text-shadow: none !important;
+}
+
+/* Xóa bỏ dấu tam giác mặc định của v5 cho ngày "hôm nay" để tránh lỗi UI */
+.bootstrap-datetimepicker-widget td.today:before {
+    display: none !important;
+}
+
+/* 8. Biểu tượng đồng hồ ở dưới cùng */
+.bootstrap-datetimepicker-widget [data-action="togglePicker"] {
+    color: #337ab7 !important;
+    padding-top: 15px !important;
+    display: block;
+}
+
+    .bootstrap-datetimepicker-widget [data-action="togglePicker"]:hover {
+        background-color: transparent !important;
+        opacity: 0.8;
+    }
+/* Ẩn viền gạch ngang giữa lịch và nút đồng hồ nếu có */
+.bootstrap-datetimepicker-widget .picker-switch {
+    border-top: none !important;
+    border-bottom: none !important;
+}
+
+/* Chỉnh màu cho mũi tên chỉ lên input (Tooltip arrow) */
+.bootstrap-datetimepicker-widget.dropdown-menu.bottom:after {
+    border-bottom-color: var(--cms-card) !important;
+}
+
+/* 9. Ngày bị khóa (Disabled) do minDate/maxDate */
+.bootstrap-datetimepicker-widget td.disabled,
+.bootstrap-datetimepicker-widget td.disabled:hover {
+    color: var(--cms-muted) !important;
+    background-color: transparent !important;
+    cursor: not-allowed !important;
+}
+
+
+/* =======================================================
+          END CSS OVERRIDE TEMPUS DOMINUS V5 GIỐNG GIAO DIỆN YÊU CẦU
+           ======================================================= */

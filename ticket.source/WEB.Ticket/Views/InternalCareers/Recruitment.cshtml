@@ -1,0 +1,78 @@
+@model WEB.Ticket.Models.RecruitmentIndexViewModel
+@using Lib.Utils.Helper
+@using WEB.Ticket.Models
+@{
+    ViewData["Title"] = "Tuyển dụng";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "internal-careers-page";
+    ViewData["SEODescription"] = "Cơ hội nghề nghiệp tại Ticket.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/internal-careers.css" asp-append-version="true" />
+}
+<main id="main-content" class="career-page">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = BannerCategoryCodes.Recruitment })
+    @await Html.PartialAsync("_CareerTabs", "recruitment")
+    <section class="career-list-section career-list-section--jobs" aria-labelledby="recruitment-heading">
+        <div class="son-container">
+            <div class="career-heading"><p class="career-heading__eyebrow">TUYỂN DỤNG</p><h2 id="recruitment-heading">Cơ hội nghề nghiệp tại <em>Ticket</em></h2></div>
+            @if (Model.Articles.Items.Count > 0)
+            {
+                <div class="career-jobs">
+                    @foreach (var job in Model.Articles.Items)
+                    {
+                        var slug = SlugHelper.ToSlug(job.Title, "bai-viet");
+                        var detailUrl = Url.RouteUrl("RecruitmentDetail", new { slug, id = job.ArticleID })
+                            ?? Url.Content($"~/tuyen-dung/{slug}-{job.ArticleID}");
+                        <article class="career-job career-card">
+                            <img class="career-job__image" src="@(job.ImageUrl ?? Url.Content("~/images/home/media-placeholder.svg"))" alt="" loading="lazy" />
+                            <div class="career-job__body">
+                                @if (job.PublishedAt.HasValue)
+                                {
+                                    <p class="career-date"><time datetime="@job.PublishedAt.Value.ToString("yyyy-MM-dd")">@job.PublishedAt.Value.ToString("dd/MM/yyyy")</time></p>
+                                }
+                                <h3>@job.Title</h3>
+                                @if (!string.IsNullOrWhiteSpace(job.Description))
+                                {
+                                    <p>@job.Description</p>
+                                }
+                                <div class="career-job__actions">
+                                    <a class="career-job__outline" href="@detailUrl">Xem chi tiết</a>
+                                    <a class="career-job__apply" href="@(detailUrl)#application-form">Ứng tuyển ngay</a>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="career-jobs__empty">@(Model.ArticlesAvailable ? "Chưa có vị trí tuyển dụng được đăng." : "Chưa tải được danh sách tuyển dụng. Vui lòng thử lại sau.")</p>
+            }
+            @if (Model.ArticlesAvailable && Model.Articles.TotalPages > 1)
+            {
+                <nav class="career-pagination" aria-label="Phân trang tuyển dụng">
+                    @if (Model.Articles.HasPreviousPage)
+                    {
+                        <a href="@Url.Action("Recruitment", new { pageIndex = Model.Articles.PageIndex - 1 })">Trang trước</a>
+                    }
+                    <span>Trang @Model.Articles.PageIndex / @Model.Articles.TotalPages</span>
+                    @if (Model.Articles.HasNextPage)
+                    {
+                        <a href="@Url.Action("Recruitment", new { pageIndex = Model.Articles.PageIndex + 1 })">Trang sau</a>
+                    }
+                </nav>
+            }
+        </div>
+    </section>
+    @if (Model.Articles.Items.Count > 0)
+    {
+        @await Html.PartialAsync("_ApplicationForm", new CareerApplicationFormViewModel
+        {
+            Positions = Model.Articles.Items.Select(article => new CareerPositionViewModel { ArticleID = article.ArticleID, Title = article.Title }).ToList()
+        })
+    }
+</main>
+@section Scripts {
+    <script src="~/js/internal-careers.js" asp-append-version="true" defer></script>
+}

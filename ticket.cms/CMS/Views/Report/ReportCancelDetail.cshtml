@@ -1,0 +1,249 @@
+@using DataAccess.Ticket.DTO
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@{
+    ViewData["Title"] = "Báo cáo chi tiết hủy vé";
+    var shows = ViewBag.Shows as List<TicketShowDropdownItemDto> ?? new List<TicketShowDropdownItemDto>();
+    var schedules = ViewBag.Schedules as List<TicketScheduleDropdownItemDto> ?? new List<TicketScheduleDropdownItemDto>();
+}
+
+<div id="MainContainer">
+    <div class="container-fluid">
+        <!-- BỘ LỌC BÁO CÁO -->
+        <div class="card cms-filter-card card-outline card-primary mb-3">
+            <div class="card-header" style="display: none;">
+                <h3 class="card-title">Bộ lọc tìm kiếm</h3>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-end">
+                    <div class="col-xl-3 col-lg-3 col-md-6 mb-2 mb-lg-0">
+                        <label style="font-size: 0.75rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase;">TỪ KHÓA TÌM KIẾM</label>
+                        <input type="text" id="txtSearch" class="form-control" placeholder="Mã đơn / Tên khách hàng / SĐT...">
+                    </div>
+
+                    <div class="col-xl-3 col-lg-3 col-md-6 mb-2 mb-lg-0" style="position: relative;">
+                        @await Html.PartialAsync("_DateRangePicker", new CMS.Models.DateRangePickerModel { 
+                            Label = "KỲ BÁO CÁO HỦY VÉ", 
+                            ContainerId = "dateRangePickerContainer", 
+                            InputId = "txtDateRange", 
+                            FromDateId = "txtFromDate", 
+                            ToDateId = "txtToDate",
+                            FromDate = ViewBag.FromDate,
+                            ToDate = ViewBag.ToDate
+                        })
+                    </div>
+
+                    <div class="col-xl-2 col-lg-2 col-md-4 mb-2 mb-lg-0">
+                        <label style="font-size: 0.75rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase;">SHOW DIỄN</label>
+                        <select id="ddlShow" class="form-control select2">
+                            <option value="">-- Tất cả Show diễn --</option>
+                            @foreach (var obj in shows)
+                            {
+                                <option value="@obj.ShowId">@obj.ShowName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-xl-2 col-lg-2 col-md-4 mb-2 mb-lg-0">
+                        <label style="font-size: 0.75rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase;">LỊCH DIỄN</label>
+                        <select id="ddlSchedule" class="form-control select2">
+                            <option value="">-- Tất cả Lịch diễn --</option>
+                            @foreach (var obj in schedules)
+                            {
+                                <option value="@obj.ScheduleId">@(obj.StartTime?.ToString("dd/MM/yyyy HH:mm"))</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-xl-2 col-lg-2 col-md-4 mb-2 mb-lg-0">
+                        <label style="font-size: 0.75rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase;">LOẠI HỦY</label>
+                        <select id="ddlCancelType" class="form-control select2">
+                            <option value="">-- Tất cả loại hủy --</option>
+                            <option value="Khách hàng hủy vé">Khách hàng hủy vé</option>
+                            <option value="Hệ thống hủy vé">Hệ thống hủy vé</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-12 text-right">
+                        <button id="btnSearch" type="button" class="btn" style="background: linear-gradient(180deg, #c9510c 0%, #a63f04 100%); color: #fff; font-weight: 700; border: none; border-radius: 6px; box-shadow: 0 2px 6px rgba(201,81,12,.3); height: 38px; padding: 0 24px;">
+                            <i class="fas fa-search mr-1"></i> TÌM KIẾM
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BẢNG DỮ LIỆU BÁO CÁO -->
+        <div class="card shadow-none border-0 mb-4">
+            <div class="card-body p-0">
+                <div class="table-responsive" style="overflow-x: auto; max-width: 100%;">
+                    <table class="table table-hover table-striped mb-0 table-bordered custom-admin-table" style="white-space: nowrap; font-size: 0.83rem;">
+                        <thead style="white-space: nowrap;">
+                            <tr class="text-center" style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; white-space: nowrap;">
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">STT</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">THỜI GIAN MUA VÉ</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">THỜI GIAN HỦY VÉ</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">MÃ ĐƠN VÉ</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">SHOW DIỄN</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">LỊCH DIỄN</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">KHÁCH HÀNG</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">EMAIL KH</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">SĐT KH</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">SỐ LƯỢNG GHẾ</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">GIÁ TRỊ ĐƠN HÀNG</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">PHÍ (VNĐ)</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">THÀNH TIỀN (VNĐ)</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">PHƯƠNG THỨC THANH TOÁN</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">MÔ TẢ</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">LOẠI HỦY</th>
+                                <th class="align-middle border" style="white-space: nowrap; padding: 12px 16px;">LÝ DO HỦY VÉ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="show-table-body" class="text-center">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-footer clearfix border-top" style="background: var(--cms-card);">
+                <div id="pagination-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageActions {
+    <button id="btnExcel" class="btn btn-success" style="background: #10b981; border: none; box-shadow: 0 2px 8px rgba(16, 185, 129, .25);">
+        <i class="fas fa-file-excel"></i> XUẤT EXCEL
+    </button>
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+
+            ReportCancelDetail();
+
+            $('.select2').select2({ theme: 'bootstrap4' });
+
+            $('#btnSearch').click(function() {
+                ReportCancelDetail();
+            });
+
+            $(document).on('click', '#btnExcel', function() {
+                ReportCancelDetail_ExportToExcel();
+            });
+
+            // Cascade dropdown: khi chọn Show → load lịch diễn tương ứng
+            let scheduleAbortController = null;
+            $('#ddlShow').on('change', function () {
+                const showID = $(this).val();
+
+                if (scheduleAbortController) scheduleAbortController.abort();
+                scheduleAbortController = new AbortController();
+
+                const $ddlSchedule = $('#ddlSchedule');
+
+                fetch(UrlRoot + 'Report/GetSchedulesByShow' + (showID ? '?showID=' + showID : ''), {
+                    signal: scheduleAbortController.signal
+                })
+                .then(res => res.json())
+                .then(function (data) {
+                    let options = '<option value="">-- Tất cả Lịch diễn --</option>';
+                    data.forEach(function (s) {
+                        options += `<option value="${s.value}">${s.text}</option>`;
+                    });
+                    $ddlSchedule.html(options).trigger('change');
+                })
+                .catch(function (err) {
+                    if (err.name !== 'AbortError') {
+                        $ddlSchedule.html('<option value="">-- Tất cả Lịch diễn --</option>').trigger('change');
+                    }
+                });
+            });
+        });
+
+        function ReportCancelDetail(pageIndex) {
+            if (typeof Utils !== 'undefined') Utils.Loading();
+
+            var searchParams = {
+                fromDate: $('#txtFromDate').val(),
+                toDate: $('#txtToDate').val(),
+                showID: $('#ddlShow').val(),
+                scheduleID: $('#ddlSchedule').val(),
+                cancelType: $('#ddlCancelType').val(),
+                keyword: $('#txtSearch').val(),
+                pageIndex: pageIndex || 1,
+                pageSize: 10
+            };
+
+            TableRenderer.load({
+                url: UrlRoot + "Report/ReportCancelDetail_Partial",
+                container: "#show-table-body",
+                paginationContainer: "#pagination-container",
+                btnSearch: "#btnSearch",
+                params: searchParams,
+                funcName: "changeReportCancelDetail",
+                isTree: false,
+                showToast: true,
+                onSuccess: function (data) {
+                    if (typeof Utils !== 'undefined') Utils.UnLoading();
+                }
+            });
+        };
+
+        function ReportCancelDetail_ExportToExcel() {
+            if (typeof Utils !== 'undefined') Utils.Loading();
+
+            var params = new URLSearchParams({
+                fromDate: $('#txtFromDate').val(),
+                toDate: $('#txtToDate').val(),
+                showID: $('#ddlShow').val() || '',
+                scheduleID: $('#ddlSchedule').val() || '',
+                cancelType: $('#ddlCancelType').val() || '',
+                keyword: $('#txtSearch').val() || ''
+            });
+
+            fetch(UrlRoot + "Report/ReportCancelDetail_ExportToExcel?" + params.toString(), {
+                method: 'GET'
+            })
+            .then(async response => {
+                if (typeof Utils !== 'undefined' && Utils.UnLoading) Utils.UnLoading();
+
+                if (!response.ok) {
+                    Swal.fire('Lỗi', 'Lỗi hệ thống (Status: ' + response.status + ')', 'error');
+                    return;
+                }
+
+                const blob = await response.blob();
+                let fileName = "Bao_Cao_Chi_Tiet_Huy_Ve.xlsx";
+                const disposition = response.headers.get('Content-Disposition');
+                if (disposition && disposition.indexOf('filename=') !== -1) {
+                    fileName = disposition.split('filename=')[1].replaceAll('"', '').trim();
+                }
+
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+
+                window.URL.revokeObjectURL(url);
+                a.remove();
+            })
+            .catch(error => {
+                if (typeof Utils !== 'undefined' && Utils.UnLoading) Utils.UnLoading();
+                console.error('Export Error:', error);
+                Swal.fire('Lỗi', 'Không thể kết nối đến server hoặc lỗi xử lý file', 'error');
+            });
+        };
+
+        function changeReportCancelDetail(pageIndex) {
+            ReportCancelDetail(pageIndex);
+        };
+    </script>
+}

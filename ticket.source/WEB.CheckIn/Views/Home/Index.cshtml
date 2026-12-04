@@ -1,0 +1,48 @@
+@model List<DataAccess.Ticket.DTO.GateWebScheduleDto>
+@{
+    ViewData["Title"] = "Suất diễn hôm nay";
+    ViewData["BodyClass"] = "home-design-body";
+}
+
+<div class="home-page">
+    <h1 class="home-heading">Suất diễn <em>hôm nay</em></h1>
+
+    <div class="home-show-list">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                var statusClass = item.SortPriority == 1 ? "status-ready" : item.SortPriority == 2 ? "status-waiting" : "status-closed";
+
+                if (item.SortPriority == 1)
+                {
+                    <a class="home-show-card @statusClass" href="@Url.Action("Scan", "CheckIn", new { scheduleId = item.ScheduleId })">
+                        @await Html.PartialAsync("_HomeScheduleCardContent", item)
+                    </a>
+                }
+                else
+                {
+                    <div class="home-show-card @statusClass">
+                        @await Html.PartialAsync("_HomeScheduleCardContent", item)
+                    </div>
+                }
+            }
+        }
+        else
+        {
+            <p class="home-empty">Không có suất diễn nào trong hôm nay.</p>
+        }
+    </div>
+</div>
+
+@section Header {
+    @await Html.PartialAsync("_DesignHeader")
+}
+
+@section BottomNav {
+    @await Html.PartialAsync("_DesignBottomNav")
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/views/home.css" asp-append-version="true" />
+}

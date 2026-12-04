@@ -1,0 +1,35 @@
+.manager-user .card-title {
+    font-weight: bold;
+}
+
+.manager-user .error {
+    color: var(--cms-accent);
+    font-size: 80%;
+    margin-top: 5px;
+}
+
+.manager-user .is-invalid {
+    border-color: var(--cms-accent) !important;
+}
+
+.manager-user .status-icon {
+    color: #28a745;
+    font-weight: bold;
+}
+
+body.dark-mode .manager-user .status-icon {
+    color: #75dd8f;
+}
+
+body .manager-user .modal-footer-custom {
+    background-color: var(--cms-bg);
+    border-top: 1px solid var(--cms-border);
+}
+
+.manager-user .required-star {
+    color: var(--cms-accent);
+}
+
+.manager-user .modal-footer .btn {
+    min-width: 100px;
+}

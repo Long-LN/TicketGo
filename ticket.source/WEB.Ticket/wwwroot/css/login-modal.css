@@ -1,0 +1,395 @@
+/* ==========================================================================
+   Ticket - Login Modal Styles (Figma node 209:11934)
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+@import url('./son-fonts.css');
+
+html {
+    scrollbar-gutter: stable;
+}
+
+.son-login-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.son-login-overlay.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+.son-login-overlay [hidden] { display: none !important; }
+
+.son-login-modal {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    background-color: var(--son-background, var(--son-background));
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    overflow: clip;
+    transform: scale(0.94) translateY(12px);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.son-login-overlay.is-active .son-login-modal {
+    transform: scale(1) translateY(0);
+}
+
+/* Corner decor pattern from Figma */
+.son-login-decor {
+    position: absolute;
+    bottom: -43px;
+    right: -135px;
+    width: 447px;
+    height: 298px;
+    opacity: .5;
+    pointer-events: none;
+    z-index: 1;
+    user-select: none;
+    object-fit: cover;
+}
+
+/* Circular Close Button */
+.son-login-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--son-surface, #fff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    outline: none;
+    padding: 0;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.son-login-close:hover {
+    background: var(--son-search);
+    transform: scale(1.05);
+}
+.son-login-close img { display: block; width: 48px; height: 48px; }
+
+.son-login-close:focus-visible {
+    box-shadow: 0 0 0 2px var(--son-accent);
+}
+
+/* Modal Content Wrapper */
+.son-login-content {
+    position: relative;
+    z-index: 2;
+    padding: 32px 64px 32px 64px;
+}
+
+/* Header (Figma node 168:11083) */
+.son-login-header {
+    text-align: center;
+    margin: 0 0 32px 0;
+    padding: 0;
+}
+
+.son-login-eyebrow {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    letter-spacing: 4px;
+    text-indent: 4px;
+    text-transform: uppercase;
+    color: var(--son-accent);
+    margin: 0 0 8px 0;
+    padding: 0;
+    text-align: center;
+}
+
+.son-login-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 50px;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--son-text);
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+/* Dynamic Alert */
+.son-login-alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.son-login-alert.is-error {
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FCA5A5;
+}
+
+.son-login-alert.is-success {
+    background: #F0FDF4;
+    color: #16A34A;
+    border: 1px solid #86EFAC;
+}
+
+/* Form Groups */
+.son-login-group {
+    margin-bottom: 16px;
+}
+
+.son-login-label {
+    display: block;
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--son-text);
+    margin-bottom: 8px;
+}
+
+.son-required {
+    color: var(--son-accent);
+}
+
+.son-login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--son-surface);
+    border: 1px solid var(--son-border);
+    border-radius: 8px;
+    height: 46px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.son-login-input-wrap:focus-within {
+    border-color: var(--son-accent);
+    box-shadow: 0 0 0 3px rgba(201, 40, 32, 0.12);
+}
+
+.son-login-input-wrap.has-error {
+    border-color: #DC2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.son-login-input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    padding: 0 44px 0 24px;
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: 14px;
+    color: var(--son-text);
+    outline: none;
+    border-radius: 8px;
+}
+
+.son-login-input::placeholder {
+    color: #A0A0A0;
+    opacity: 1;
+}
+
+/* Password Eye Toggle */
+.son-login-eye-toggle {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--son-accent);
+    outline: none;
+    border-radius: 4px;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.son-login-eye-toggle:hover {
+    opacity: 0.8;
+    transform: translateY(-50%) scale(1.08);
+}
+
+.son-eye-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+/* Error message under input */
+.son-login-error {
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: 12px;
+    color: #DC2626;
+    margin-top: 4px;
+    line-height: 1.3;
+    display: none;
+}
+
+.son-login-error.is-visible {
+    display: block;
+}
+
+/* Extra row (Forgot Password) */
+.son-login-extra-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -6px;
+    margin-bottom: 24px;
+}
+
+.son-login-forgot-link {
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--son-accent);
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.son-login-forgot-link:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+}
+
+/* Submit Button */
+.son-login-submit {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: var(--son-brand);
+    color: #FFFFFF;
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 14px rgba(211, 58, 42, 0.25);
+    outline: none;
+}
+
+.son-login-submit:hover:not(:disabled) {
+    opacity: 0.95;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(211, 58, 42, 0.35);
+}
+
+.son-login-submit:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.son-login-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Spinner */
+.son-login-spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: sonSpin 0.7s linear infinite;
+}
+
+@keyframes sonSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Footer text */
+.son-login-footer {
+    margin: 16px 0 0;
+    text-align: center;
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: 14px;
+    color: var(--son-muted);
+}
+
+.son-login-register-link {
+    color: var(--son-accent);
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+    transition: opacity 0.2s ease;
+}
+
+.son-login-register-link:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+    body:has(.son-login-overlay.is-active) { overflow: hidden; }
+    .son-login-overlay, .son-login-overlay * { box-sizing: border-box; }
+    .son-login-overlay { height: 100dvh; font-size: 14px; }
+    .son-login-modal { max-height: calc(100dvh - 32px); flex-shrink: 0; }
+    .son-login-content { max-height: calc(100dvh - 32px); overflow-y: auto; padding: 32px 48px; }
+    .son-login-close { display: none; }
+    .son-login-decor { width: 447px; height: 298px; right: -135px; bottom: -43px; }
+    .son-login-eyebrow { width: 285px; max-width: 100%; margin-inline: auto; line-height: 18px; text-indent: 0; }
+    .son-login-title { font-size: 24px; line-height: 32px; }
+    .son-login-label { line-height: normal; }
+    .son-login-group:first-child .son-login-label { line-height: 24px; }
+    .son-login-input { min-width: 0; padding-inline: 15px 55px; line-height: 24px; }
+    #sonLoginUsername { padding-right: 15px; }
+    .son-login-eye-toggle { right: 15px; }
+    .son-login-eye-toggle img { display: block; width: 24px; height: 24px; }
+    .son-login-extra-row { margin-top: 0; margin-bottom: 32px; }
+    .son-login-forgot-link { line-height: normal; text-decoration: underline; }
+    .son-login-submit { box-shadow: none; letter-spacing: normal; }
+    .son-login-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; line-height: 24px; }
+    .son-login-register-link { margin-left: 0; text-decoration: underline; }
+    .son-login-alert, .son-login-error { overflow-wrap: anywhere; }
+}
+@media (max-width: 400px) {
+    .son-login-content { padding-inline: 24px; }
+}
+@media (max-width: 340px) {
+    .son-login-content { padding-inline: 16px; }
+}

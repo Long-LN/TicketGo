@@ -1,0 +1,48 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model SponsorGetList
+
+@if (Model == null || Model.Sponsors == null || !Model.Sponsors.Any())
+{
+    <tr>
+        <td colspan="7" class="text-center text-muted p-4">
+            <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+            Không tìm thấy dữ liệu đối tác
+        </td>
+    </tr>
+    return;
+}
+
+@foreach (var (obj, index) in Model.Sponsors.Select((value, index) => (value, index)))
+{
+    <tr>
+        <td class="text-center align-middle">@(index + 1)</td>
+        <td class="text-center align-middle staff-position">Vị trí @obj.DisplayOrder</td>
+        <td class="align-middle"><strong>@obj.SponsorName</strong></td>
+        <td class="text-center align-middle">
+            @if (!string.IsNullOrWhiteSpace(obj.LogoUrl))
+            {
+                <img src="@obj.LogoUrl" alt="@obj.SponsorName" class="sponsor-list-logo" />
+            }
+            else
+            {
+                <span class="text-muted">Chưa có logo</span>
+            }
+        </td>
+        <td class="text-center align-middle">@obj.CreatedAt.ToString("dd/MM/yyyy")</td>
+        <td class="align-middle">@obj.CreatedBy</td>
+        <td class="text-center align-middle">
+            <div class="btn-group">
+                <button class="btn cms-table-action cms-action-edit btn-sm btn-outline-warning mr-1"
+                        title="Chỉnh sửa"
+                        onclick="StaffSponsorManage.loadSponsorInfo(@obj.SponsorID)">
+                    <i class="fas fa-edit"></i>
+                <span>Sửa</span></button>
+                <button class="btn cms-table-action cms-action-delete btn-sm btn-outline-danger"
+                        title="Xóa"
+                        onclick="StaffSponsorManage.sponsorDelete(@obj.SponsorID)">
+                    <i class="fas fa-trash-alt"></i>
+                <span>Xóa</span></button>
+            </div>
+        </td>
+    </tr>
+}

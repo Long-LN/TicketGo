@@ -1,0 +1,155 @@
+.service-system {
+    color: var(--son-text);
+    background: var(--son-background);
+    font: 400 14px/24px 'Manrope', Arial, sans-serif;
+}
+.service-system *, .service-system *::before, .service-system *::after { box-sizing: border-box; }
+.service-system :where(h1, h2, h3, p, ul) { margin: 0; }
+.service-system a { text-decoration: none; }
+.service-shell { width: calc(100% - 160px); max-width: 1280px; margin-inline: auto; }
+
+.service-hero { position: relative; isolation: isolate; overflow: clip; color: #fff; background: var(--ticket-wine-dark); }
+.service-hero--detail { height: 275px; }
+.service-hero::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #260d17df 0%, #260d177a 40%, transparent 75%); }
+.service-hero__image { position: absolute; z-index: -2; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: center 52%; }
+.service-hero--detail .service-hero__image { object-position: center 53%; }
+.service-hero__inner { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 66px; }
+.service-hero__eyebrow { color: var(--ticket-gold-light); font: 400 12px/18px 'Oswald', sans-serif; letter-spacing: 4px; text-transform: uppercase; }
+.service-hero__eyebrow a { color: inherit; }
+.service-hero h1 { max-width: 525px; margin-top: 8px; color: #fff; font: 700 52px/60px 'Playfair Display', Georgia, serif; }
+.service-hero h1 em { color: var(--ticket-gold-light); font-style: italic; }
+
+.service-listing { position: relative; overflow: hidden; padding: 40px 0 72px; background: linear-gradient(var(--son-background) 50%, var(--son-search)); }
+.service-listing > .service-shell { position: relative; z-index: 1; }
+.service-kicker { margin-bottom: 8px !important; color: var(--son-accent); font: 400 12px/18px 'Oswald', sans-serif; letter-spacing: 4px; text-transform: uppercase; }
+.service-section-heading h2 { color: var(--son-text); font: 700 36px/42px 'Playfair Display', Georgia, serif; letter-spacing: -1.44px; }
+.service-section-heading h2 em { color: var(--son-accent); }
+.service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+.service-card { display: flex; flex-direction: column; min-width: 0; padding: 16px; overflow: hidden; border: 1px solid var(--son-border); border-radius: 12px; background: var(--son-surface); }
+.service-card__image { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; object-fit: cover; }
+.service-card__icon { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--son-search); color: var(--son-accent); font-size: 56px; }
+.service-card__body { flex: 1; min-height: 178px; padding-top: 24px; }
+.service-card h3 { margin: 0 0 8px; color: var(--son-text); font: 800 18px/26px 'Manrope', Arial, sans-serif; text-align: center; text-transform: uppercase; }
+.service-card ul { min-height: 120px; padding: 0; list-style: none; }
+.service-card li { position: relative; min-height: 24px; padding-left: 32px; color: var(--son-text); font-size: 14px; line-height: 24px; }
+.service-card li::before, .service-article h2::before { content: ''; position: absolute; width: 20px; height: 20px; background: url('../images/service-system/star.svg') center/20px 20px no-repeat; }
+.service-card li::before { top: 2px; left: 0; }
+.service-card__actions { display: grid; gap: 8px; margin-top: 24px; }
+.service-card__action-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+.service-action { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; font: 500 14px/20px 'Manrope', Arial, sans-serif; text-align: center; white-space: nowrap; transition: filter .15s, background-color .15s; }
+.service-action:hover { filter: brightness(.94); }
+.service-action--red { border-color: var(--son-accent); color: var(--son-accent); background: var(--son-surface); }
+.service-action--blue { border-color: #0068ff; color: #0068ff; background: var(--son-surface); }
+.service-action--register { color: #fff; background: var(--son-brand); }
+.service-action--blue.service-action--primary { color: #fff; background: #0068ff; }
+.service-card h3, .service-rich-content { overflow-wrap: anywhere; }
+.service-rich-content { margin-top: 12px; }
+.service-rich-content .public-plain-text { white-space: pre-wrap; }
+.service-intro__description { margin-top: 0; }
+.service-intro__description .public-plain-text { text-align: justify; }
+.service-article__detail:not(:first-child) { margin-top: 24px; }
+.service-card .service-rich-content { min-height: 120px; margin-top: 0; }
+.service-rich-content img, .service-rich-content video, .service-rich-content iframe { max-width: 100%; }
+.service-rich-content img, .service-rich-content video { height: auto; }
+.service-rich-content p + p { margin-top: 12px; }
+.service-empty { margin-top: 24px !important; padding: 24px; border: 1px dashed var(--son-border); border-radius: 12px; }
+.service-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+.service-pagination a { padding: 8px 16px; border: 1px solid var(--son-border); border-radius: 8px; color: var(--son-accent); background: var(--son-surface); }
+.service-hero--detail { height: auto; min-height: 275px; }
+.service-hero--detail .service-hero__inner { padding-bottom: 44px; }
+.service-hero--detail h1 { max-width: 525px; overflow-wrap: anywhere; }
+.service-hero__eyebrow { overflow-wrap: anywhere; }
+.service-detail-summary > div { min-width: 0; }
+.service-detail-summary h2 { overflow-wrap: anywhere; }
+
+.service-registration { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 766px; align-items: center; gap: 100px; min-height: 292px; margin-top: 24px; padding: 24px 24px 24px 40px; overflow: hidden; border-radius: 12px; color: #fff; background: linear-gradient(135deg, var(--ticket-wine-dark), var(--home-night)); }
+.service-registration::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#0003, #6660); pointer-events: none; }
+.service-registration > * { position: relative; }
+.service-registration__copy h2 { margin-bottom: 8px; color: #fff; font: 700 36px/42px 'Playfair Display', Georgia, serif; }
+.service-registration__copy p { color: #fff; line-height: 24px; }
+.service-registration__form { display: grid; gap: 16px; padding: 16px 24px; border-radius: 12px; background: var(--son-surface); color: var(--son-text); }
+.service-registration__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px; }
+.service-registration__phone { grid-column: 2; grid-row: 1; }
+.service-registration__email { grid-column: 1; grid-row: 2; }
+.service-registration__fields label { display: grid; gap: 4px; font: 400 14px/25.6px 'Manrope', Arial, sans-serif; }
+.service-registration__fields label b { color: var(--son-accent); font-weight: 400; }
+.service-registration__fields input { width: 100%; height: 41px; padding: 8px 24px; border: 1px solid var(--son-border); border-radius: 8px; outline-offset: 2px; background: var(--son-surface); color: var(--son-text); font: inherit; }
+.service-registration__fields input::placeholder { color: var(--son-muted); }
+.service-listing .service-registration__fields input { border-color: #d4d4d4; }
+.service-registration__form button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border: 0; border-radius: 8px; background: var(--ticket-gold-light); color: var(--ticket-wine-dark); cursor: pointer; font: 700 14px/24px 'Manrope', Arial, sans-serif; }
+.service-registration__form button img { display: block; }
+.service-registration__form button:disabled { opacity: .65; cursor: wait; }
+.service-registration__status { color: var(--son-text); font-size: 12px; line-height: 18px; }
+.service-registration__status[hidden] { display: none; }
+
+.service-intro { padding: 40px 0 72px; background: radial-gradient(ellipse at center, #fff 40%, #f3e4d880 100%); }
+.service-intro__grid { display: grid; grid-template-columns: minmax(0, 1fr) 738px; align-items: center; gap: 40px; }
+.service-intro__copy { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; padding-top: 40px; }
+.service-intro__copy p { margin-bottom: 20px; text-align: justify; }
+.service-intro__copy p:last-child { margin-bottom: 0; }
+.service-intro__copy strong { color: var(--son-accent); }
+.service-intro__image { display: block; width: 100%; aspect-ratio: 738 / 416; object-fit: cover; }
+.service-detail-content { padding: 40px 0 72px; background: var(--son-background); }
+.service-article { display: grid; gap: 24px; }
+.service-article section { padding-left: 32px; }
+.service-article h2 { position: relative; margin-bottom: 8px; color: var(--son-text); font: 700 28px/42px 'Playfair Display', Georgia, serif; }
+.service-article h2::before { left: -32px; top: 11px; }
+.service-article p, .service-article li { color: var(--son-text); font: 400 14px/24px 'Manrope', Arial, sans-serif; }
+.service-article p { text-align: justify; }
+.service-article ul { padding-left: 22px; list-style: disc; }
+.service-detail-content .service-registration { margin-top: 40px; }
+.service-detail-content .service-registration:first-child { margin-top: 0; }
+.service-detail-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.service-detail-summary > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.service-detail-summary h2 { margin-bottom: 16px; font: 700 36px/42px 'Playfair Display', Georgia, serif; }
+.service-detail-summary ul { padding-left: 22px; margin-bottom: 24px; }
+.service-detail-summary li { line-height: 28px; }
+
+@media (max-width: 1399px) {
+    .service-registration { grid-template-columns: minmax(0, 1fr) minmax(0, 60%); gap: 32px; }
+    .service-intro__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 56%); }
+}
+@media (max-width: 1250px) {
+    .service-shell { width: calc(100% - 80px); }
+}
+@media (max-width: 1199px) {
+    .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+    .service-hero h1 { font-size: 40px; line-height: 48px; }
+    .service-grid, .service-intro__grid, .service-registration, .service-detail-summary { grid-template-columns: 1fr; }
+    .service-registration { gap: 24px; }
+    .service-intro__copy { gap: 24px; padding-top: 0; }
+}
+@media (max-width: 560px) {
+    .service-shell { width: calc(100% - 32px); }
+    .service-hero__inner { padding-top: 44px; }
+    .service-hero h1 { font-size: 34px; line-height: 42px; }
+    .service-section-heading h2, .service-registration__copy h2 { font-size: 29px; line-height: 38px; }
+    .service-registration__fields { grid-template-columns: 1fr; }
+    .service-article h2 { font-size: 24px; line-height: 34px; }
+}
+
+@media (max-width: 800px) {
+    .service-shell { width: calc(100% - 32px); }
+    .service-listing { padding: 24px 0 40px; }
+    .service-section-heading h2 { font-size: 26px; line-height: 36px; letter-spacing: 0; }
+    .service-section-heading h2 em { color: var(--son-accent); }
+    .service-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 40px; }
+    .service-card { padding: 16px 16px 24px; }
+    .service-card .service-rich-content { margin-top: 0; }
+    .service-card li::before { background-image: url('../images/service-system/mobile-star.svg'); }
+    .service-card__action-row { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+    .service-card .service-action { padding: 11px 4px; }
+    .service-action { white-space: normal; }
+    .service-registration { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 40px; padding: 24px; scroll-margin-top: 80px; }
+    .service-registration__copy { text-align: center; }
+    .service-registration__copy h2 { font-size: 28px; line-height: 37px; }
+    .service-registration__form { min-width: 0; }
+    .service-registration__fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .service-registration__fields label { min-width: 0; }
+    .service-registration__phone { grid-column: 1; grid-row: 3; }
+    .service-registration__email { grid-row: 2; }
+    .service-registration__fields input { min-width: 0; padding-inline: 16px; border-color: #d4d4d4; }
+    .service-registration__form button { background: var(--ticket-gold-light); }
+}

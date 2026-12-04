@@ -1,0 +1,768 @@
+/* Booking details and ticket cards share the site palette on desktop and mobile. */
+@media (min-width: 801px) {
+
+
+
+      .sub-page__title {
+        margin-top: 50px;
+      }
+
+      :root {
+        --bg-dark: #333333;
+        --gold-color: #c2a953;
+        --gray-color: #313131;
+        --text-white: #ffffff;
+      }
+
+      main {
+        padding-bottom: 100px;
+      }
+
+      .stepper {
+        display: flex;
+        list-style: none;
+      }
+
+      .step-outer {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: center;
+      }
+
+      .step {
+        background-color: var(--gray-color);
+        color: #888;
+        flex: 1;
+        text-align: right;
+        padding-right: 40px;
+        padding: 5px 40px 5px 0;
+        /* Tạo hình mũi tên cho mỗi segment */
+        clip-path: polygon(95% 0%, 100% 50%, 95% 100%, 0% 100%, 5% 50%, 0% 0%);
+        margin-right: -13px; /* Ghép các mũi tên đè lên nhau */
+      }
+
+      /* Màu sắc cho bước đang hoạt động */
+      .step-outer.active .step {
+        background-color: var(--primary-color);
+        color: var(--text-white);
+      }
+
+      /* Vòng tròn số */
+      .number {
+        width: 50px;
+        height: 50px;
+        background-color: #777;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 30px;
+        transform: translateY(-50%);
+        z-index: 90;
+        font-size: 30px;
+      }
+
+      .step-outer.active .number {
+        background-color: #ede4c7;
+        color: #333;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .detail-row .label {
+        font-size: 20px;
+        font-weight: 500;
+      }
+
+      /* css form */
+
+      .booking-form-container {
+        background-color: #333333; /* Màu nền tối */
+        color: #ffffff;
+        padding: 0 0 30px;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 50px auto 0;
+        border-radius: 8px;
+        width: 100%;
+      }
+
+      /* Header */
+      .form-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #444;
+        margin-bottom: 30px;
+        font-size: 14px;
+        color: #ccc;
+        padding: 20px 30px;
+        background-color: #1e1e1e;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        font-size: 24px;
+      }
+
+      /* Layout chính */
+      .form-body {
+        display: flex;
+        gap: 60px;
+        padding: 0 30px;
+      }
+
+      .customer-info,
+      .order-summary {
+        flex: 1;
+      }
+
+      .section-title {
+        color: var(--son-accent); /* Màu vàng Gold */
+        margin-bottom: 20px;
+        border-bottom: 1px dotted #666;
+        padding-bottom: 10px;
+        font-size: 26px;
+      }
+
+      /* Input Styles */
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 16px;
+        color: #bbb;
+      }
+
+      .required {
+        color: #ff6b6b;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 12px;
+        background-color: #444;
+        border: none;
+        border-radius: 4px;
+        color: var(--son-accent); /* Màu chữ khi nhập */
+        box-sizing: border-box;
+      }
+
+      .checkbox-group {
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .checkbox-group a {
+        color: var(--son-accent);
+        text-decoration: underline;
+      }
+
+      /* Order Summary */
+      .summary-details .detail-row {
+        display: flex;
+        justify-content: flex-start; /* Căn toàn bộ hàng về bên trái */
+        align-items: end; /* Căn đỉnh nếu chữ dài xuống dòng */
+        margin-bottom: 18px;
+        font-size: 15px;
+      }
+
+      .summary-details .label {
+        flex: 0 0 200px; /* Độ rộng cố định cho nhãn (tùy chỉnh số này cho vừa ý) */
+        color: #bbb;
+        font-weight: normal;
+      }
+
+      .summary-details .value.yellow-text {
+        flex: 1; /* Chiếm toàn bộ phần còn lại */
+        color: var(--son-accent); /* Màu vàng Gold */
+        font-weight: bold;
+        text-align: left; /* Căn trái nội dung */
+        padding-left: 20px; /* Tạo khoảng cách an toàn với nhãn */
+      }
+
+      .yellow-text {
+        color: var(--son-accent);
+        font-weight: bold;
+      }
+
+      .total-box {
+        border: 1px solid var(--son-accent);
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        border-radius: 4px;
+      }
+
+      .total-amount {
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      /* Buttons */
+      .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+      }
+
+      .button-group button {
+        flex: 1;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .btn-back {
+        background-color: #777;
+        color: white;
+      }
+      .btn-submit {
+        background-color: var(--son-accent);
+        color: white;
+      }
+
+      .btn-submit:hover {
+        background-color: #d4b775;
+      }
+
+      .ticket-list-container {
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .ticket-wrapper {
+        flex: 1 1 0;
+        min-width: 0; /* Quan trọng để flex con không bị tràn */
+        display: flex;
+        justify-content: center;
+      }
+
+      .ticket {
+        position: relative;
+        width: 100%;
+        background-color: #d8cdb0; /* Màu vàng nhạt của file Vector */
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      /* Tạo 2 vết khía tròn */
+      .notch {
+        position: absolute;
+        top: 100px; /* Vị trí vết khía so với đỉnh vé */
+        width: 24px;
+        height: 24px;
+        background-color: #222; /* Phải trùng với màu nền wrapper */
+        border-radius: 50%;
+        z-index: 2;
+      }
+      .notch-left {
+        left: -12px;
+      }
+      .notch-right {
+        right: -12px;
+      }
+
+      /* Header */
+      .ticket-header {
+        padding: 40px 20px;
+        text-align: center;
+        position: relative;
+      }
+
+      .theatre-name {
+        margin: 0;
+        font-size: 20px;
+        font-weight: bold;
+        color: #222;
+        text-transform: uppercase;
+      }
+
+      .divider-line {
+        border-top: 2px dashed rgba(0, 0, 0, 0.2);
+        position: relative;
+        margin-top: 20px;
+      }
+
+      .ticket-logo {
+        width: 50px !important;
+        height: 50px !important;
+        position: absolute;
+        bottom: 55px;
+        left: 50%;
+        transform: translateX(-50%) translateY(50%);
+    }
+
+      /* Body (QR) */
+      .ticket-body {
+        padding: 0 40px 30px;
+      }
+
+      .qr-code {
+        background: white;
+        padding: 10px;
+        border-radius: 4px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        min-width: 170px;
+        min-height: 170px;
+      }
+
+      .qr-code img {
+        width: 150px;
+        height: 150px;
+        position: relative;
+        z-index: 2;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .qr-preload {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        left: 0;
+        top: 0;
+      }
+
+      .qr-spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid var(--son-accent);
+        border-radius: 50%;
+        animation: qr-spin 1s linear infinite;
+      }
+
+      @keyframes qr-spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      /* Footer (Phần màu vàng đậm) */
+      .ticket-footer {
+        background-color: var(--son-accent); /* Màu vàng đậm ở chân vé */
+        padding: 10px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #000;
+      }
+
+      .seat-type {
+        font-size: 22px;
+      }
+
+      .seat-number {
+        font-size: 28px;
+        font-weight: bold;
+      }
+
+      .icon-status {
+        display: block;
+        margin: 30px auto;
+        width: 83px;
+        height: 83px;
+      }
+
+      .status-title {
+        text-align: left;
+        color: #d1bb6d;
+        text-transform: uppercase;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      /* Trạng thái mặc định */
+      .btn-cancel {
+        background-color: #ff5d60; /* Màu đỏ của bạn */
+        color: white;
+        border: none;
+        padding: 10px 100px;
+        border-radius: 5px;
+        font-weight: bold;
+        text-transform: uppercase;
+        cursor: pointer;
+        /* Thêm transition để hiệu ứng mượt mà */
+        transition: background-color 0.3s ease;
+        display: block;
+        margin: 50px auto 0; /* Căn giữa và cách phần trên */
+      }
+
+      /* Hiệu ứng Hover - Làm sáng lên một chút */
+      .btn-cancel:hover {
+        background-color: #ff6b6b; /* Màu đỏ sáng hơn */
+      }
+
+      .cancel-layer,
+      .checkedin-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(225, 225, 225, 0.3);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+        border-radius: 20px;
+      }
+
+      .cancel-layer img,
+      .checkedin-layer img {
+        width: 90%;
+        height: auto;
+      }
+
+      .ticket-wrapper {
+        position: relative;
+      }
+
+      .form-body-ticket {
+        flex-direction: column;
+      }
+
+      .ticket-all-status span {
+        color: #d5161b;
+        font-size: 14px;
+      }
+
+      .ticket-count {
+        display: none;
+      }
+
+      /* Container chứa pagination PC */
+      .ticket-count-pc {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 0;
+      }
+
+      .ticket-count-pc .swiper-pagination-bullet {
+        width: 12px;
+        height: 12px;
+        background-color: transparent;
+        border: 2px solid var(--son-accent);
+        opacity: 0.6;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        margin: 0 !important;
+      }
+
+      .ticket-count-pc .swiper-pagination-bullet:hover {
+        opacity: 1;
+        background-color: #882a3b33;
+      }
+
+      .ticket-count-pc .swiper-pagination-bullet-active {
+        width: 35px;
+        border-radius: 6px;
+        background-color: var(--son-accent) !important;
+        opacity: 1 !important;
+        border: none;
+        box-shadow: 0 0 15px #882a3b66;
+      }
+
+      /* light-theme */
+      .light-theme.sub-page {
+        background-color: var(--son-surface);
+      }
+
+
+      .light-theme .form-header {
+        background-color: var(--son-search);
+        border-bottom: 0;
+      }
+
+
+      .light-theme .booking-form-container {
+        background-color: var(--son-background);
+      }
+
+      .light-theme .sub-page__title,
+      .light-theme .form-header,
+      .light-theme .section-title,
+      .light-theme .detail-row .value.yellow-text {
+        color: #000000;
+      }
+
+      .light-theme .customer-info,
+      .light-theme .order-summary {
+        background-color: var(--son-background);
+      }
+
+      .light-theme .summary-details .label {
+        color: var(--son-muted) !important;
+      }
+
+      .light-theme .ticket-footer {
+        background-color: var(--son-accent);
+      }
+
+      .light-theme .ticket {
+        box-shadow: unset;
+      }
+
+      .light-theme .ticket .notch {
+        background-color: var(--son-background);
+      }
+
+      @media (min-width: 568px) {
+        .ticket-list-container.is-centered .swiper-wrapper {
+          display: flex !important;
+          justify-content: center !important;
+        }
+        .ticket-list-container.is-centered .swiper-slide:last-child {
+          margin-right: 0 !important;
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .form-body {
+          flex-direction: column;
+          gap: 40px;
+        }
+        .form-header {
+          flex-direction: column;
+          gap: 10px;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .sub-page__title {
+          border-bottom: 1px solid #c2a953;
+          padding-bottom: 20px;
+          margin-bottom: 0;
+        }
+
+        .form-header {
+          background-color: unset !important;
+          padding-left: 0;
+          padding-right: 0;
+          margin-bottom: 0;
+        }
+
+        .form-header span {
+          font-weight: 500;
+          font-size: 22px;
+        }
+
+        .form-body {
+          padding: 0;
+        }
+
+        .customer-info,
+        .order-summary {
+          background-color: rgb(217 217 217 / 50%) !important;
+          border-radius: 5px;
+        }
+
+        .booking-form-container {
+          background-color: unset !important;
+          margin-top: 0;
+        }
+
+        .section-title {
+          padding: 10px 15px;
+          font-size: 20px;
+        }
+
+        .summary-details .detail-row {
+          padding: 0 15px;
+          justify-content: space-between;
+        }
+
+        .summary-details .label {
+          display: block;
+          font-size: 16px !important;
+          white-space: nowrap;
+          position: static;
+          flex: 0 0 120px;
+        }
+
+        .summary-details .value.yellow-text {
+          text-align: right;
+          font-weight: normal;
+        }
+
+        .section-title {
+          border-bottom: 1px dotted #adadad;
+        }
+
+        .notch {
+          background-color: var(--son-surface) !important;
+        }
+
+        .ticket-logo {
+          width: 50px !important;
+          height: 50px !important;
+        }
+
+        .ticket-list-container {
+          position: relative;
+        }
+
+        .ticket-list-container.swiper {
+          padding-bottom: 30px;
+        }
+
+        .swiper-slide {
+          height: auto;
+          display: flex;
+          justify-content: center;
+          opacity: 0.5;
+          transition: opacity 0.3s ease-in-out;
+        }
+
+        .swiper-slide-active {
+          opacity: 1;
+        }
+
+        .ticket-wrapper {
+          width: 100%;
+          transition: transform 0.3s ease-in-out;
+        }
+
+        .swiper-slide-prev .ticket-wrapper,
+        .swiper-slide-next .ticket-wrapper {
+          transform: scale(0.9);
+        }
+
+        .swiper-slide-active .ticket-wrapper {
+          transform: scale(1);
+        }
+
+        .ticket-all-status {
+          display: flex;
+          justify-content: space-between;
+        }
+
+        .swiper-pagination-fraction {
+          font-weight: bold;
+          background: rgba(255, 255, 255, 0.8);
+          width: fit-content !important;
+          padding: 4px 12px;
+          border-radius: 20px;
+          height: fit-content;
+          color: #000000 !important;
+        }
+
+        .swiper-pagination-fraction * {
+          color: #000000 !important;
+        }
+
+        .ticket {
+          box-shadow: unset;
+        }
+
+        .ticket-count {
+          display: block;
+        }
+
+        .ticket-count-pc {
+          display: none;
+        }
+
+        .contact-col {
+          order: 1;
+          grid-column: 1 / 3;
+        }
+      }
+    
+}
+.ticket-link__panel-icon, .ticket-link__ticket-background, .ticket-link__currency-mobile, .ticket-link__mobile-label { display: none; }
+.ticket-link-page .ticket-link__brand { font-size: 2rem; font-weight: 800; }
+.ticket-link__panel-heading { margin: 0; font: inherit; text-transform: uppercase; }
+.ticket-link .seat-type { color: #222; font-weight: bold; }
+.ticket-link .seat-number { color: #222; }
+.ticket-link__empty { padding: 50px; text-align: center; }
+.ticket-link .ticket-count[hidden], .ticket-link__qr-retry[hidden] { display: none !important; }
+.ticket-link__qr-image.is-loaded { opacity: 1; }
+.ticket-link .qr-code.is-loaded .qr-preload, .ticket-link .qr-code.has-error .qr-preload { display: none; }
+.ticket-link__qr-retry { position: absolute; z-index: 3; max-width: 100%; padding: 8px; border: 1px solid var(--son-accent); border-radius: 8px; background: var(--son-surface); color: var(--son-accent); cursor: pointer; font: 500 12px/18px 'Manrope', Arial, sans-serif; }
+@media (min-width: 801px) {
+    .ticket-link-page > .son-header, .ticket-link-page > .son-footer { display: none; }
+    .ticket-link .ticket-header picture { display: contents; }
+    .ticket-link__qr-heading { border-radius: 0; }
+}
+@media (max-width: 800px) {
+    .ticket-link-page { background: var(--son-background); }
+    .ticket-link .notch, .ticket-link__currency-desktop, .ticket-link__schedule-separator { display: none; }
+    .ticket-link__panel-icon, .ticket-link__ticket-background, .ticket-link__currency-mobile, .ticket-link__mobile-label { display: block; }
+    .ticket-link__currency-mobile, .ticket-link__mobile-label { display: inline; }
+    .ticket-link { color: var(--son-text); font: 400 14px/24px 'Manrope', Arial, sans-serif; }
+    .ticket-link *, .ticket-link *::before, .ticket-link *::after { box-sizing: border-box; }
+    .ticket-link > .container { width: 100%; max-width: none; margin: 0; padding: 24px 16px 40px; background: linear-gradient(var(--son-background) 50%, var(--son-search)); }
+    .ticket-link .booking-form-container { display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 0; padding: 0; background: transparent; color: inherit; font: inherit; }
+    .ticket-link__details-panel, .ticket-link__qr-panel { display: flex; flex-direction: column; min-width: 0; width: 100%; padding: 15px 23px; border: 1px solid var(--son-border); border-radius: 8px; background: var(--son-surface); }
+    .ticket-link__details-panel { gap: 12px; }
+    .ticket-link__qr-panel { gap: 4px; overflow: hidden; padding-bottom: 31px; }
+    .ticket-link .form-header { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; background: transparent; font: 700 18px/24px 'Manrope', Arial, sans-serif; }
+    .ticket-link__panel-icon { flex: 0 0 24px; width: 24px; height: 24px; }
+    .ticket-link .form-body { display: flex; flex-direction: column; gap: 24px; width: 100%; min-width: 0; padding: 0; }
+    .ticket-link :is(.customer-info, .order-summary) { min-width: 0; }
+    .ticket-link .section-title { margin: 0 0 8px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--son-background); color: var(--son-text); font-size: 16px; font-weight: 700; line-height: 24px; text-align: center; }
+    .ticket-link .summary-details { display: grid; gap: 8px; }
+    .ticket-link .summary-details .detail-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 32px; margin: 0; padding: 4px 0; font-size: 14px; line-height: 24px; }
+    .ticket-link .summary-details .label { flex: 0 1 auto; min-width: 0; max-width: 45%; color: var(--son-muted); font-size: 14px; font-weight: 500; }
+    .ticket-link .customer-info .detail-row:nth-child(3) .label { flex-basis: 122px; }
+    .ticket-link .summary-details .value.yellow-text { flex: 1; min-width: 0; padding: 0; color: var(--son-text); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+    .ticket-link .ticket-all-status { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 24px; color: var(--son-accent); font-weight: 700; }
+    .ticket-link .ticket-all-status > span:first-child { min-width: 0; }
+    .ticket-link .ticket-count { position: static; flex: 0 0 auto; width: auto; margin: 0; padding: 0; color: var(--son-muted); font-size: 12px; font-weight: 500; }
+    .ticket-link .ticket-count-pc { display: none; }
+    .ticket-link .ticket-list-container { width: calc(100% + 48px); margin-inline: -24px; overflow: hidden; }
+    .ticket-link .ticket-list-container .swiper-wrapper { align-items: center; }
+    .ticket-link .ticket-list-container .swiper-slide { width: 235px; height: auto; scale: .895; transition: scale .3s ease; }
+    .ticket-link .ticket-list-container .swiper-slide-active, .ticket-link .ticket-list-container:not(.swiper-initialized) .swiper-slide { scale: 1; }
+    .ticket-link .ticket-wrapper { position: relative; width: 235px; height: 298px; }
+    .ticket-link .ticket { position: relative; width: 235px; height: 298px; background: transparent; font: inherit; }
+    .ticket-link__ticket-background { position: absolute; inset: 0; }
+    .ticket-link .ticket-header { position: relative; height: 94px; padding: 0; }
+    .ticket-link .ticket-header .ticket-link__legacy-brand { position: absolute; top: 12px; left: 50%; width: 99px; height: 56px; object-fit: cover; transform: translateX(-50%); }
+    .ticket-link .divider-line { position: absolute; top: 79.125px; left: 50%; width: 195.75px; height: .750017px; margin: 0; background: url('../images/ticket-link/mobile-ticket-line.svg') center / auto no-repeat; transform: translateX(-50%); }
+    .ticket-link .ticket-body { position: absolute; top: 94px; left: 50%; width: 140px; height: 140px; padding: 0; transform: translateX(-50%); }
+    .ticket-link .qr-code { position: relative; display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; background: var(--son-surface); }
+    .ticket-link .qr-code .ticket-link__qr-image { position: relative; display: block; width: 120px; height: 120px; opacity: 0; }
+    .ticket-link .qr-code .ticket-link__qr-image.is-loaded { opacity: 1; }
+    .ticket-link .qr-preload { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .ticket-link .qr-code.is-loaded .qr-preload, .ticket-link .qr-code.has-error .qr-preload { display: none; }
+    .ticket-link .qr-spinner { width: 30px; height: 30px; border: 3px solid var(--son-line); border-top-color: var(--son-accent); border-radius: 50%; animation: ticket-qr-spin 1s linear infinite; }
+    .ticket-link .ticket-footer { position: absolute; top: 250px; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 235px; height: 48px; padding: 8px 24px; border-radius: 0 0 12px 12px; }
+    .ticket-link :is(.seat-type, .seat-number) { min-width: 0; color: #fff; font-size: 20px; font-weight: 700; line-height: 32px; }
+    .ticket-link .seat-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ticket-link .seat-number { flex: 0 0 auto; font-weight: 600; }
+    .ticket-link :is(.cancel-layer, .checkedin-layer) { position: absolute; z-index: 4; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #ffffff4d; }
+    .ticket-link :is(.cancel-layer, .checkedin-layer) img { display: block; width: 90%; height: auto; }
+    .ticket-link__empty { margin: 0; padding: 24px; border: 1px dashed var(--son-border); border-radius: 8px; background: var(--son-surface); }
+}
+@keyframes ticket-qr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .ticket-link .ticket-list-container .swiper-slide { transition: none; }
+    .ticket-link .qr-spinner { animation: none; }
+}

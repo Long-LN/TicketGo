@@ -1,0 +1,133 @@
+.service-system--detail .service-intro {
+    background: #fff5e8;
+}
+
+.service-intro__grid > div {
+    min-width: 0;
+}
+
+.service-intro__copy {
+    overflow-wrap: anywhere;
+}
+
+.service-system--detail .service-detail-content {
+    background: var(--son-background);
+}
+
+.service-system--detail .service-article {
+    display: block;
+    margin-top: 0;
+    padding-left: 32px;
+}
+
+.service-system--detail .service-article :is(h2, h3) {
+    position: relative;
+    margin: 24px 0 8px;
+    color: var(--son-text);
+    font: 700 28px/42px 'Playfair Display', Georgia, serif;
+    overflow-wrap: anywhere;
+}
+
+.service-system--detail .service-article > :first-child,
+.service-system--detail .service-article__content > :first-child,
+.service-system--detail .service-article__detail > :first-child {
+    margin-top: 0;
+}
+
+.service-system--detail .service-article section {
+    padding-left: 0;
+}
+
+.service-system--detail .service-article :is(h2, h3)::before {
+    content: '';
+    position: absolute;
+    left: -32px;
+    top: 11px;
+    width: 20px;
+    height: 20px;
+    background: url('../images/service-system/star.svg') center/20px 20px no-repeat;
+}
+
+.service-system--detail .service-article :is(ol, ul) {
+    padding-left: 22px;
+}
+
+.service-system--detail .service-article ol {
+    list-style: decimal;
+}
+
+.service-system--detail .service-article table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.service-intro__actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 6px;
+}
+
+.service-intro__actions .service-action {
+    gap: 10px;
+    min-height: 48px;
+    padding: 11px 12px;
+    overflow: hidden;
+    line-height: 24px;
+}
+
+.service-intro__actions .service-action--red,
+.service-intro__actions .service-action--blue:not(.service-action--primary) {
+    background: transparent;
+}
+
+.service-intro__actions .service-action--red {
+    font-size: 18px;
+}
+
+.service-action__icon {
+    display: block;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.service-action__icon--zalo {
+    -webkit-mask: url('../images/service-system/cta-zalo-mask.svg') center / 24px 24px no-repeat;
+    mask: url('../images/service-system/cta-zalo-mask.svg') center / 24px 24px no-repeat;
+    mask-mode: alpha;
+}
+
+.service-action__icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: 1399px) {
+    .service-intro__actions .service-action { gap: 8px; padding-inline: 8px; font-size: 14px; }
+}
+
+@media (max-width: 800px) {
+    .service-system--detail .service-hero { min-height: 179px; }
+    .service-system--detail .service-hero::after { background: linear-gradient(0deg, transparent 0%, #260d17df 50%), linear-gradient(90deg, #260d1799, transparent 50%, #260d1799); }
+    .service-system--detail .service-hero__image { object-position: center; }
+    .service-system--detail .service-hero__inner { z-index: 2; align-items: center; padding: 24px 0; text-align: center; }
+    .service-system--detail .service-hero h1 { max-width: 100%; font-size: 28px; line-height: 36px; text-wrap: balance; }
+    .service-hero__detail-crumb { display: none; }
+    .service-system--detail .service-intro { padding: 24px 0 0; background: radial-gradient(ellipse at center top, #fff 40%, #f3e4d880 100%); }
+    .service-system--detail .service-intro__copy { gap: 40px; }
+    .service-system--detail .service-intro__copy p { margin-bottom: 0; white-space: pre-line; }
+    .service-system--detail .service-intro__copy .service-card__actions { margin-top: 0; }
+    .service-system--detail .service-intro__actions { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+    .service-system--detail .service-intro__actions .service-action { gap: 10px; min-height: 50px; padding: 12px; font-size: 14px; line-height: 20px; }
+    .service-system--detail .service-detail-content { padding: 24px 0 40px; background: radial-gradient(ellipse at center top, #fff 40%, #f3e4d880 100%); }
+    .service-system--detail .service-article :is(h2, h3) { font-size: 18px; line-height: 26px; }
+    .service-system--detail .service-article :is(h2, h3)::before { top: 4px; background: url('../images/service-system/mobile-star.svg') center/contain no-repeat; }
+    .service-system--detail .service-article ul { margin-bottom: 0; }
+    .service-system--detail .service-article li { line-height: 24px; }
+    .service-system--detail .service-article :is(table, pre) { display: block; max-width: 100%; overflow-x: auto; }
+}
+@media (max-width: 380px) {
+    .service-system--detail .service-intro__actions .service-action { gap: 6px; padding: 8px 4px; font-size: 12px; }
+}

@@ -1,0 +1,998 @@
+{
+   "CodeGenerationMode": 4,
+   "ContextClassName": "TicketContext",
+   "ContextNamespace": null,
+   "FilterSchemas": false,
+   "IncludeConnectionString": false,
+   "IrregularWords": null,
+   "MinimumProductVersion": "2.6.1382",
+   "ModelNamespace": null,
+   "OutputContextPath": null,
+   "OutputPath": "Models",
+   "PluralRules": null,
+   "PreserveCasingWithRegex": true,
+   "ProjectRootNamespace": "EntityFramework.Ticket",
+   "Schemas": null,
+   "SelectedHandlebarsLanguage": 2,
+   "SelectedToBeGenerated": 0,
+   "SingularRules": null,
+   "T4TemplatePath": null,
+   "Tables": [
+      {
+         "Name": "[dbo].[CMS_SP_About_Get]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_About_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Admin_GetDashboard]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Banner_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Banner_GetByID]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Banner_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Banner_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Banner_ToggleStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Banner_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Category_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Category_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Category_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Category_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Category_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ComboItem_GetByCombo]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ComboItem_Set]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Contact_GetAll]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Contact_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Dashboard_ChannelDemographics]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Dashboard_FinanceRecon]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Dashboard_GetOverview]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Dashboard_OccupancyHeatmap]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Dashboard_SalesVelocity]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_ChangeStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_GetSeatMap]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_ImportSeatMap]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Hall_UpdateSeatCoordinates]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_HallSeatType_GetByHall]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Item_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Item_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Item_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Item_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Item_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ItemPrice_GetHistory]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ItemPrice_RemoveFromSchedule]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ItemPrice_SetBatch]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ItemVariant_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ItemVariant_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_ItemVariant_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_News_GetTree]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsArticle_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsArticle_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsArticle_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsArticle_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsArticle_ToggleStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsArticle_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsCategory_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsCategory_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsCategory_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsCategory_ToggleStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_NewsCategory_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Order_Cancel]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_B2B_Performance]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_CancelDetail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_Discount_ROI]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_FnB_Sales]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_Gate_Throughput]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_Refund_Summary]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_Revenue_ByTime]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_SalesDetail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_SalesSummary]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_ShowFillRate]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Report_TicketSales_Channel]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_AutoUpdateStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_Cancel]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_ChangeStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_GetCalendar]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_GetOrders]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_GetPriceHistory]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_GetSeatMap_JSON]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_LockSeats]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_SetPrice]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Schedule_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_AssignCategories]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_ChangeStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_GetCategories]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_RemoveCategories]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_ReplaceCategories]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Show_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Sponsor_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Sponsor_GetByID]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Sponsor_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Sponsor_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Sponsor_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Staff_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Staff_GetByID]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Staff_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Staff_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Staff_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Ticket_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Ticket_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Ticket_RefundFailed]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_Ticket_Revoke]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_ChangeStatus]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_GetOrderHistory]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_ResetPassword]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[CMS_SP_User_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[priv_SP_ETL_Master_RunAll]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[priv_SP_ETL_Sync_FactOrderCancellations]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[priv_SP_ETL_Sync_FactOrderSales]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[priv_SP_ETL_Sync_FactPartnerLedger]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[priv_SP_User_Insert]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_About_Get]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_AccessTokens_CheckValid]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_AssignTicket]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_CalculateCartDiscount]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_CancelHoldOrder]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_Dashboard_AgingCancelRate]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_Dashboard_CommissionMargin]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_Dashboard_LedgerRecon]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_GetHomeShows]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_Report_GeneralSales]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_Report_TicketCancellations]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_Report_TicketSalesDetails]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2B_RequestRefund]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_CalculateVoucher]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetHomeShows]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetMyOrders]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetMyProfile]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetMyTickets]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetScheduleCalendar]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetShowDetail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetShowSchedules]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_GetTicketDetail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_B2C_RequestRefund]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Banner_GetActive]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Calculate_DynamicTicketPrice]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_CheckVoucher]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Contact_Get]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Debt_PaymentRecord]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_DebtLimit_GetCurrent]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_FnB_GetCatalog]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_FnB_GetOrderItems]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_FnB_Redeem]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_FnBWeb_RedeemConfirm]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_FnBWeb_ValidateQR]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_CheckIn]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_ConfirmTicketCheckIn]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_GetActiveSchedules]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_GetCheckInHistory]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_GetScheduleStats]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_Login]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_Logout]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_ValidateTicketQR]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GateWeb_ValidateToken]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GenerateShowSeats]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GetCheckoutSeatPrices]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GetItemsForSaleBySchedule]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GetScheduleDetail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GetScheduleDetailForSale]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_GetShowSeatMap_JSON]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Item_GetListALL]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Location_GetCountries]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Location_GetProvinces]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Location_GetWards]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_LogDynamicPriceChange]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_LogError]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_LogErrorPrint]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_News_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_News_GetLatest]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_News_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_NewsCategory_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_OpenSaleSchedule]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_AddFnB]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_AutoRefundBySchedule]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_Confirm]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_CreateAndCheckout]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_GetById]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_GetByToken]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_UnlockExpired]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Order_UpdatePathPDF]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_OrderPayment_GetSuspects]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_OrderPayment_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_ChangePassword]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_DebtCheckout]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_DebtPayment_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_DiscountPolicyHistory_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetDashboard]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetDebtHistory]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetDebtSummary]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetDiscountPolicies]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetOrderDetail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetOrderHistory]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetOrderList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetOrderTickets]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetProfile]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_GetTicketSendHistory]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_Login]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_Logout]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_SendTicket]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_UpdateProfile]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Partner_ValidateToken]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_PartnerBalance_Update]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Policy_Get]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Schedule_GetActiveToday]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_SecureCode_Create]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_SecureCode_VerifyOTP]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Show_Delete]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Show_GetList_Active]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Show_GetListForDropdown]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Show_GetUpcoming]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_ShowCategory_GetList]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_ShowSchedule_GetListForDropdown]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Sponsor_GetAll]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_Staff_GetAll]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_SyncScheduleDynamicRules]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_Authenticate]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_ChangePassword]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_CheckExists]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_ForgotPassword]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_GenerateToken]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_GetAccountInfo]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_LogLogin]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_Register]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_ResendVerifyEmail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_ResetPassword]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_UpdateProfile]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_User_VerifyEmail]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[SP_ValidateStatusTransition]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[dbo].[Tool_GetTableInfo]",
+         "ObjectType": 1
+      }
+   ],
+   "UiHint": null,
+   "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
+   "UseBoolPropertiesWithoutDefaultSql": false,
+   "UseDatabaseNames": false,
+   "UseDatabaseNamesForRoutines": true,
+   "UseDateOnlyTimeOnly": true,
+   "UseDbContextSplitting": false,
+   "UseDecimalDataAnnotationForSprocResult": true,
+   "UseFluentApiOnly": true,
+   "UseHandleBars": false,
+   "UseHierarchyId": false,
+   "UseInflector": true,
+   "UseInternalAccessModifiersForSprocsAndFunctions": false,
+   "UseLegacyPluralizer": false,
+   "UseManyToManyEntity": false,
+   "UseNoDefaultConstructor": false,
+   "UseNoNavigations": false,
+   "UseNoObjectFilter": false,
+   "UseNodaTime": false,
+   "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
+   "UseSchemaFolders": false,
+   "UseSchemaNamespaces": false,
+   "UseSpatial": false,
+   "UseT4": false,
+   "UseT4Split": false,
+   "UseTypedTvpParameters": true
+}

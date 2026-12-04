@@ -1,0 +1,252 @@
+.home-header.is-search-open .home-greeting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-greeting {
+  transition: opacity .18s ease;
+}
+
+.home-search {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin-left: 12px;
+}
+
+.home-search-form {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: #ffecd4;
+  transition: width .3s cubic-bezier(.22, 1, .36, 1), padding .3s ease, gap .3s ease, border-radius .25s ease, background-color .2s ease;
+}
+
+.home-search.is-open .home-search-form {
+  gap: 8px;
+  width: min(408px, calc(100vw - 32px));
+  padding: 0 16px;
+  border-color: #dca85d;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.home-search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.home-search-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.home-search.is-open .home-search-toggle {
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.home-search-toggle img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.home-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 0;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #383838;
+  font: 400 14px/24px 'Manrope', sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+
+.home-search.is-open input {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.home-search input::placeholder {
+  color: #737373;
+  opacity: 1;
+}
+
+.home-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.home-search-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 0;
+  width: 0;
+  height: 16px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.home-search.is-open .home-search-close {
+  flex-basis: 16px;
+  width: 16px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.home-search-close img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.home-search-suggestions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: min(408px, calc(100vw - 32px));
+  padding: 56px 16px 16px;
+  border: 1px solid #dca85d;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px #38241126;
+}
+
+.home-search-suggestions[hidden],
+.home-search:not(.is-open) .home-search-suggestions {
+  display: none;
+}
+
+.home-search-heading {
+  margin: 0 0 12px;
+  color: #c92820;
+  font: 700 12px/18px 'Manrope', sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.home-search-suggestions ul {
+  max-height: 264px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.home-search-suggestions li + li {
+  margin-top: 12px;
+}
+
+.home-search-suggestions li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: #383838;
+  text-decoration: none;
+}
+
+.home-search-suggestions li a:hover,
+.home-search-suggestions li a:focus-visible {
+  color: #c92820;
+}
+
+.home-search-suggestions li img,
+.home-search-placeholder {
+  display: block;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 44px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #ffecd4;
+}
+
+.home-search-suggestions li a > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-search-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-search-suggestions small {
+  overflow: hidden;
+  color: #737373;
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-search-status {
+  margin: 0;
+  color: #737373;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.home-search-status[hidden] {
+  display: none;
+}
+
+.home-search :where(button, input, a):focus-visible {
+  outline: 2px solid #c92820;
+  outline-offset: 2px;
+}
+
+.home-search input:focus-visible {
+  outline: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-search-form,
+  .home-search input,
+  .home-greeting {
+    transition-duration: .01ms;
+  }
+}

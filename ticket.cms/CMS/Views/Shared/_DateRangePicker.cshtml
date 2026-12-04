@@ -1,0 +1,18 @@
+@model CMS.Models.DateRangePickerModel
+
+<label style="font-size: 0.75rem; font-weight: 700; color: var(--cms-gold-text); text-transform: uppercase;">@Model.Label</label>
+<div id="@(Model.ContainerId)" class="Legacy-daterange-picker" style="position: relative; display: flex; align-items: center; justify-content: space-between; background: var(--cms-card); border: 1px solid var(--cms-border); border-radius: 8px; padding: 4px 8px; height: 38px; cursor: pointer; width: 100%;">
+    <i class="far fa-calendar-alt" style="color: var(--cms-gold-text); font-size: 0.95rem; margin-right: 6px; flex-shrink: 0;"></i>
+    <input type="text" id="@(Model.InputId)" class="form-control border-0 p-0 shadow-none text-center" style="background: transparent; font-size: 0.83rem; color: var(--cms-text); font-weight: 500; cursor: pointer; height: auto; flex: 1; white-space: nowrap; width: 100%; min-width: 0;" readonly>
+    <i class="fas fa-chevron-down" style="color: var(--cms-gold-text); font-size: 0.75rem; margin-left: 6px; flex-shrink: 0;"></i>
+    <input type="hidden" id="@(Model.FromDateId)" value="@(Model.FromDate?.ToString("dd/MM/yyyy 00:00:00") ?? DateTime.Now.AddDays(-30).ToString("dd/MM/yyyy 00:00:00"))" />
+    <input type="hidden" id="@(Model.ToDateId)" value="@(Model.ToDate?.ToString("dd/MM/yyyy 23:59:59") ?? DateTime.Now.ToString("dd/MM/yyyy 23:59:59"))" />
+</div>
+
+<script type="text/javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof CommonHelper !== 'undefined' && CommonHelper.InitDateRangePicker) {
+            CommonHelper.InitDateRangePicker('@Model.InputId', '@Model.FromDateId', '@Model.ToDateId', '@Model.ContainerId');
+        }
+    });
+</script>

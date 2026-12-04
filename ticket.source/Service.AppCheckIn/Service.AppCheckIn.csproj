@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\APIClient.LibraryAPIs\APIClient.LibraryAPIs.csproj" />
+    <ProjectReference Include="..\DataAccess.Ticket\DataAccess.Ticket.csproj" />
+    <ProjectReference Include="..\Lib.Utils\Lib.Utils.csproj" />
+    <ProjectReference Include="..\Model.AppCheckIn\Model.AppCheckIn.csproj" />
+  </ItemGroup>
+
+</Project>

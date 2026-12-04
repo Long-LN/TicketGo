@@ -1,0 +1,79 @@
+@using DataAccess.Ticket.DTO
+@model ReportCancelDetailResponse
+
+@{
+    var gridData = Model?.GridData ?? new List<ReportCancelDetail>();
+    var footer = Model?.Footer;
+}
+
+@if (gridData == null || !gridData.Any())
+{
+    <tr>
+        <td colspan="17" class="text-center text-muted p-4">
+            <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+            Không tìm thấy dữ liệu báo cáo chi tiết hủy vé
+        </td>
+    </tr>
+    return;
+}
+
+@if (ViewBag.TotalRecords > 0)
+{
+    if (ViewBag.PageSize > 0)
+    {
+        <input type="hidden" id="hdTotalRecords" value="@ViewBag.TotalRecords" />
+        <input type="hidden" id="hdPageIndex" value="@(ViewBag.PageIndex > 0 ? ViewBag.PageIndex : 1)" />
+        <input type="hidden" id="hdPageSize" value="@ViewBag.PageSize" />
+    }
+}
+
+@{
+    var startIndex = (ViewBag.PageSize > 0) ? (ViewBag.PageIndex - 1) * ViewBag.PageSize : 0;
+    var stt = startIndex;
+}
+
+@foreach (var obj in gridData)
+{
+    stt++;
+    <tr>
+        <td class="text-center align-middle" style="white-space: nowrap;">@(!string.IsNullOrEmpty(obj.STT) ? obj.STT : stt.ToString())</td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@(!string.IsNullOrEmpty(obj.PurchaseTime) ? obj.PurchaseTime : "-")</td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@(!string.IsNullOrEmpty(obj.CancelTime) ? obj.CancelTime : "-")</td>
+        <td class="text-center align-middle" style="white-space: nowrap;"><strong>@obj.OrderCode</strong></td>
+        <td class="text-left align-middle" style="white-space: nowrap;"><strong>@obj.ShowName</strong></td>
+        <td class="text-center align-middle" style="white-space: nowrap;"><strong>@(!string.IsNullOrEmpty(obj.ScheduleTime) ? obj.ScheduleTime : "-")</strong></td>
+        <td class="text-left align-middle" style="white-space: nowrap;">@obj.CustomerName</td>
+        <td class="text-left align-middle" style="white-space: nowrap;">@obj.CustomerEmail</td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@obj.CustomerPhone</td>
+        <td class="text-center align-middle font-weight-bold" style="white-space: nowrap;">@obj.SeatCount.ToString("N0")</td>
+        <td class="text-right align-middle" style="white-space: nowrap;">@obj.OrderValue.ToString("N0")</td>
+        <td class="text-right align-middle text-danger" style="white-space: nowrap;">@obj.FeeAmount.ToString("N0")</td>
+        <td class="text-right align-middle" style="white-space: nowrap;"><strong style="color: var(--cms-success);">@obj.FinalAmount.ToString("N0") đ</strong></td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@obj.PaymentMethod</td>
+        <td class="text-left align-middle" style="white-space: nowrap;">@obj.Description</td>
+        <td class="text-center align-middle" style="white-space: nowrap;">
+            @if (!string.IsNullOrEmpty(obj.CancelType) && (obj.CancelType.Contains("Khách hàng") || obj.CancelType.Contains("Khách")))
+            {
+                <span class="badge badge-info p-1 px-2">@obj.CancelType</span>
+            }
+            else
+            {
+                <span class="badge badge-warning p-1 px-2">@(string.IsNullOrEmpty(obj.CancelType) ? "Hệ thống hủy vé" : obj.CancelType)</span>
+            }
+        </td>
+        <td class="text-left align-middle" style="white-space: nowrap;">@obj.CancelReason</td>
+    </tr>
+}
+
+@if (footer != null)
+{
+    <tr style="background: rgba(212, 175, 55, 0.1); font-weight: 800; font-size: 0.85rem;">
+        <td colspan="9" class="text-right align-middle" style="color: var(--cms-gold-text); white-space: nowrap;">TỔNG CỘNG HOÀN HỦY:</td>
+        <td class="text-center align-middle font-weight-bold" style="color: var(--cms-gold-text); white-space: nowrap;">@footer.TotalSeatCount.ToString("N0")</td>
+        <td class="text-right align-middle" style="color: var(--cms-gold-text); white-space: nowrap;">@footer.TotalOrderValue.ToString("N0")</td>
+        <td class="text-right align-middle text-danger" style="white-space: nowrap;">@footer.TotalFeeAmount.ToString("N0")</td>
+        <td class="text-right align-middle" style="color: var(--cms-success); font-size: 1rem; white-space: nowrap;"><strong>@footer.TotalFinalAmount.ToString("N0") đ</strong></td>
+        <td colspan="4"></td>
+    </tr>
+}
+

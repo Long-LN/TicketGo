@@ -1,0 +1,73 @@
+@using DataAccess.Ticket.DTO
+@model ReportSalesSummaryResponse
+
+@if (Model == null || Model.GridData == null || !Model.GridData.Any())
+{
+    <tr>
+        <td colspan="13" class="text-center text-muted p-4">
+            <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+            Không tìm thấy dữ liệu
+        </td>
+    </tr>
+    return;
+}
+
+@if (Model != null && ViewBag.TotalRecords > 0)
+{
+    @* Nếu PageSize > 0 thì hiểu là Server-side paging *@
+    if (ViewBag.PageSize > 0)
+    {
+        <input type="hidden" id="hdTotalRecords" value="@ViewBag.TotalRecords" />
+        <input type="hidden" id="hdPageIndex" value="@(ViewBag.PageIndex > 0 ? ViewBag.PageIndex : 1)" />
+        <input type="hidden" id="hdPageSize" value="@ViewBag.PageSize" />
+    }
+}
+
+@{
+    var startIndex = (ViewBag.PageSize > 0) ? (ViewBag.PageIndex - 1) * ViewBag.PageSize : 0;
+    var stt = startIndex;
+}
+
+@foreach (var obj in Model.GridData)
+{
+    stt++;
+    <tr data-show="@obj.ShowName" data-sched="@obj.StartTime.ToString("dd/MM/yyyy HH:mm")">
+        <td style="text-align: center;">@stt</td>
+        <td style="text-align: left;"><b style="color: var(--cms-gold-text);">@obj.ShowName</b></td>
+        <td style="text-align: center;">@obj.StartTime.ToString("dd/MM/yyyy HH:mm")</td>
+
+        <td style="text-align: center;">@obj.TotalOrderCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-success); font-weight: 700;">@obj.PaidOrderCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-danger);">@obj.CanceledOrderCount.ToString("N0")</td>
+
+        <td style="text-align: center;">@obj.TotalSeatCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-success); font-weight: 700;">@obj.PaidSeatCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-danger);">@obj.CanceledSeatCount.ToString("N0")</td>
+
+        <td style="text-align: center; color: var(--cms-success);">@obj.CheckedInSeats.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-warning);">@obj.NotCheckedInSeats.ToString("N0")</td>
+
+        <td style="text-align: center; color: var(--cms-info);">@obj.OccupancyRate.ToString("N1")%</td>
+        <td style="text-align: right; white-space: nowrap;"><b style="color: var(--cms-success);">@obj.TotalRevenue.ToString("N0") đ</b></td>
+    </tr>
+}
+
+@if (Model.Footer != null && Model.GridData.Any())
+{
+    <tr style="background: rgba(212, 175, 55, 0.1); font-weight: 800;">
+        <td colspan="3" style="text-align: right; color: var(--cms-gold-text); white-space: nowrap;">TỔNG DOANH THU:</td>
+        <td style="text-align: center; color: var(--cms-gold-text);">@Model.Footer.SumTotalOrderCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-success);">@Model.Footer.SumPaidOrderCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-danger);">@Model.Footer.SumCanceledOrderCount.ToString("N0")</td>
+        
+        <td style="text-align: center; color: var(--cms-gold-text);">@Model.Footer.SumTotalSeatCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-success);">@Model.Footer.SumPaidSeatCount.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-danger);">@Model.Footer.SumCanceledSeatCount.ToString("N0")</td>
+        
+        <td style="text-align: center; color: var(--cms-success);">@Model.Footer.SumCheckedInSeats.ToString("N0")</td>
+        <td style="text-align: center; color: var(--cms-warning);">@Model.Footer.SumNotCheckedInSeats.ToString("N0")</td>
+        
+        <td style="text-align: center;">-</td>
+        <td style="text-align: right; color: var(--cms-success); font-size: 1.1rem; white-space: nowrap;">@Model.Footer.SumTotalRevenue.ToString("N0") đ</td>
+    </tr>
+}

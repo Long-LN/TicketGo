@@ -1,0 +1,510 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = "Đặt vé";
+    ViewData["BodyClass"] = "sub-page";
+    var currentStep = (int)(ViewData["CurrentStep"] ?? 1);
+    var affiliateCodeValue = ViewBag.AffiliateCode as string ?? string.Empty;
+}
+
+<main class="book-ticket-page @(currentStep <= 2 ? "book-ticket-page--pick-date" : "") @(currentStep == 2 ? "book-ticket-page--pick-seat" : "") @(currentStep == 3 || currentStep == 4 ? "book-ticket-page--info" : "") @(currentStep == 4 ? "book-ticket-page--payment" : "")">
+    <div class="booking-info-hero">
+        <div class="container">
+            <p>TRANG CHỦ / SẢN PHẨM NGHỆ THUẬT</p>
+            <h1>Đặt vé <span id="bookingHeroShowName">Chương trình biểu diễn</span></h1>
+        </div>
+    </div>
+    <div class="container">
+        <!-- Global Timer countdown, hidden by default -->
+        <div class="timer-container booking-timer--hidden" id="globalSeatTimer">
+            <div class="timer-content">
+                <svg class="timer-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="global-countdown-timer">10:00</span>
+            </div>
+        </div>
+
+        <h2 class="sub-page__title section__title_primary">ĐẶT VÉ</h2>
+        <div class="stepper-container">
+            <ul class="stepper">
+                <li class="step-outer" data-step="1">
+                    <span class="number">1</span>
+                    <div class="step"><span class="label">Chọn ngày</span></div>
+                </li>
+                <li class="step-outer" data-step="2">
+                    <span class="number">2</span>
+                    <div class="step"><span class="label">Chọn ghế</span></div>
+                </li>
+                <li class="step-outer" data-step="3">
+                    <span class="number">3</span>
+                    <div class="step"><span class="label">Thông tin</span></div>
+                </li>
+                <li class="step-outer" data-step="4">
+                    <span class="number">4</span>
+                    <div class="step"><span class="label">Thanh toán</span></div>
+                </li>
+            </ul>
+
+            <ul class="stepper-mb">
+                <li class="mb-step" data-step="1">Chọn ngày</li>
+                <li class="mb-step" data-step="2">Chọn ghế</li>
+                <li class="mb-step" data-step="3">Thông tin</li>
+                <li class="mb-step" data-step="4">Thanh toán</li>
+            </ul>
+        </div>
+    </div> <!-- End container -->
+
+    <div id="step-content">
+        @await Html.PartialAsync("_PickDate")
+    </div>
+</main>
+
+<div class="booking-error-overlay" id="bookingErrorOverlay" hidden>
+    <div class="booking-error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="bookingErrorTitle" aria-describedby="bookingErrorDescription" tabindex="-1">
+        <button id="bookingErrorClose" type="button" aria-label="Đóng thông báo">
+            <img src="~/images/booking/seat-limit-close.svg" alt="" />
+        </button>
+        <img class="booking-error-dialog__icon" src="~/images/booking/seat-limit-icon.svg" alt="" />
+        <h2 id="bookingErrorTitle">KHÔNG THỂ CHỌN THÊM GHẾ</h2>
+        <p id="bookingErrorDescription">Chọn tối đa 10 ghế trong 1 lượt đặt</p>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ticketmap.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/book-ticket.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/book-ticket-pick-date.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/book-ticket-info.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/book-ticket-pick-seat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/book-ticket-payment.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script>
+        // SignalR connection
+        var hubConnection = null;
+        var globalHubUrl = '@(Configuration.GetSection("AppSettings:SignalRHubUrl").Value ?? "https://localhost:7198")/seatselectionhub';
+
+        // Các biến toàn cục dùng chung giữa các partial views
+        var showId = parseInt('@ViewBag.ShowId') || 0;
+        var selectedScheduleId = parseInt('@ViewBag.ScheduleId') || 0;
+        var affiliateCode = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(affiliateCodeValue));
+        var bookingPath = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.BookingPath ?? Url.Content("~/dat-ve")));
+        var bookingRoot = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Url.Content("~/")));
+        var selectedSeats = [];
+        var otherSelectingSeats = [];
+        var seatSelectionPending = new Set();
+        var seatSelectionReady = false;
+        var bookingErrorReturnFocus = null;
+        var bookingErrorOnClose = null;
+        var paymentPopup = null;
+        var paymentHubConnection = null;
+        var pendingPaymentCode = '';
+        var paymentPopupTimer = null;
+        var paymentStatusTimer = null;
+        var paymentReturnReceived = false;
+        var paymentFinishing = false;
+        var paymentStatusChecking = false;
+
+        function paymentResultUrl() {
+            return bookingRoot + 'dat-ve/ket-qua-giao-dich?paymentCode=' + encodeURIComponent(pendingPaymentCode);
+        }
+
+        function finishPaymentFlow() {
+            if (paymentFinishing || !pendingPaymentCode) return;
+            paymentFinishing = true;
+            clearInterval(paymentPopupTimer);
+            clearInterval(paymentStatusTimer);
+            sessionStorage.removeItem('pendingPaymentCode');
+            if (paymentPopup && !paymentPopup.closed) paymentPopup.close();
+            var resultUrl = paymentResultUrl();
+            if (paymentHubConnection && paymentHubConnection.state === signalR.HubConnectionState.Connected) {
+                paymentHubConnection.invoke('LeavePaymentZone', pendingPaymentCode)
+                    .catch(function (error) { console.error('Không rời được kênh thanh toán', error); })
+                    .finally(function () { window.location.assign(resultUrl); });
+            } else {
+                window.location.assign(resultUrl);
+            }
+        }
+
+        function isFinalPaymentStatus(status) {
+            return ['SUCCESS', 'FAILED', 'EXPIRED', 'HOLD_EXPIRED', 'TIMEOUT', 'SUSPECT', 'PENDING_REFUND', 'REFUNDED'].includes(String(status || '').toUpperCase());
+        }
+
+        function checkPaymentStatus() {
+            if (!pendingPaymentCode || paymentFinishing || paymentStatusChecking) return Promise.resolve('');
+            paymentStatusChecking = true;
+            return $.getJSON(bookingRoot + 'dat-ve/trang-thai-thanh-toan', { paymentCode: pendingPaymentCode })
+                .then(function (response) {
+                    var status = String(response.status || '').toUpperCase();
+                    if (isFinalPaymentStatus(status)) finishPaymentFlow();
+                    return status;
+                })
+                .catch(function (error) {
+                    console.error('Không kiểm tra được trạng thái thanh toán', error);
+                    return '';
+                })
+                .always(function () { paymentStatusChecking = false; });
+        }
+
+        async function handlePaymentPopupClosed() {
+            clearInterval(paymentPopupTimer);
+            if (paymentReturnReceived || paymentFinishing) return;
+
+            // Đợi callback cổng thanh toán cập nhật đơn trước khi xem việc đóng cửa sổ là hủy.
+            await new Promise(function (resolve) { setTimeout(resolve, 1200); });
+            if (paymentReturnReceived || paymentFinishing) return;
+            var status = await checkPaymentStatus();
+            if (paymentReturnReceived || paymentFinishing) return;
+            if (isFinalPaymentStatus(status)) return;
+
+            if (paymentHubConnection && paymentHubConnection.state === signalR.HubConnectionState.Connected) {
+                try {
+                    await paymentHubConnection.invoke('CancelPayment', pendingPaymentCode);
+                    var updatedStatus = await checkPaymentStatus();
+                    if (!paymentFinishing && !isFinalPaymentStatus(updatedStatus)) {
+                        showBookingError('ĐANG XỬ LÝ HỦY THANH TOÁN', 'Vui lòng chờ xác nhận trạng thái giao dịch.');
+                    }
+                } catch (error) {
+                    console.error('Không hủy được thanh toán', error);
+                    showBookingError('CHƯA THỂ HỦY THANH TOÁN', 'Vui lòng kiểm tra lại trạng thái giao dịch hoặc liên hệ hỗ trợ.');
+                }
+            } else {
+                showBookingError('MẤT KẾT NỐI THANH TOÁN', 'Vui lòng kiểm tra lại trạng thái giao dịch trước khi đặt vé mới.');
+            }
+        }
+
+        async function beginPaymentFlow(paymentCode, redirectUrl, popup) {
+            pendingPaymentCode = paymentCode;
+            paymentPopup = popup;
+            paymentReturnReceived = false;
+            paymentFinishing = false;
+            sessionStorage.setItem('pendingPaymentCode', paymentCode);
+            try { popup.sessionStorage.setItem('pendingPaymentCode', paymentCode); }
+            catch (error) { console.error('Không lưu được mã giao dịch trong cửa sổ thanh toán', error); }
+
+            try {
+                paymentHubConnection = new signalR.HubConnectionBuilder()
+                    .withUrl(globalHubUrl.replace(/\/seatselectionhub$/, '/buyseathub'))
+                    .build();
+                paymentHubConnection.on('ReceivePaymentResult', function (orderCode) {
+                    if (orderCode === pendingPaymentCode) finishPaymentFlow();
+                });
+                await paymentHubConnection.start();
+                await paymentHubConnection.invoke('JoinPaymentZone', paymentCode);
+            } catch (error) {
+                console.error('Không kết nối được kênh kết quả thanh toán', error);
+                paymentHubConnection = null;
+            }
+
+            if (popup.closed) {
+                handlePaymentPopupClosed();
+                return;
+            }
+            popup.location.replace(redirectUrl);
+            popup.focus();
+            paymentPopupTimer = setInterval(function () {
+                if (paymentPopup && paymentPopup.closed) handlePaymentPopupClosed();
+            }, 500);
+            paymentStatusTimer = setInterval(checkPaymentStatus, 3000);
+        }
+
+        window.addEventListener('message', function (event) {
+            if (event.origin !== window.location.origin || event.source !== paymentPopup ||
+                !event.data || event.data.type !== 'ticket-payment-return' ||
+                (event.data.paymentCode && event.data.paymentCode !== pendingPaymentCode)) return;
+            paymentReturnReceived = true;
+            clearInterval(paymentPopupTimer);
+            checkPaymentStatus();
+        });
+
+        function showBookingError(title, description, onClose) {
+            bookingErrorReturnFocus = document.activeElement;
+            bookingErrorOnClose = typeof onClose === 'function' ? onClose : null;
+            $('#bookingErrorTitle').text(title);
+            $('#bookingErrorDescription').text(description);
+            $('#bookingErrorOverlay').prop('hidden', false);
+            if ($('#bookingErrorClose').is(':visible')) {
+                $('#bookingErrorClose').trigger('focus');
+            } else {
+                $('#bookingErrorOverlay .booking-error-dialog').trigger('focus');
+            }
+        }
+
+        function closeBookingError() {
+            $('#bookingErrorOverlay').prop('hidden', true);
+            if (bookingErrorReturnFocus && document.contains(bookingErrorReturnFocus)) {
+                bookingErrorReturnFocus.focus();
+            }
+            bookingErrorReturnFocus = null;
+            var onClose = bookingErrorOnClose;
+            bookingErrorOnClose = null;
+            if (onClose) onClose();
+        }
+
+        if (affiliateCode) {
+            sessionStorage.setItem('affiliateCode', affiliateCode);
+        } else {
+            sessionStorage.removeItem('affiliateCode');
+        }
+
+        // Timer variables
+        var countdownInterval = null;
+        var endTimeMs = 0; // Lưu thời điểm kết thúc (miligiây)
+
+        function startTimer(seconds) {
+            $('#globalSeatTimer').show();
+            
+            let remaining = seconds !== undefined ? seconds : 600;
+            endTimeMs = Date.now() + (remaining * 1000);
+            
+            updateTimerDisplay(remaining);
+            
+            if (countdownInterval) clearInterval(countdownInterval);
+            countdownInterval = setInterval(function () {
+                let currentRemaining = Math.floor((endTimeMs - Date.now()) / 1000);
+                
+                if (currentRemaining <= 0) {
+                    currentRemaining = 0;
+                    clearInterval(countdownInterval);
+                    showBookingExpired();
+                }
+                
+                updateTimerDisplay(currentRemaining);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            $('#globalSeatTimer').hide();
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+        }
+
+        function updateTimerDisplay(seconds) {
+            var m = Math.floor(seconds / 60);
+            var s = seconds % 60;
+            $('#global-countdown-timer, #infoCountdownTimer').text(
+                (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s
+            );
+        }
+
+        function showBookingExpired() {
+            var eventName = $('#lblHeaderShowName, #bookingHeroShowName').filter(function () { return $(this).text().trim() !== ''; }).last().text().trim();
+            sessionStorage.setItem('bookingExpiredData', JSON.stringify({
+                showName: eventName,
+                paymentCode: sessionStorage.getItem('pendingPaymentCode') || '',
+                hallName: $('#lblHeaderHallName').text().trim(),
+                seats: selectedSeats.map(function (seat) { return seat.name; }).join(', '),
+                count: selectedSeats.length,
+                buyerName: $('#txtCusName').val() || '',
+                total: $('#lblTotalAmount').text().trim()
+            }));
+            window.location.href = bookingRoot + 'dat-ve/phien-het-han?showId=' + encodeURIComponent(showId) + '&scheduleId=' + encodeURIComponent(selectedScheduleId);
+        }
+
+        function focusBookingInfoFormOnMobile() {
+            if (!window.matchMedia('(max-width: 576px)').matches) return;
+
+            window.setTimeout(function () {
+                var $formContainer = $('.booking-info__panel');
+                if (!$formContainer.length) return;
+
+                var targetTop = Math.max(0, $formContainer.offset().top - 8);
+                $('html, body')
+                    .stop(true)
+                    .animate({ scrollTop: targetTop }, 250)
+                    .promise()
+                    .done(function () {
+                        var $inputs = $('#txtCusName, #txtCusPhone, #txtCusEmail').filter(function () {
+                            return !this.readOnly && !this.disabled;
+                        });
+                        var $emptyInput = $inputs.filter(function () {
+                            return $.trim($(this).val()) === '';
+                        }).first();
+                        var $targetInput = $emptyInput.length ? $emptyInput : $inputs.first();
+
+                        if (!$targetInput.length) return;
+
+                        try {
+                            $targetInput[0].focus({ preventScroll: true });
+                        } catch (e) {
+                            $targetInput[0].focus();
+                        }
+                    });
+            }, 80);
+        }
+
+        function scrollToSeatMapOnMobile() {
+            if (!window.matchMedia('(max-width: 576px)').matches) return;
+
+            window.setTimeout(function () {
+                var $seatMap = $('.seat-map-section');
+                if (!$seatMap.length) return;
+
+                var targetTop = Math.max(0, $seatMap.offset().top - 8);
+                $('html, body')
+                    .stop(true)
+                    .animate({ scrollTop: targetTop }, 250);
+            }, 120);
+        }
+
+        function loadStep(step) {
+            if (seatSelectionPending.size > 0) {
+                return;
+            }
+            if (step !== 2 && typeof seatMapResizeObserver !== 'undefined' && seatMapResizeObserver) {
+                seatMapResizeObserver.disconnect();
+                seatMapResizeObserver = null;
+            }
+            if (step > 1 && (!selectedScheduleId || selectedScheduleId <= 0)) {
+                step = 1;
+            }
+            $('.book-ticket-page')
+                .removeClass('book-ticket-page--seat-map-focus')
+                .toggleClass('book-ticket-page--pick-date', step <= 2)
+                .toggleClass('book-ticket-page--pick-seat', step === 2)
+                .toggleClass('book-ticket-page--info', step === 3 || step === 4)
+                .toggleClass('book-ticket-page--payment', step === 4);
+
+            // Update stepper UI
+            $('.step-outer').removeClass('active');
+            $('.mb-step').removeClass('active');
+            for(let i = 1; i <= step; i++) {
+                $(`.step-outer[data-step="${i}"]`).addClass('active');
+                $(`.mb-step[data-step="${i}"]`).addClass('active');
+            }
+
+            const affiliateQuery = affiliateCode ? `&af=${encodeURIComponent(affiliateCode)}` : '';
+            let ajaxUrl = bookingRoot + `dat-ve/step-dat-ve?step=${step}&showId=${showId}${affiliateQuery}`;
+            if (selectedScheduleId > 0) ajaxUrl += `&scheduleId=${selectedScheduleId}`;
+
+            let browserUrl = `${bookingPath}?step=${step}${affiliateQuery}`;
+            if (selectedScheduleId > 0) browserUrl += `&scheduleId=${selectedScheduleId}`;
+
+            // Load partial via AJAX
+            $.ajax({
+                url: ajaxUrl,
+                type: 'GET',
+                success: function (html) {
+                    $('#step-content').html(html);
+
+                    // Timer display logic
+                    if (step === 2 || step === 3) {
+                        if (countdownInterval) {
+                            $('#globalSeatTimer').show();
+                        }
+                    } else {
+                        stopTimer();
+                    }
+
+                    if (step === 2 && typeof loadSeats === 'function') {
+                        seatSelectionReady = false;
+                        // Khởi tạo SignalR nếu chưa có
+                        if (!hubConnection) {
+                            var hubUrl = globalHubUrl;
+                            hubConnection = new signalR.HubConnectionBuilder()
+                                .withUrl(hubUrl)
+                                .withAutomaticReconnect()
+                                .build();
+                                
+                            hubConnection.onclose(function (error) {
+                                seatSelectionReady = false;
+                                console.log("SignalR Connection closed", error);
+                                showBookingError('MẤT KẾT NỐI', 'Mất kết nối tới rạp, vui lòng chọn lại!', function () {
+                                    loadStep(1);
+                                });
+                            });
+                            hubConnection.onreconnecting(function () {
+                                seatSelectionReady = false;
+                            });
+                            hubConnection.onreconnected(function () {
+                                // A new connection no longer owns the previous connection's seats.
+                                seatSelectionReady = false;
+                                if ($('.book-ticket-page--pick-seat, .book-ticket-page--info:not(.book-ticket-page--payment)').length > 0) {
+                                    selectedSeats = [];
+                                    otherSelectingSeats = [];
+                                    loadStep(2);
+                                }
+                            });
+                        }
+
+                        bindSignalREvents();
+
+                        hubConnection.off("SyncTimer");
+                        hubConnection.on("SyncTimer", function(remainingSeconds) {
+                            startTimer(remainingSeconds);
+                        });
+
+                        const joinScheduleId = selectedScheduleId;
+                        const connectionReady = hubConnection.state === signalR.HubConnectionState.Disconnected
+                            ? hubConnection.start() : Promise.resolve();
+                        connectionReady.then(async function () {
+                            if (hubConnection.state !== signalR.HubConnectionState.Connected || joinScheduleId !== selectedScheduleId) {
+                                return;
+                            }
+                            await hubConnection.invoke('JoinShow', showId, joinScheduleId);
+                            seatSelectionReady = joinScheduleId === selectedScheduleId && hubConnection.state === signalR.HubConnectionState.Connected;
+                        }).catch(function (error) {
+                            seatSelectionReady = false;
+                            console.error('Không kết nối được phiên chọn ghế:', error);
+                        });
+                        
+                        scrollToSeatMapOnMobile();
+                    } else if (step === 1 && hubConnection && hubConnection.state === signalR.HubConnectionState.Connected) {
+                        seatSelectionReady = false;
+                        selectedSeats = [];
+                        otherSelectingSeats = [];
+                        hubConnection.invoke("LeaveShow", showId, selectedScheduleId).catch(console.error);
+                    }
+
+                    if (step === 3 && typeof loadBookingInfo === 'function') {
+                        loadBookingInfo(selectedScheduleId);
+                        focusBookingInfoFormOnMobile();
+                    }
+                },
+                error: function (err) {
+                    console.error('Lỗi khi tải partial step ' + step, err);
+                }
+            });
+            // Update URL without reload
+            history.pushState({ step: step, showId: showId, scheduleId: selectedScheduleId }, "", browserUrl);
+        }
+
+        $(document).ready(function () {
+            $('#bookingErrorClose').on('click', closeBookingError);
+            $('#bookingErrorOverlay').on('click', function(event) {
+                if (event.target === this) {
+                    closeBookingError();
+                }
+            });
+            $(document).on('keydown.bookingError', function (event) {
+                if ($('#bookingErrorOverlay').prop('hidden')) return;
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeBookingError();
+                } else if (event.key === 'Tab') {
+                    event.preventDefault();
+                    if ($('#bookingErrorClose').is(':visible')) {
+                        $('#bookingErrorClose').trigger('focus');
+                    } else {
+                        $('#bookingErrorOverlay .booking-error-dialog').trigger('focus');
+                    }
+                }
+            });
+            // Handle browser back/forward
+            $(window).on('popstate', function (e) {
+                const state = e.originalEvent.state;
+                if (state && state.step) {
+                    loadStep(state.step);
+                }
+            });
+
+            // Load view lần đầu hiện tại
+            loadStep(@currentStep);
+        });
+    </script>
+}

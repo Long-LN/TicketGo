@@ -1,0 +1,53 @@
+.training-page {
+    box-sizing: border-box;
+    width: min(var(--ticket-content-span), 760px);
+    margin-inline: auto;
+    padding-block: clamp(32px, 5vw, 72px);
+}
+
+.training-page h1 {
+    margin: 0 0 12px;
+    color: var(--ticket-wine-dark);
+    font: 700 clamp(1.85rem, 4vw, 3.25rem)/1.2 var(--home-display-font);
+}
+
+.training-page > p { margin: 0; color: var(--son-muted); }
+.training-page form {
+    display: grid;
+    gap: 10px;
+    margin-block: 24px;
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+}
+
+.training-page label { margin-top: 8px; font-weight: 600; }
+.training-page label:first-of-type { margin-top: 0; }
+.training-page label span { color: var(--son-accent); }
+.training-page :is(input, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--son-border);
+    border-radius: 8px;
+    padding: 12px;
+    background: var(--son-background);
+    color: var(--son-text);
+    font: inherit;
+}
+
+.training-page button {
+    justify-self: start;
+    min-height: 44px;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 24px;
+    background: var(--son-brand);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.training-page button:disabled { opacity: .65; cursor: wait; }
+.training-page [role=status] { min-height: 1.5em; }

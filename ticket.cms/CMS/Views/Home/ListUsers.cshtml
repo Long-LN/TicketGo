@@ -1,0 +1,65 @@
+@using DataAccess.AdminAPI.DTO;
+@using Lib.Utils;
+@using CMS.Helpers
+@model List<Users>
+
+<!-- Table Section -->
+<div class="card mt-4">
+    <div class="card-body p-0">
+        <table id="userTable" class="table table-bordered table-striped text-center">
+            <thead class="bg-light">
+                <tr>
+                    <th>Mã User</th>
+                    <th>Admin</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Họ Tên</th>
+                    <th>Trạng Thái</th>
+                    <th>Người Tạo</th>
+                    <th>Chức Năng</th>
+                </tr>
+            </thead>
+            <tbody id="userListBody">
+                @foreach(var user in Model)
+                {
+                    <tr>
+                        <td>@user.UserID</td>
+                        <td>@Html.Raw(user.IsAdministrator ? "<i class='fas fa-check status-icon'></i>" : "<i class='fas fa-times text-danger'></i>")</td>
+                        <td>@user.Username</td>
+                        <td>@user.Email</td>
+                        <td>@user.FullName</td>
+                        <td>@Html.Raw(user.Status ? "<i class='fas fa-check status-icon'></i>" : "<i class='fas fa-ban text-danger'></i>")</td>
+                        <td>@user.CreatedUser</td>
+                        <td>
+                            @if (user.Status)
+                            {
+                                <button class="btn cms-table-action cms-action-password btn-primary text-white" onclick="grantUser(@user.UserID)" title="Phân quyền">
+                                    <i class="fas fa-sitemap"></i>
+                                <span>Phân quyền</span></button>
+                                <button class="btn cms-table-action cms-action-lock btn-danger text-white" onclick="changeStatusUser(@user.UserID, true)" title="Khóa">
+                                    <i class="fas fa-ban"></i>
+                                <span>Khóa</span></button>
+                            }
+                            else
+                            {
+                                <button class="btn cms-table-action cms-action-unlock btn-success text-white" onclick="changeStatusUser(@user.UserID, false)" title="Mở khóa">
+                                    <i class="fas fa-check"></i>
+                                <span>Mở khóa</span></button>
+                            }
+
+                            @if (IdentityHelper.Permission.IsUpdate)
+                            {
+                                <button class="btn cms-table-action cms-action-edit btn-primary text-white" onclick="editUser(@user.UserID)" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                <span>Sửa</span></button>
+                            }
+                            <button class="btn cms-table-action cms-action-delete btn-danger text-white" onclick="deleteUser(@user.UserID)" title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            <span>Xóa</span></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

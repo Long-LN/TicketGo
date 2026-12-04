@@ -1,0 +1,253 @@
+@model WEB.Ticket.Models.BannerViewModel
+@using WEB.Ticket.Models
+@{
+    var isHome = Model.CategoryBanerCode == BannerCategoryCodes.Home;
+    var isUploadedHome = isHome && !Model.ShowHomeFallbackDecoration;
+    var isAbout = Model.CategoryBanerCode == BannerCategoryCodes.About;
+    var isShowIndex = Model.CategoryBanerCode == BannerCategoryCodes.ShowIndex;
+    var isShowDetails = Model.CategoryBanerCode == BannerCategoryCodes.ShowDetails;
+    var isInternalActivities = Model.CategoryBanerCode == BannerCategoryCodes.InternalActivities;
+    var isRecruitment = Model.CategoryBanerCode == BannerCategoryCodes.Recruitment;
+    var isInternalDetails = Model.CategoryBanerCode == BannerCategoryCodes.InternalActivityDetails;
+    var isRecruitmentDetails = Model.CategoryBanerCode == BannerCategoryCodes.RecruitmentDetails;
+    var isApplicationResult = Model.CategoryBanerCode == BannerCategoryCodes.ApplicationResult;
+    var isNewsIndex = Model.CategoryBanerCode == BannerCategoryCodes.NewsIndex;
+    var isNewsDetail = Model.CategoryBanerCode == BannerCategoryCodes.NewsDetail;
+    var isAccountProfile = Model.CategoryBanerCode == BannerCategoryCodes.AccountProfile;
+    var isTicketLink = Model.CategoryBanerCode == BannerCategoryCodes.TicketLink;
+    var variant = "service";
+    var slideLabel = "Hình ảnh hệ thống dịch vụ Ticket";
+
+    if (isHome)
+    {
+        variant = "home";
+        slideLabel = "Sự kiện nổi bật";
+    }
+    else if (isAbout)
+    {
+        variant = "about";
+        slideLabel = "Hình ảnh về Ticket";
+    }
+    else if (isShowIndex)
+    {
+        variant = "show-index";
+        slideLabel = "Hình ảnh sản phẩm nghệ thuật Ticket";
+    }
+    else if (isShowDetails)
+    {
+        variant = "show-details";
+        slideLabel = "Hình ảnh vở " + (Model.DetailTitle ?? "diễn Ticket");
+    }
+    else if (isInternalActivities || isRecruitment)
+    {
+        variant = "internal-careers-index";
+        slideLabel = "Hình ảnh hoạt động Ticket";
+    }
+    else if (isInternalDetails || isRecruitmentDetails || isApplicationResult)
+    {
+        variant = "internal-careers-details";
+        slideLabel = "Hình ảnh hoạt động Ticket";
+    }
+    else if (isNewsIndex || isNewsDetail)
+    {
+        variant = isNewsIndex ? "news-index" : "news-detail";
+        slideLabel = isNewsIndex ? "Hình ảnh Blog Ticket" : "Hình ảnh bài viết " + Model.DetailTitle;
+    }
+    else if (isTicketLink)
+    {
+        variant = "ticket-link";
+        slideLabel = "Chi tiết vé Ticket";
+    }
+    else if (isAccountProfile)
+    {
+        variant = "account-profile";
+        slideLabel = "Nền trang quản lý tài khoản Ticket";
+    }
+
+    var titleId = $"banner-title-{variant}";
+    // Tiêu đề banner trang con lấy từ CMS (banner đầu tiên có Title), dấu "|" tách phần chữ nghiêng như trang chủ
+    var pageTitle = Model.Slides.Select(slide => slide.Title?.Trim()).FirstOrDefault(title => !string.IsNullOrEmpty(title)) ?? string.Empty;
+    var pageTitleSeparator = pageTitle.IndexOf('|');
+    var pageTitleMain = pageTitleSeparator < 0 ? pageTitle : pageTitle[..pageTitleSeparator].Trim();
+    var pageTitleAccent = pageTitleSeparator < 0 ? string.Empty : pageTitle[(pageTitleSeparator + 1)..].Trim();
+}
+<link rel="stylesheet" href="~/lib/swiper/swiper-bundle.min.css" />
+<link rel="stylesheet" href="~/css/banner.css" asp-append-version="true" />
+<section class="banner banner--@variant @(!isHome ? "ticket-banner" : "") @(isUploadedHome ? "banner--home-uploaded" : "") @(isInternalDetails ? "banner--internal-activity-details" : "")" aria-labelledby="@(isHome ? null : titleId)" aria-label="@(isHome ? slideLabel : null)">
+    <div class="banner__swiper swiper" aria-label="@slideLabel">
+        <div class="swiper-wrapper">
+            @for (var index = 0; index < Model.Slides.Count; index++)
+            {
+                var slide = Model.Slides[index];
+                <div class="banner__slide swiper-slide" inert="@(isHome && index > 0 ? "inert" : null)" aria-hidden="@(isHome ? (index == 0 ? "false" : "true") : null)">
+                    <picture>
+                        @if (slide.MobileImageUrl != null)
+                        {
+                            <source media="(max-width: 800px)" srcset="@Url.Content(slide.MobileImageUrl)" />
+                        }
+                        @if (isAbout && slide.ImageUrl == "~/images/about/f52e5.png")
+                        {
+                            <source media="(max-width: 800px)" srcset="@Url.Content("~/images/about/mobile-hero.png")" />
+                        }
+                        <img class="banner__photo" src="@Url.Content(slide.ImageUrl)" alt="@slide.AltText" loading="@(index == 0 ? "eager" : "lazy")" fetchpriority="@(index == 0 ? "high" : "auto")" />
+                    </picture>
+                    @if (slide.RedirectUrl != null)
+                    {
+                        <a class="banner__slide-link" href="@slide.RedirectUrl" aria-label="@slide.AltText"></a>
+                    }
+                    @if (isHome)
+                    {
+                        var title = slide.Title?.Trim() ?? string.Empty;
+                        var separator = title.IndexOf('|');
+                        var titleMain = separator < 0 ? title : title[..separator].Trim();
+                        var titleAccent = separator < 0 ? string.Empty : title[(separator + 1)..].Trim();
+                        <div class="banner__home-shade" data-banner-shape="@slide.BannerShape" aria-hidden="true"></div>
+                        @if (slide.PatternImageUrl != null)
+                        {
+                            <img class="banner__home-pattern" src="@slide.PatternImageUrl" alt="" aria-hidden="true" />
+                        }
+                        <div class="banner__inner">
+                            <div class="banner__content">
+                                <div class="banner__heading">
+                                    @if (!string.IsNullOrWhiteSpace(slide.Slogan))
+                                    {
+                                        <p class="banner__eyebrow">@slide.Slogan</p>
+                                    }
+                                    @if (titleMain.Length > 0 || titleAccent.Length > 0)
+                                    {
+                                        <h1 id="@($"{titleId}-{index}")">
+                                            <span class="banner__title-main">@titleMain</span>
+                                            @if (titleAccent.Length > 0)
+                                            {
+                                                <em class="banner__title-accent">@titleAccent</em>
+                                            }
+                                        </h1>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(slide.Description))
+                                {
+                                    <p class="banner__description">@slide.Description</p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(slide.ButtonText) && slide.ButtonUrl != null)
+                                {
+                                    <a class="son-button son-button--yellow banner__action" href="@slide.ButtonUrl">@slide.ButtonText</a>
+                                }
+                                @if (Model.HomeBannerMessage != null)
+                                {
+                                    <p class="banner__description banner__status" role="status">@Model.HomeBannerMessage</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    @if (!isHome)
+    {
+        <div class="banner__shade"></div>
+        <div class="banner__inner">
+            <div class="banner__content">
+                <div class="banner__heading">
+                    @if (isAbout)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / Về chúng tôi</p>
+                        @if (pageTitle.Length == 0)
+                        {
+                            <h1 id="@titleId">Giới thiệu về<br /><em>chúng tôi</em></h1>
+                        }
+                        else
+                        {
+                            <h1 id="@titleId">
+                                @pageTitleMain
+                                @if (pageTitleAccent.Length > 0)
+                                {
+                                    <br /><em>@pageTitleAccent</em>
+                                }
+                            </h1>
+                        }
+                    }
+                    else if (isShowIndex)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / Sự kiện</p>
+                        @if (pageTitle.Length == 0)
+                        {
+                            <h1 id="@titleId">Sự kiện</h1>
+                            <p class="ticket-banner__description">Tìm lịch diễn và chọn vé cho chương trình bạn muốn xem.</p>
+                        }
+                        else
+                        {
+                            <h1 id="@titleId">
+                                @pageTitleMain
+                                @if (pageTitleAccent.Length > 0)
+                                {
+                                    <br /><em>@pageTitleAccent</em>
+                                }
+                            </h1>
+                        }
+                    }
+                    else if (isShowDetails)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / <a href="~/san-pham-nghe-thuat">Sự kiện</a></p>
+                        <h1 id="@titleId">@(Model.DetailTitle ?? "Sự kiện")</h1>
+                    }
+                    else if (isInternalActivities || isRecruitment)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / Nội bộ &amp; Tuyển dụng</p>
+                        <h1 id="@titleId">Cùng nhau <br /><em>kiến tạo giá trị</em></h1>
+                    }
+                    else if (isInternalDetails)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / <a href="~/hoat-dong-noi-bo">Nội bộ &amp; Tuyển dụng</a><span class="banner__detail-crumb"> / @(Model.DetailTitle ?? "Bài viết")</span></p>
+                        <h1 id="@titleId">@(Model.DetailTitle ?? "Hoạt động nội bộ")</h1>
+                    }
+                    else if (isRecruitmentDetails)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / <a href="~/tuyen-dung"><span class="banner__career-crumb-desktop">Tuyển dụng</span><span class="banner__career-crumb-mobile">Nội bộ &amp; Tuyển dụng</span></a><span class="banner__detail-crumb"> / @(Model.DetailTitle ?? "Bài viết")</span></p>
+                        <h1 id="@titleId">@(Model.DetailTitle ?? "Tuyển dụng")</h1>
+                    }
+                    else if (isApplicationResult)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / <a href="~/tuyen-dung">Nội bộ &amp; Tuyển dụng</a></p>
+                        <h1 id="@titleId">Ứng tuyển thành công!</h1>
+                    }
+                    else if (isNewsIndex)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / Blog</p>
+                        <h1 id="@titleId">Blog</h1>
+                        <p class="ticket-banner__description">Tin tức, bài viết và những câu chuyện từ sân khấu.</p>
+                    }
+                    else if (isNewsDetail)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / <a href="~/tin-tuc">Blog</a></p>
+                        <h1 id="@titleId">@(Model.DetailTitle ?? "Blog")</h1>
+                    }
+                    else if (isTicketLink)
+                    {
+                        <h1 id="@titleId">Chi tiết vé của tôi</h1>
+                    }
+                    else if (isAccountProfile)
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / Quản lý tài khoản &amp; vé của tôi</p>
+                        <h1 id="@titleId">Thông tin cá nhân &amp; Lịch sử đơn vé</h1>
+                    }
+                    else
+                    {
+                        <p class="banner__eyebrow"><a href="~/">Trang chủ</a> / Hệ thống dịch vụ</p>
+                        <h1 id="@titleId">Dịch vụ nghệ thuật &amp; giải pháp <em>cho doanh nghiệp</em></h1>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.Slides.Count > 1)
+    {
+        <div class="banner__pagination" aria-label="Chọn ảnh banner"></div>
+    }
+    else if (Model.ShowHomeFallbackDecoration)
+    {
+        <img class="banner__static-carousel" src="~/images/home/hero-carousel.svg" alt="" aria-hidden="true" />
+    }
+</section>
+<script src="~/lib/swiper/swiper-bundle.min.js" defer></script>
+<script src="~/js/banner.js" asp-append-version="true" defer></script>

@@ -1,0 +1,74 @@
+/* Views/BookTicket/_Payment.cshtml: pending payment state. */
+.book-ticket-page--payment .step-outer[data-step="3"] .number {
+    font-size: 0 !important;
+}
+
+.book-ticket-page--payment .step-outer[data-step="3"] .number::before {
+    content: "✓";
+    font-size: 22px;
+}
+
+.book-ticket-page--payment #step-content > .payment-pending-state {
+    display: flex;
+    box-sizing: border-box;
+    width: min(720px, calc(100% - 48px));
+    max-width: none;
+    min-height: 300px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 40px auto 0;
+    padding: 48px 40px;
+    border: 1px solid var(--son-border);
+    border-radius: 12px;
+    background: var(--son-surface);
+    color: var(--son-text);
+    text-align: center;
+}
+
+.book-ticket-page--payment .payment-spinner {
+    width: 56px;
+    height: 56px;
+    margin: 0;
+    border: 6px solid var(--son-search);
+    border-top-color: var(--son-accent);
+    border-radius: 50%;
+    animation: booking-payment-spin 1s linear infinite;
+}
+
+.book-ticket-page--payment .status-title {
+    margin: 0;
+    color: var(--son-text);
+    font: 700 36px/1.2 "Playfair Display", Georgia, serif;
+    text-transform: none;
+}
+
+.book-ticket-page--payment .payment-pending-message {
+    max-width: 580px;
+    margin: 0;
+    color: var(--son-muted);
+    font: 400 14px/24px "Manrope", Arial, sans-serif;
+}
+
+@keyframes booking-payment-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-ticket-page--payment .payment-spinner { animation: none; }
+}
+
+@media (max-width: 576px) {
+    .book-ticket-page--payment .step-outer[data-step="3"] .number::before { font-size: 18px; }
+
+    .book-ticket-page--payment #step-content > .payment-pending-state {
+        width: calc(100% - 32px);
+        min-height: 280px;
+        margin-top: 24px;
+        padding: 32px 20px;
+    }
+
+    .book-ticket-page--payment .payment-spinner { width: 48px; height: 48px; }
+    .book-ticket-page--payment .status-title { font-size: 28px; }
+}

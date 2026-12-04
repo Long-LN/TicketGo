@@ -1,0 +1,95 @@
+@using DataAccess.Ticket.DTO
+@model ScheduleDetailResultDto
+@{
+    ViewData["Title"] = "Quét mã vé";
+    ViewData["BodyClass"] = "scan-design-body";
+    var scheduleId = ViewBag.ScheduleId;
+}
+
+<div class="scan-page" data-schedule-id="@scheduleId" data-checkin-url="@Url.Action("AutoCheckIn", "CheckIn")">
+    <div class="scan-reader" id="reader">
+        <img class="scan-camera-preview" src="~/images/scan/camera-preview.png" alt="" aria-hidden="true" />
+        <video id="scan-video" autoplay muted playsinline aria-label="Hình ảnh từ camera quét mã QR"></video>
+    </div>
+    <img class="scan-mask" src="~/images/scan/scan-mask.svg" alt="" aria-hidden="true" />
+
+    <div class="scan-target" aria-hidden="true">
+        <img class="scan-corners" src="~/images/scan/scan-corners.svg" alt="" />
+        <img class="scan-beam" src="~/images/scan/qr-sample.png" alt="" />
+        <p class="scan-hint">Vui lòng đưa mã QR vào khung quét</p>
+    </div>
+
+    <div class="scan-schedule">
+        <a class="scan-back" href="@Url.Action("Index", "Home")" aria-label="Quay về trang chủ">
+            <img src="~/images/home/arrow-next.svg" alt="" width="24" height="24" />
+        </a>
+        <div class="scan-schedule-details">
+            <h1>@(Model?.ShowName ?? "Suất diễn")</h1>
+            <p>
+                <img src="~/images/home/place.svg" alt="" width="12" height="12" />
+                <span>@(Model?.HallName ?? "Ticket")</span>
+            </p>
+            <p>
+                <img src="~/images/home/time.svg" alt="" width="12" height="12" />
+                <span>Giờ checkin <strong>@(Model?.CheckInTime.ToString("HH:mm") ?? "--:--") - @(Model?.CheckInEndTime.ToString("HH:mm") ?? "--:--")</strong></span>
+            </p>
+        </div>
+    </div>
+
+    <p class="scan-feedback" id="scan-feedback" role="status" hidden></p>
+
+    <button class="scan-torch" id="torch-button" type="button" aria-label="Bật đèn flash" aria-pressed="false">
+        <img class="scan-flash-off" src="~/images/scan/flash-off.png" alt="" width="30" height="30" />
+        <img class="scan-flash-on" src="~/images/scan/flash-on.png" alt="" width="30" height="30" />
+    </button>
+</div>
+
+<div class="scan-dialog-overlay" id="modal-success" role="dialog" aria-modal="true" aria-labelledby="scan-success-title" hidden>
+    <div class="scan-dialog scan-dialog-success">
+        <div class="scan-dialog-heading">
+            <img class="scan-result-icon" src="~/images/scan/success.svg" alt="" width="80" height="80" />
+            <h2 id="scan-success-title">Checkin thành công</h2>
+            <div class="scan-seat">
+                <img src="~/images/scan/seat.svg" alt="" width="40" height="40" />
+                <div>
+                    <span>Vị trí ghế</span>
+                    <strong id="seat-position">--</strong>
+                </div>
+            </div>
+        </div>
+        <button class="scan-dialog-button" id="scan-continue" type="button">Tiếp tục quét</button>
+    </div>
+</div>
+
+<div class="scan-dialog-overlay" id="modal-error" role="dialog" aria-modal="true" aria-labelledby="scan-error-title" aria-describedby="error-detail" hidden>
+    <div class="scan-dialog scan-dialog-error">
+        <div class="scan-dialog-heading">
+            <img class="scan-result-icon" src="~/images/scan/error.svg" alt="" width="80" height="80" />
+            <div class="scan-error-copy">
+                <h2 id="scan-error-title">Mã QR không hợp lệ</h2>
+                <p id="error-detail">Mã QR không hợp lệ hoặc đã được sử dụng.</p>
+            </div>
+        </div>
+        <button class="scan-dialog-button" id="scan-retry" type="button">Quét lại</button>
+    </div>
+</div>
+
+@section BottomNav {
+    @await Html.PartialAsync("_DesignBottomNav")
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/views/scan.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    @if (Context.RequestServices.GetRequiredService<IConfiguration>().GetValue<bool>("Ticket:Local:Enabled"))
+    {
+        <script src="~/lib/jsqr/jsQR.js"></script>
+    }
+    else
+    {
+        <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    }
+    <script src="~/js/views/scan.js" asp-append-version="true"></script>
+}

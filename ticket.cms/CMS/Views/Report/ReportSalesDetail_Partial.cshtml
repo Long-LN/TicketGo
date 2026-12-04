@@ -1,0 +1,72 @@
+@using DataAccess.Ticket.DTO
+@model ReportSalesDetailResponse
+
+@if (Model == null || Model.GridData == null || !Model.GridData.Any())
+{
+    <tr>
+        <td colspan="19" class="text-center p-4 @(ViewBag.ErrorCode != null && ViewBag.ErrorCode < 0 ? "text-danger" : "text-muted")">
+            @if (ViewBag.ErrorCode != null && ViewBag.ErrorCode < 0)
+            {
+                <i class="fas fa-exclamation-triangle fa-2x d-block mb-2"></i>
+                <strong>LỖI TRUY VẤN DỮ LIỆU (Mã: @ViewBag.ErrorCode):</strong><br />
+                <span>@ViewBag.ErrorMessage</span><br />
+                <small class="text-muted mt-2 d-block">Gợi ý: Kiểm tra file cấu hình appsettings.json trên Server có đang thiếu parameter 'Convert Zero Datetime=True' không, hoặc xem log NLog để biết chi tiết Exception.</small>
+            }
+            else
+            {
+                <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+                <span>Không tìm thấy dữ liệu</span>
+            }
+        </td>
+    </tr>
+    return;
+}
+
+@if (Model != null && ViewBag.TotalRecords > 0)
+{
+    @* Nếu PageSize > 0 thì hiểu là Server-side paging *@
+    if (ViewBag.PageSize > 0)
+    {
+        <input type="hidden" id="hdTotalRecords" value="@ViewBag.TotalRecords" />
+        <input type="hidden" id="hdPageIndex" value="@(ViewBag.PageIndex > 0 ? ViewBag.PageIndex : 1)" />
+        <input type="hidden" id="hdPageSize" value="@ViewBag.PageSize" />
+    }
+}
+
+@foreach (var obj in Model.GridData)
+{
+    <tr>
+        <td class="text-center align-middle" style="white-space: nowrap;">@obj.STT</td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@(!string.IsNullOrEmpty(obj.OrderTimeStr) ? obj.OrderTimeStr : obj.OrderTime.ToString("dd/MM/yyyy HH:mm:ss"))</td>
+        <td class="text-center align-middle" style="white-space: nowrap;"><strong>@obj.OrderCode</strong></td>
+        <td class="text-center align-middle" style="white-space: nowrap;"><strong>@obj.TransactionCode</strong></td>
+        <td class="text-left align-middle" style="white-space: nowrap;"><strong>@obj.ShowName</strong></td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@obj.HallName</td>
+        <td class="text-center align-middle" style="white-space: nowrap;"><strong>@(!string.IsNullOrEmpty(obj.ScheduleTimeStr) ? obj.ScheduleTimeStr : obj.ScheduleTime?.ToString("dd/MM/yyyy HH:mm:ss"))</strong></td>
+        <td class="text-left align-middle" style="white-space: nowrap;">@obj.CustomerName</td>
+        <td class="text-left align-middle" style="white-space: nowrap;">@obj.CustomerEmail</td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@obj.CustomerPhone</td>
+        <td class="text-center align-middle font-weight-bold" title="@obj.SeatNames" style="white-space: nowrap;">@obj.SeatCount.ToString("N0")</td>
+        <td class="text-right align-middle" style="white-space: nowrap;">@obj.OrderValue</td>
+        <td class="text-right align-middle" style="white-space: nowrap;">@obj.FeeAmount.ToString("N0")</td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@obj.VoucherCode</td>
+        <td class="text-right align-middle" style="white-space: nowrap;">@obj.DiscountAmount.ToString("N0")</td>
+        <td class="text-right align-middle" style="white-space: nowrap;"><strong style="color: var(--cms-success);">@obj.FinalAmount.ToString("N0") đ</strong></td>
+        <td class="text-center align-middle" style="white-space: nowrap;">@obj.PaymentMethod</td>
+        <td class="text-left align-middle" style="white-space: nowrap;">@obj.Description</td>
+    </tr>
+}
+
+@if (Model.Footer != null)
+{
+    <tr style="background: rgba(212, 175, 55, 0.1); font-weight: 800; font-size: 0.85rem;">
+        <td colspan="10" class="text-right align-middle" style="color: var(--cms-gold-text); white-space: nowrap;">TỔNG CỘNG:</td>
+        <td class="text-center align-middle" style="color: var(--cms-gold-text); white-space: nowrap;">@Model.Footer.SumSeatCount.ToString("N0")</td>
+        <td class="text-right align-middle" style="color: var(--cms-gold-text); white-space: nowrap;">@Model.Footer.SumOrderValue</td>
+        <td class="text-right align-middle" style="color: var(--cms-gold-text); white-space: nowrap;">@Model.Footer.SumFeeAmount.ToString("N0")</td>
+        <td></td>
+        <td class="text-right align-middle" style="color: var(--cms-gold-text); white-space: nowrap;">@Model.Footer.SumDiscountAmount.ToString("N0")</td>
+        <td class="text-right align-middle" style="color: var(--cms-success); font-size: 1rem; white-space: nowrap;">@Model.Footer.SumFinalAmount.ToString("N0") đ</td>
+        <td colspan="2"></td>
+    </tr>
+}

@@ -1,0 +1,19 @@
+@model CMS.Models.ManageUserOrderHistoryListViewModel
+@{
+    var pages = (int)Math.Ceiling((double)Model.TotalRecords / Model.PageSize);
+}
+<div class="table-responsive" data-history-total="@Model.TotalRecords">
+    <table class="table table-bordered">
+        <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Show / Lịch diễn</th><th>Vé</th><th>Thành tiền</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        @foreach (var order in Model.Orders)
+        {
+            <tr data-order-id="@order.OrderId"><td>@order.OrderCode</td><td>@order.OrderTime?.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@order.ShowName · @((order.ScheduleTime ?? order.ShowTime)?.ToString("dd/MM/yyyy HH:mm"))</td><td>@order.TicketCount</td><td>@((order.TotalAmount ?? 0).ToString("N0")) đ</td><td>@order.Status</td></tr>
+        }
+        @if (Model.Orders.Count == 0) { <tr><td colspan="6">Chưa có đơn hàng phù hợp.</td></tr> }
+        </tbody>
+    </table>
+</div>
+<span>Tổng @Model.TotalRecords đơn · Trang @Model.PageIndex / @Math.Max(1, pages)</span>
+@if (Model.PageIndex > 1) { <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadOrderHistoryPage(@(Model.PageIndex - 1))">Trước</button> }
+@if (Model.PageIndex < pages) { <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadOrderHistoryPage(@(Model.PageIndex + 1))">Sau</button> }

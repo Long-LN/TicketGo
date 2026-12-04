@@ -1,0 +1,133 @@
+@using APIClient.TicketAPIs.HomePage.Models
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+    ViewData["IsNewHome"] = true;
+    ViewData["BodyClass"] = "account-profile-page";
+    var userProfile = ViewBag.UserProfile as ClientResponse.CircusAPIs.HomePageMyProfileModel;
+    var genderName = userProfile?.Gender switch
+    {
+        1 => "Nam",
+        2 => "Nữ",
+        3 => "Khác",
+        _ => "Chưa cập nhật"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account-profile.css" asp-append-version="true" />
+}
+
+<main id="main-content" class="account-profile">
+    @await Component.InvokeAsync("Banner", new { CategoryBanerCode = WEB.Ticket.Models.BannerCategoryCodes.AccountProfile })
+
+    <nav class="account-profile__tabs" aria-label="Quản lý tài khoản">
+        <div class="son-container account-profile__tabs-inner">
+            <a class="account-profile__tab is-active" href="~/thong-tin-tai-khoan" aria-current="page">
+                <span class="account-profile__tab-icon"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-tab-user.svg")" /><img src="~/images/account-profile/tab-user.svg" alt="" /></picture></span>
+                <span>Thông tin tài khoản</span>
+            </a>
+            <a class="account-profile__tab" href="~/ve-cua-toi">
+                <span class="account-profile__tab-icon"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-tab-ticket.svg")" /><img src="~/images/account-profile/tab-ticket.svg" alt="" /></picture></span>
+                <span>Vé của tôi</span>
+            </a>
+        </div>
+    </nav>
+
+    <section class="account-profile__content" aria-labelledby="profile-heading">
+        @if (userProfile != null)
+        {
+            <div class="account-profile__card" data-profile-card data-update-url="@Url.Action("UpdateProfile", "Account")">
+                <div class="account-profile__heading">
+                    <div class="account-profile__avatar">
+                        <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-avatar-ring.svg")" /><img class="account-profile__avatar-ring" src="~/images/account-profile/avatar-ring.svg" alt="" /></picture>
+                        <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-avatar.png")" /><img class="account-profile__avatar-photo" src="~/images/account-profile/avatar.png" alt="" /></picture>
+                        <span class="account-profile__camera" title="Ảnh đại diện chưa hỗ trợ cập nhật" aria-hidden="true"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-camera.svg")" /><img src="~/images/account-profile/camera.svg" alt="" /></picture></span>
+                    </div>
+                    <h2 id="profile-heading">Thông tin cá nhân</h2>
+                </div>
+
+                <div class="account-profile__details account-profile__details--view" data-profile-view>
+                    <div class="account-profile__rows">
+                        <div class="account-profile__row">
+                            <span class="account-profile__label"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-field-user.svg")" /><img src="~/images/account-profile/field-user.svg" alt="" /></picture>Họ và tên</span>
+                            <strong class="account-profile__value" data-profile-fullname>@(string.IsNullOrWhiteSpace(userProfile.Fullname) ? "Chưa cập nhật" : userProfile.Fullname)</strong>
+                        </div>
+                        <div class="account-profile__row">
+                            <span class="account-profile__label"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/internal-careers/mobile-result-phone.svg")" /><img src="~/images/account-profile/field-phone.svg" alt="" /></picture>Số điện thoại</span>
+                            <strong class="account-profile__value">@(string.IsNullOrWhiteSpace(userProfile.Phone) ? "Chưa cập nhật" : userProfile.Phone)</strong>
+                        </div>
+                        <div class="account-profile__row">
+                            <span class="account-profile__label"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/internal-careers/mobile-result-email.svg")" /><img src="~/images/account-profile/field-mail.svg" alt="" /></picture>Email</span>
+                            <strong class="account-profile__value" data-profile-email>@(string.IsNullOrWhiteSpace(userProfile.Email) ? "Chưa cập nhật" : userProfile.Email)</strong>
+                        </div>
+                        <div class="account-profile__row">
+                            <span class="account-profile__label"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/internal-careers/mobile-calendar.svg")" /><img src="~/images/account-profile/field-calendar.svg" alt="" /></picture>Ngày sinh</span>
+                            <strong class="account-profile__value" data-profile-dob>@(userProfile.DoB?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</strong>
+                        </div>
+                        <div class="account-profile__row">
+                            <span class="account-profile__label"><span class="account-profile__gender-icon"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-field-woman.svg")" /><img src="~/images/account-profile/field-woman.svg" alt="" /></picture><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-field-man.svg")" /><img src="~/images/account-profile/field-man.svg" alt="" /></picture></span>Giới tính</span>
+                            <strong class="account-profile__value" data-profile-gender>@genderName</strong>
+                        </div>
+                    </div>
+                    <div class="account-profile__actions">
+                        <button class="account-profile__button account-profile__button--yellow" type="button" aria-controls="profile-edit-form" aria-expanded="false" data-profile-edit>Sửa thông tin</button>
+                        <a class="account-profile__button account-profile__button--red" href="~/doi-mat-khau" data-account-modal-redirect="change-password">Đổi mật khẩu</a>
+                    </div>
+                </div>
+
+                <form class="account-profile__details account-profile__details--edit" id="profile-edit-form" aria-labelledby="profile-heading" aria-describedby="profile-error" data-profile-form hidden novalidate>
+                    <div class="account-profile__rows">
+                        <div class="account-profile__row">
+                            <label class="account-profile__label" for="profile-fullname"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-field-user.svg")" /><img src="~/images/account-profile/field-user.svg" alt="" /></picture>Họ và tên</label>
+                            <input class="account-profile__input" id="profile-fullname" name="fullname" type="text" value="@userProfile.Fullname" autocomplete="name" maxlength="100" required />
+                        </div>
+                        <div class="account-profile__row">
+                            <label class="account-profile__label" for="profile-phone"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/internal-careers/mobile-result-phone.svg")" /><img src="~/images/account-profile/field-phone.svg" alt="" /></picture>Số điện thoại</label>
+                            <input class="account-profile__input account-profile__input--readonly" id="profile-phone" type="tel" value="@userProfile.Phone" readonly />
+                        </div>
+                        <div class="account-profile__row">
+                            <label class="account-profile__label" for="profile-email"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/internal-careers/mobile-result-email.svg")" /><img src="~/images/account-profile/field-mail.svg" alt="" /></picture>Email</label>
+                            <input class="account-profile__input" id="profile-email" name="email" type="email" value="@userProfile.Email" autocomplete="email" maxlength="254" required />
+                        </div>
+                        <div class="account-profile__row">
+                            <label class="account-profile__label" for="profile-dob"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/internal-careers/mobile-calendar.svg")" /><img src="~/images/account-profile/field-calendar.svg" alt="" /></picture>Ngày sinh</label>
+                            <span class="account-profile__input-wrap account-profile__input-wrap--date">
+                                <input class="account-profile__input account-profile__input--icon" id="profile-dob" name="dob" type="date" value="@(userProfile.DoB?.ToString("yyyy-MM-dd"))" max="@DateTime.Today.ToString("yyyy-MM-dd")" lang="vi" />
+                                <span class="account-profile__date-display" data-profile-date-display aria-hidden="true">@(userProfile.DoB?.ToString("dd/MM/yyyy") ?? "Ngày/tháng/năm")</span>
+                                <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/home/mobile-register-calendar.svg")" /><img src="~/images/account-profile/input-calendar.svg" alt="" /></picture>
+                            </span>
+                        </div>
+                        <div class="account-profile__row">
+                            <label class="account-profile__label" for="profile-gender"><span class="account-profile__gender-icon"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-field-woman.svg")" /><img src="~/images/account-profile/field-woman.svg" alt="" /></picture><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/account-profile/mobile-field-man.svg")" /><img src="~/images/account-profile/field-man.svg" alt="" /></picture></span>Giới tính</label>
+                            <span class="account-profile__input-wrap">
+                                <select class="account-profile__input account-profile__input--icon" id="profile-gender" name="gender">
+                                    <option value="" selected="@(userProfile.Gender == null)">Chưa cập nhật</option>
+                                    <option value="1" selected="@(userProfile.Gender == 1)">Nam</option>
+                                    <option value="2" selected="@(userProfile.Gender == 2)">Nữ</option>
+                                    <option value="3" selected="@(userProfile.Gender == 3)">Khác</option>
+                                </select>
+                                <picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/internal-careers/mobile-select-chevron.svg")" /><img src="~/images/account-profile/input-chevron.svg" alt="" /></picture>
+                            </span>
+                        </div>
+                    </div>
+                    <p class="account-profile__error" id="profile-error" data-profile-error role="alert" hidden></p>
+                    <div class="account-profile__actions">
+                        <button class="account-profile__button account-profile__button--outline" type="button" data-profile-cancel>Hủy bỏ</button>
+                        <button class="account-profile__button account-profile__button--yellow" type="submit" data-profile-save>Lưu thông tin</button>
+                    </div>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="account-profile__load-error" role="alert">
+                <h2 id="profile-heading">Thông tin cá nhân</h2>
+                <p>Không thể tải thông tin cá nhân. Vui lòng thử lại sau.</p>
+            </div>
+        }
+    </section>
+</main>
+
+@section Scripts {
+    <script src="~/js/account-profile.js" asp-append-version="true" defer></script>
+}

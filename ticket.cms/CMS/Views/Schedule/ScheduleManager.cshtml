@@ -1,0 +1,462 @@
+@using APIClient.Ticket.Admin.IAPIClient
+@using Model.Admin.Enums
+@inject IShowClient showClient
+@inject ISystemManageClient systemManageClient
+@{
+    ViewData["Title"] = "Quản lý lịch diễn";
+    var listShow = await showClient.GetListShowAvailable();
+    var listStatus = EStatusSchedule.GetAll();
+    var halls = await systemManageClient.HallManage_GetList(new APIClient.Ticket.Admin.Models.RequestData.ClientRequest.TicketAPIsAdmin.HallManageGetList
+    {
+        Keyword = "", PageIndex = 1, PageSize = int.MaxValue, Status = "DANG_SD"
+    });
+}
+
+
+<div class="container-fluid cms-schedule-page">
+    <!-- Filter Section -->
+    <div class="card cms-filter-card card-outline">
+        <div class="card-header">
+            <h3 class="card-title">Bộ lọc tìm kiếm</h3>
+
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label>Tìm kiếm</label>
+                    <input type="text" id="txtSearch" class="form-control" placeholder="Từ khóa...">
+                </div>
+                <div class="col-md-2">
+                    <label>Show diễn</label>
+                    <select id="ddlShow" class="form-control select2">
+                        <option value="">Lấy tất cả</option>
+                        @foreach(var show in listShow)
+                        {
+                            <option value="@show.ShowID">@show.ShowName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label>Trạng thái</label>
+                    <select id="ddlStatus" class="form-control select2">
+                        <option value="">Lấy tất cả</option>
+                        @foreach(var status in listStatus)
+                        {
+                            <option value="@status.Id">@status.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label>Rạp</label>
+                    <select id="ddlHall" class="form-control select2">
+                        <option value="">Lấy tất cả</option>
+                        @foreach (var hall in halls?.HallManages ?? new())
+                        {
+                            <option value="@hall.HallId">@hall.HallName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-4">
+
+
+                <div class="col-2" id="dateFilters">
+                    <label for="dateFiltersPicker">Thời gian xuất chiếu</label>
+                    <div class="input-group date">
+                        <input type="text" class="form-control" id="dateFiltersPicker">
+                        <div class="input-group-append">
+                            <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-2 d-none" id="monthFilter">
+                    <label>Tháng xuất chiếu</label>
+                    <div class="input-group date" id="monthpicker" data-target-input="nearest">
+                        <input type="text" class="form-control datetimepicker-input" data-target="#monthpicker" data-toggle="datetimepicker" />
+                        <div class="input-group-append" data-target="#monthpicker" data-toggle="datetimepicker">
+                            <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-1">
+                    <button id="btnSearch" class="btn btn-primary btn-block" onclick="state.pageIndex = 1; loadList()">
+                        <i class="fas fa-search mr-1"></i> Tìm kiếm
+                    </button>
+                </div>
+
+
+                <div class="col-auto ml-auto d-flex align-items-center" id="pageSizeControl">
+                    <span class="mr-2 text-muted">Hiển thị:</span>
+                    <select id="pageSizeSelect" class="form-control form-control-sm" style="width: 70px;">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="listView" class="view-pane active">
+        <div id="partialViewContainer"></div>
+    </div>
+<!-- FULLCALENDAR VIEW -->
+<div id="calendarView" class="view-pane">
+    <div id="calendar"></div>
+</div>
+
+
+
+
+</div>
+<div class="modal fade" id="modalSchedule" data-backdrop="static" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content" id="detailsPartial">
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCancle" data-backdrop="static" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title font-weight-bold">
+                    <strong>Hủy lịch diễn</strong>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="col-md-12 form-group">
+                    <label>Lý do</label>
+                    <textarea id="reasonCancle" class="form-control" rows="3" placeholder="Nhập lý do"></textarea>
+                    <input type="hidden" id="idScheduleCancle"/>
+                </div>
+                <div class="text-center mt-4">
+                    <button type="button" class="btn btn-primary px-5 mr-2" onclick="changeStatus($('#idScheduleCancle').val(), '@(EStatusSchedule.CANCELED.Id)')">Lưu lại</button>
+                    <button type="button" class="btn btn-outline-danger px-5" data-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let dataTable;
+        let calendar = null;
+        let state = {
+            pageIndex: 1,
+            pageSize: 10,
+            totalRecords: 0
+        };
+        $(document).ready(function () {
+
+            $('#ddlShow').select2();
+            $('#ddlHall').select2();
+            $('#ddlStatus').select2({
+                minimumResultsForSearch: Infinity,
+            });
+
+            $('#dateFiltersPicker').daterangepicker({
+                startDate: moment().subtract(1, 'months'),
+                endDate: moment().add(1, 'months'),
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    applyLabel: "Đồng ý",
+                    cancelLabel: "Hủy",
+                    daysOfWeek: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
+                    monthNames: ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"]
+                }
+            });
+
+            $('#dateFiltersPicker').on('apply.daterangepicker', function (ev, picker) {
+                state.pageIndex = 1;
+                loadList();
+            });
+
+            // Đổi số lượng hiển thị (PageSize)
+            $('#pageSizeSelect').on('change', function() {
+              state.pageSize = parseInt($(this).val());
+              state.pageIndex = 1; // Reset về trang 1
+              loadList();
+            });
+
+            $('#ddlShow, #ddlHall, #ddlStatus').on('change', function() {
+              state.pageIndex = 1; // Reset về trang 1
+              loadList();
+            });
+
+            $('#monthpicker').datetimepicker({
+              format: 'MM/YYYY',
+              viewMode: 'months'
+            });
+            $('#monthpicker').data('datetimepicker').date(moment());
+            $('#viewToggle .btn-toggle').off('click.scheduleView').on('click.scheduleView', function() {
+                const idx = $(this).data('index');
+                $('#viewToggle').attr('data-active', idx);
+                $('#viewToggle .btn-toggle').removeClass('active').attr('aria-pressed', 'false');
+                $(this).addClass('active').attr('aria-pressed', 'true');
+                $('.view-pane').removeClass('active');
+                $('#' + $(this).data('view')).addClass('active');
+
+                if(idx === 1) { // Chế độ Lịch
+                    $('#dateFilters').addClass('d-none'); $('#monthFilter').removeClass('d-none');
+                    renderCalendar();
+                } else { // Chế độ Danh sách
+                    $('#dateFilters').removeClass('d-none'); $('#monthFilter').addClass('d-none');
+                    loadList();
+                }
+            });
+            loadList();
+            // Sự kiện thay đổi ngày trên picker
+            $('#monthpicker').on('change.datetimepicker', function(e) {
+                if (!calendar) return;
+                calendar.gotoDate($('#monthpicker').datetimepicker('date').format("YYYY-MM"));
+            });
+        });
+
+        function renderCalendar(){
+            if(calendar != null) {
+                calendar.destroy();
+                calendar = null;
+            }
+            initCalendar();
+        }
+
+        function initCalendar() {
+            $('#calendar').empty();
+            const calendarEl = document.getElementById('calendar');
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'vi',
+                initialDate: $('#monthpicker').datetimepicker('date').format("YYYY-MM"),
+                headerToolbar: false,
+                // Header Format: T2, T3, T4...
+                // dayHeaderFormat: { weekday: 'short' },
+
+                events: function(info, successCallback, failureCallback) {
+                    $.ajax({
+                        url: UrlRoot + 'Schedule/GetCalendarEvents',
+                        type: 'GET',
+                        data: {
+                            date: $('#monthpicker').datetimepicker('date').clone().startOf('month').format('YYYY-MM-DDTHH:mm:ss'),
+                            Status: $('#ddlStatus').val(),
+                            ShowID: $('#ddlShow').val(),
+                            HallId: $('#ddlHall').val(),
+                        },
+                        success: function(res) {
+                            successCallback(res);
+                        },
+                        error: function(xhr) {
+                            const message = xhr.responseJSON?.Description || 'Không tải được lịch tháng.';
+                            failureCallback(new Error(message));
+                            Swal.fire({ icon: 'error', title: 'Lỗi', text: message });
+                        }
+                    });
+                },
+                eventsSet: function(events) {
+                    // Xóa các badge và highlight cũ trước khi render mới
+                    $('.show-count-badge').remove();
+                    $('.highlight-day-selected').removeClass('highlight-day-selected');
+
+                    // Nhóm các sự kiện theo ngày để tính số suất diễn
+                    const dateGroups = {};
+                    events.forEach(event => {
+                        const dateStr = moment(event.start).format('YYYY-MM-DD');
+                        if (!dateGroups[dateStr]) {
+                        dateGroups[dateStr] = {
+                            count: event.extendedProps.showCount || 0,
+                            highlight: event.extendedProps.isHighlight || false
+                        };
+                        }
+                    });
+
+                    // Duyệt qua từng ngày có sự kiện để thêm UI
+                    Object.keys(dateGroups).forEach(dateStr => {
+                        const group = dateGroups[dateStr];
+                        const $cell = $(`.fc-daygrid-day[data-date="${dateStr}"]`);
+
+                        if ($cell.length) {
+                        // Thêm viền vàng nếu có highlight
+                        if (group.highlight) {
+                            $cell.addClass('highlight-day-selected');
+                        }
+
+                        // Thêm Badge số suất diễn
+                        if (group.count > 0) {
+                            const $top = $cell.find('.fc-daygrid-day-top');
+                            if ($top.length) {
+                            $top.append(`<span class="show-count-badge">${group.count} suất</span>`);
+                            }
+                        }
+                        }
+                    });
+                },
+                eventContent: function(arg) {
+                    const timeStr = moment(arg.event.start).format('HH:mm');
+                    const content = $('<div>', { class: 'fc-event-main-container schedule-calendar-event', title: arg.event.title });
+                    content.append($('<span>', { class: 'event-time-prefix' }).text(timeStr + ' •'));
+                    content.append($('<span>', { class: 'event-title-text' }).text(arg.event.title));
+                    return { domNodes: [content[0]] };
+                },
+                eventClick: function(info) {
+                    if (info.event.id) {
+                        editView(info.event.id, false);
+                    }
+                }
+            });
+            calendar.render();
+        }
+
+
+        function loadList() {
+            if ($('#viewToggle .btn-toggle.active').data('index') === 1) {
+                if (calendar) calendar.refetchEvents();
+                return;
+            }
+            const keyword = $('#txtSearch').val();
+            const showId = $('#ddlShow').val();
+            const status = $('#ddlStatus').val();
+            const drp = $('#dateFiltersPicker').data('daterangepicker');
+            const fromDate = drp.startDate.clone().startOf('day').format('YYYY-MM-DDTHH:mm:ss');
+            const toDate = drp.endDate.clone().endOf('day').format('YYYY-MM-DDTHH:mm:ss');
+
+            // Hiển thị hiệu ứng loading
+            $('#partialViewContainer').css('opacity', '0.5');
+
+            $.ajax({
+                url: UrlRoot + 'Schedule/ScheduleGetList', // Action của bạn
+                type: 'GET',
+                data: {
+                    PageIndex: state.pageIndex,
+                    PageSize: state.pageSize,
+                    Keyword: keyword,
+                    Status: status,
+                    ShowID: showId,
+                    HallId: $('#ddlHall').val(),
+                    FromDate: fromDate,
+                    ToDate: toDate
+                },
+                success: function(htmlResponse) {
+                    // 1. Đổ HTML vào container
+                    $('#partialViewContainer').html(htmlResponse);
+                }
+            }).fail(function(xhr) {
+                const message = 'Không tải được danh sách lịch diễn. ' +
+                    (xhr.responseJSON?.Description || 'Vui lòng thử lại.');
+                $('#partialViewContainer').empty().append(
+                    $('<div>', { class: 'alert alert-danger' }).text(message));
+                Swal.fire({ icon: 'error', title: 'Lỗi', text: message });
+            }).always(function() {
+                $('#partialViewContainer').css('opacity', '1');
+            });
+        }
+
+        function editView(id, readonly) {
+            $.ajax({
+                type: 'GET',
+                url: UrlRoot + "Schedule/ScheduleGetDetail",
+                data: { 'ScheduleId': id, 'Readonly' : readonly},
+                success: function (data) {
+                    $('#detailsPartial').html(data);
+                    if(id > 0){
+                        if(readonly){
+                            $('#modalTitle').text('Thông Tin Lịch Diễn');
+                        }
+                        else{
+                            $('#modalTitle').text('Chỉnh Sửa Lịch Diễn');
+                        }
+                    }
+                    else{
+                        $('#modalTitle').text('Tạo Lịch Diễn Mới');
+                    }
+
+                    $('#modalSchedule').modal('show');
+                },
+                error: function(xhr) {
+                    Swal.fire({ icon: 'error', title: 'Lỗi', text: xhr.responseJSON?.Description || 'Không tải được lịch diễn.' });
+                }
+            });
+        }
+
+        function deleteItem(id) {
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: "Dữ liệu lịch diễn sẽ bị xóa vĩnh viễn!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dd4b39',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy',
+                showLoaderOnConfirm: true,
+                preConfirm: () => {
+                    return $.ajax({
+                        type: 'POST',
+                        url: UrlRoot + "Schedule/DeleteSchedule",
+                        data: { ScheduleId: id },
+                        success: function (data) {
+                            if (data.ResponseCode > 0) {
+                                Swal.fire({ icon: 'success', title: 'Đã xóa!', timer: 1500, showConfirmButton: false });
+                                loadList();
+                            } else {
+                                Swal.fire({ icon: 'error', title: "Lỗi", text: data.Description });
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        function openModalReason(id){
+            $("#reasonCancle").val('');
+            $("#idScheduleCancle").val(id);
+            $("#modalCancle").modal('show');
+        }
+
+        function changeStatus(id, status){
+            var reason = $("#reasonCancle").val();
+            $.ajax({
+                type: 'POST',
+                url: UrlRoot + "Schedule/ChangeStatus",
+                data: { ScheduleID: id, Status: status, CancelReason: reason},
+                success: function (data) {
+                    if (data.ResponseCode > 0) {
+                        Swal.fire({ icon: 'success', title: 'Đã cập nhật!', timer: 1500, toast: true, position: 'top', showConfirmButton: false });
+                        $("#modalCancle").modal("hide");
+                        loadList();
+                    } else {
+                        Swal.fire({ icon: 'error', title: "Lỗi", text: data.Description, timer: 5000, toast: true, position: 'top', showConfirmButton: false });
+                    }
+                },
+                error: function(xhr) {
+                    Swal.fire({ icon: 'error', title: 'Lỗi', text: xhr.responseJSON?.Description || 'Không cập nhật được trạng thái lịch diễn.' });
+                }
+            });
+        }
+    </script>
+}
+@section PageActions {
+    <div class="view-toggle-container" id="viewToggle" data-active="0" role="group" aria-label="Chế độ hiển thị lịch diễn">
+        <div class="selection-slider" aria-hidden="true"></div>
+        <button type="button" class="btn-toggle active" data-index="0" data-view="listView" aria-label="Danh sách" title="Danh sách" aria-pressed="true" aria-controls="listView">
+            <i class="fas fa-list" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn-toggle" data-index="1" data-view="calendarView" aria-label="Lịch" title="Lịch" aria-pressed="false" aria-controls="calendarView">
+            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+        </button>
+    </div>
+    <button id="btnAddNew" class="btn btn-success" onclick="editView(0, false)">
+                        <i class="fas fa-plus"></i> Tạo mới
+                    </button>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/schedule/schedule-manager.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/schedule/schedule-get-list.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/schedule/schedule-get-detail.css" asp-append-version="true" />
+}

@@ -1,0 +1,1019 @@
+@using Identity.WebTicket
+@using static APIClient.TicketAPIs.HomePage.Models.ClientResponse.CircusAPIs
+<div class="pick-seat-page">
+    <header class="pick-seat-header">
+        <img id="seatShowPoster" class="pick-seat-header__poster" src="/images/card1.jpg" alt="" />
+        <div class="pick-seat-header__main">
+            <h1 class="show-name" id="lblHeaderShowName"></h1>
+            <div class="pick-seat-header__meta">
+                <div><strong><img src="~/images/booking/calendar.svg" alt="" /><span id="seatShowTime"></span></strong><span id="lblHeaderShowTime"></span></div>
+                <div><strong><img src="~/images/booking/place.svg" alt="" /><span id="seatHallName"></span></strong><span id="seatHallAddress"></span></div>
+            </div>
+        </div>
+        <div class="info-time">
+            <p>Thời gian mở bán vé: <b id="lblSaleStart" class="sale-time"></b></p>
+            <p>Thời gian đóng bán vé: <b id="lblSaleEnd" class="sale-time"></b></p>
+        </div>
+    </header>
+
+    <div class="box-ticket-container">
+        <aside class="sidebar-section">
+            <section class="seat-schedule" aria-labelledby="seatScheduleHeading">
+                <h2 id="seatScheduleHeading">ĐỔI SUẤT DIỄN</h2>
+                <div class="seat-schedule__month">
+                    <button id="seatPrevMonth" type="button" aria-label="Tháng trước"><img src="~/images/booking/arrow-back.svg" alt="" /></button>
+                    <span id="seatMonthDisplay"></span>
+                    <button id="seatNextMonth" type="button" aria-label="Tháng sau"><img src="~/images/booking/arrow-back.svg" alt="" /></button>
+                </div>
+                <div class="seat-schedule__dates" id="seatScheduleDates"></div>
+                <p class="seat-schedule__caption">Khung giờ chiếu</p>
+                <div class="seat-schedule__times" id="seatScheduleTimes"></div>
+            </section>
+            <section class="seat-categories" aria-labelledby="seatCategoriesHeading">
+                <h2 id="seatCategoriesHeading">HẠNG VÉ</h2>
+                <div id="seat-legend"></div>
+            </section>
+            <section class="seat-status" aria-labelledby="seatStatusHeading">
+                <h2 id="seatStatusHeading">TRẠNG THÁI GHẾ</h2>
+                <div><span class="seat-status__dot seat-status__dot--selected"></span> Ghế đang chọn</div>
+                <div><span class="seat-status__dot seat-status__dot--booked"></span> Ghế đã được đặt</div>
+            </section>
+        </aside>
+
+        <section class="seat-map-section" aria-label="Sơ đồ ghế">
+            <div id="map-container">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1170" height="990" fill="none" viewBox="0 0 1170 990" role="img" aria-label="Sơ đồ ghế">
+                    <defs>
+                        <linearGradient id="rectStrokeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff8d00" />
+                            <stop offset="50%" stop-color="#ff5e09" />
+                            <stop offset="100%" stop-color="#d90000" />
+                        </linearGradient>
+                    </defs>
+                    <image id="seatMapBackground" class="seat-map-background" x="0" y="0" display="none" aria-hidden="true" />
+                    <g id="all-seats">@* Ghế được render từ API. *@</g>
+                </svg>
+            </div>
+            <div class="seat-map-actions">
+                <button id="seatZoomIn" type="button" aria-label="Phóng to sơ đồ"><img src="~/images/booking/zoom-plus.svg" alt="" /></button>
+                <button id="seatZoomOut" type="button" aria-label="Thu nhỏ sơ đồ"><img src="~/images/booking/zoom-minus.svg" alt="" /></button>
+                <button id="seatZoomReset" type="button" aria-label="Đặt lại sơ đồ"><img src="~/images/booking/zoom-reset.svg" alt="" /></button>
+            </div>
+            <div class="seat-popover" id="seatPopover" role="dialog" aria-label="Thông tin ghế" hidden>
+                <button class="seat-popover__close" id="seatPopoverClose" type="button" aria-label="Đóng"><span aria-hidden="true">×</span></button>
+                <p class="seat-popover__type"><span id="seatPopoverDot"></span><strong id="seatPopoverType"></strong></p>
+                <strong class="seat-popover__name" id="seatPopoverName"></strong>
+                <p class="seat-popover__price"><strong id="seatPopoverPrice"></strong>/vé</p>
+                <button class="seat-popover__book" id="seatPopoverBook" type="button" aria-busy="false">
+                    <span class="seat-popover__spinner" aria-hidden="true"></span>
+                    <span class="seat-popover__book-label">Đặt vé</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <section class="seat-checkout" aria-label="Ghế đã chọn và tổng tiền">
+        <h2>GHẾ ĐÃ CHỌN (<span id="seat-count">0</span>)</h2>
+        <div id="selected-list"><p class="empty-seat-message">Chưa chọn ghế nào - Vui lòng chọn ghế trên sơ đồ</p></div>
+        <div class="seat-checkout__bottom">
+            <div><h2>TỔNG TIỀN</h2><strong id="total-price">0 đ</strong></div>
+            <button class="btn-step btn-step-next" id="btnStepNext" type="button" disabled>TIẾP TỤC <span aria-hidden="true">→</span></button>
+        </div>
+    </section>
+    <button class="seat-back" id="btnStepBack" type="button">← Quay lại chọn ngày</button>
+</div>
+
+@* <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script> *@
+<script>
+    // ======== State ========
+    var isSeatDragging = false;
+    var preventNextSeatClickTargets = [];
+    var seatMouseDownPos = { x: 0, y: 0 };
+    var seatTapMoveTolerance = 8;
+    var seatScheduleGroups = {};
+    var seatScheduleMonth = new Date();
+    var pendingSeatGroup = null;
+    if (typeof seatMapResizeObserver !== 'undefined' && seatMapResizeObserver) {
+        seatMapResizeObserver.disconnect();
+    }
+    var seatMapResizeObserver = null;
+
+    // ======== Init svg-pan-zoom ========
+
+    var panZoomInstance = null;
+    $(document).ready(function (){
+        // ======== Khởi chạy ========
+        bindSeatClick();
+        bindCloseButtons();
+        bindStepButtons();
+        bindSignalREvents();
+        bindMapGestureState();
+        bindSeatControls();
+        loadSeatScheduleDates();
+        loadSeats(selectedScheduleId);
+        let mapWidth = 0;
+        seatMapResizeObserver = new ResizeObserver(function(entries) {
+            const width = entries[0].contentRect.width;
+            if (width > 0 && width !== mapWidth) {
+                mapWidth = width;
+                if (!window.matchMedia('(max-width: 576px)').matches) {
+                    $('.book-ticket-page').removeClass('book-ticket-page--seat-map-focus');
+                }
+                if (panZoomInstance) {
+                    hideSeatPopover();
+                    panZoomInstance.resize();
+                    panZoomInstance.fit();
+                    panZoomInstance.center();
+                }
+            }
+        });
+        seatMapResizeObserver.observe(document.getElementById('map-container'));
+
+        // Zoom cursor on wheel
+        var zoomTimer = null;
+        $('#map-container').on('wheel', function(e) {
+            var $el = $(this);
+            $el.removeClass('zooming-in zooming-out');
+            $el.addClass(e.originalEvent.deltaY < 0 ? 'zooming-in' : 'zooming-out');
+            clearTimeout(zoomTimer);
+            zoomTimer = setTimeout(function() { $el.removeClass('zooming-in zooming-out'); }, 300);
+        });
+    })
+
+    function seatDateKey(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadSeatScheduleDates() {
+        $.getJSON(bookingRoot + 'dat-ve/GetShowSchedulesJson', { showId: showId })
+            .done(function(res) {
+                seatScheduleGroups = {};
+                const schedules = res && res.ResponseCode > 0 && Array.isArray(res.Data) ? res.Data : [];
+                schedules.forEach(schedule => {
+                    const date = new Date(schedule.StartTime);
+                    if (isNaN(date.getTime())) return;
+                    const key = seatDateKey(date);
+                    if (!seatScheduleGroups[key]) seatScheduleGroups[key] = [];
+                    seatScheduleGroups[key].push({ id: schedule.ScheduleId, date: date });
+                    if (schedule.ScheduleId === selectedScheduleId) seatScheduleMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+                });
+                renderSeatScheduleDates();
+            });
+    }
+
+    function renderSeatScheduleDates() {
+        const year = seatScheduleMonth.getFullYear();
+        const month = seatScheduleMonth.getMonth();
+        $('#seatMonthDisplay').text(`Tháng ${month + 1} - ${year}`);
+        const dates = Object.keys(seatScheduleGroups).filter(key => {
+            const date = seatScheduleGroups[key][0].date;
+            return date.getFullYear() === year && date.getMonth() === month;
+        }).sort();
+        const activeIndex = dates.findIndex(key => seatScheduleGroups[key].some(item => item.id === selectedScheduleId));
+        const start = Math.max(0, Math.min(activeIndex - 1, dates.length - 3));
+        const $dates = $('#seatScheduleDates').empty();
+        dates.slice(start, start + 3).forEach(key => {
+            const date = seatScheduleGroups[key][0].date;
+            const active = seatScheduleGroups[key].some(item => item.id === selectedScheduleId);
+            const weekday = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][date.getDay()];
+            const $button = $('<button class="seat-schedule__date" type="button"></button>')
+                .toggleClass('is-active', active).attr('aria-pressed', active ? 'true' : 'false');
+            $('<span></span>').text(weekday).appendTo($button);
+            $('<strong></strong>').text(`${String(date.getDate()).padStart(2, '0')}/${String(month + 1).padStart(2, '0')}`).appendTo($button);
+            $('<small></small>').text('Có lịch').appendTo($button);
+            $button.on('click', function() {
+                renderSeatScheduleTimes(key);
+                $dates.find('.seat-schedule__date').removeClass('is-active').attr('aria-pressed', 'false');
+                $button.addClass('is-active').attr('aria-pressed', 'true');
+            });
+            $dates.append($button);
+        });
+        const activeKey = dates[activeIndex] || dates[0];
+        renderSeatScheduleTimes(activeKey);
+    }
+
+    function renderSeatScheduleTimes(key) {
+        const $times = $('#seatScheduleTimes').empty();
+        (seatScheduleGroups[key] || []).sort((a, b) => a.date - b.date).forEach(item => {
+            const active = item.id === selectedScheduleId;
+            const time = `${String(item.date.getHours()).padStart(2, '0')}:${String(item.date.getMinutes()).padStart(2, '0')}`;
+            const $button = $('<button type="button"></button>').text(time)
+                .toggleClass('is-active', active).attr('aria-pressed', active ? 'true' : 'false');
+            $button.on('click', async function() {
+                if (active || seatSelectionPending.size > 0) {
+                    return;
+                }
+                if (hubConnection && hubConnection.state === signalR.HubConnectionState.Connected) {
+                    for (const seat of selectedSeats) {
+                        await hubConnection.invoke('DeselectSeat', showId, selectedScheduleId, seat.id);
+                    }
+                    await hubConnection.invoke('LeaveShow', showId, selectedScheduleId);
+                }
+                selectedSeats = [];
+                otherSelectingSeats = [];
+                selectedScheduleId = item.id;
+                loadStep(2);
+            });
+            $times.append($button);
+        });
+    }
+
+    function bindSeatControls() {
+        $('#seatPrevMonth, #seatNextMonth').on('click', function() {
+            const step = this.id === 'seatPrevMonth' ? -1 : 1;
+            seatScheduleMonth = new Date(seatScheduleMonth.getFullYear(), seatScheduleMonth.getMonth() + step, 1);
+            renderSeatScheduleDates();
+        });
+        $('#seatZoomIn').on('click', function() { if (panZoomInstance) panZoomInstance.zoomIn(); });
+        $('#seatZoomOut').on('click', function() { if (panZoomInstance) panZoomInstance.zoomOut(); });
+        $('#seatZoomReset').on('click', function() {
+            if (panZoomInstance) { panZoomInstance.resetZoom(); panZoomInstance.center(); }
+        });
+        $('#seatPopoverClose').on('click', hideSeatPopover);
+        $('#seatPopoverBook').on('click', function() {
+            if (pendingSeatGroup && seatSelectionPending.size === 0) {
+                selectSeatGroup(pendingSeatGroup);
+            }
+        });
+        $(document).off('keydown.seatPopover').on('keydown.seatPopover', function(e) {
+            if (e.key === 'Escape') hideSeatPopover();
+        });
+    }
+
+    function hideSeatPopover() {
+        if (seatSelectionPending.size > 0) {
+            return;
+        }
+        $('#all-seats .seat-group').removeClass('is-previewing');
+        pendingSeatGroup = null;
+        $('#seatPopover').prop('hidden', true);
+    }
+
+    function showSeatPopover(group) {
+        if (seatSelectionPending.size > 0) {
+            return;
+        }
+        $('#all-seats .seat-group').removeClass('is-previewing');
+        pendingSeatGroup = group;
+        const $seat = $(group).addClass('is-previewing');
+        $('#seatPopoverType').text($seat.attr('data-type') || 'Ghế');
+        $('#seatPopoverName').text($seat.attr('data-name') || '');
+        $('#seatPopoverPrice').text(Number($seat.attr('data-price') || 0).toLocaleString('vi-VN') + ' đ');
+        $('#seatPopoverDot').css('background-color', $seat.attr('data-color') || '#c92820');
+        const mapRect = $('#map-container')[0].getBoundingClientRect();
+        const seatRect = group.getBoundingClientRect();
+        const $popover = $('#seatPopover');
+        $popover.prop('hidden', false);
+        const popoverWidth = $popover.outerWidth();
+        const popoverHeight = $popover.outerHeight();
+        const left = Math.max(8, Math.min(seatRect.left - mapRect.left + seatRect.width / 2 - popoverWidth / 2, mapRect.width - popoverWidth - 8));
+        const above = seatRect.top - mapRect.top >= popoverHeight + 24;
+        const preferredTop = above ? seatRect.top - mapRect.top - popoverHeight - 12 : seatRect.bottom - mapRect.top + 12;
+        const top = Math.max(8, Math.min(preferredTop, mapRect.height - popoverHeight - 12));
+        $popover.toggleClass('seat-popover--below', !above)
+            .css({ left: left + 'px', top: top + 'px' }).prop('hidden', false);
+    }
+
+    function updateSeatSelectionControls() {
+        const isPending = seatSelectionPending.size > 0;
+        const isBooking = pendingSeatGroup && seatSelectionPending.has($(pendingSeatGroup).attr('data-show-seat-id'));
+        $('#seatPopoverBook').prop('disabled', isPending).attr('aria-busy', isBooking ? 'true' : 'false');
+        $('#seatPopoverBook .seat-popover__book-label').text(isBooking ? 'Đang giữ ghế...' : 'Đặt vé');
+        $('#seatPopoverClose, #btnStepBack, #seatScheduleDates button, #seatScheduleTimes button, #seatPrevMonth, #seatNextMonth, #seat-legend input, #selected-list .close')
+            .prop('disabled', isPending);
+        $('#btnStepNext').prop('disabled', isPending || selectedSeats.length === 0);
+    }
+
+    function bindMapGestureState() {
+        var $container = $('#map-container');
+
+        $container.off('.seatMapGestures');
+        $container.on('mousedown.seatMapGestures', function(e) {
+            seatMouseDownPos = { x: e.clientX, y: e.clientY };
+            isSeatDragging = false;
+        });
+
+        $container.on('mousemove.seatMapGestures', function(e) {
+            if (Math.abs(e.clientX - seatMouseDownPos.x) > seatTapMoveTolerance || Math.abs(e.clientY - seatMouseDownPos.y) > seatTapMoveTolerance) {
+                isSeatDragging = true;
+            }
+        });
+    }
+
+    function bindSignalREvents() {
+        if (!hubConnection) return;
+
+        hubConnection.off("LoadSelectedSeats");
+        hubConnection.on("LoadSelectedSeats", (seats) => {
+            otherSelectingSeats = seats.map(String);
+            $('#all-seats .seat-group').removeClass('selecting');
+            otherSelectingSeats.forEach(seatId => {
+                let $group = $(`[data-id='${seatId}']`);
+                if ($group.length > 0 && !$group.hasClass('selected')) {
+                    $group.addClass('selecting');
+                }
+            });
+            if (pendingSeatGroup && $(pendingSeatGroup).hasClass('selecting')) {
+                hideSeatPopover();
+            }
+        });
+
+        hubConnection.off("SeatSelected");
+        hubConnection.on("SeatSelected", (seatId) => {
+            seatId = String(seatId);
+            if (!otherSelectingSeats.includes(seatId)) {
+                otherSelectingSeats.push(seatId);
+            }
+            let $group = $(`[data-id='${seatId}']`);
+            if ($group.length > 0 && !$group.hasClass('selected')) {
+                $group.addClass('selecting');
+            }
+            if (pendingSeatGroup && $(pendingSeatGroup).attr('data-id') === seatId) {
+                hideSeatPopover();
+            }
+        });
+
+        hubConnection.off("SeatDeselected");
+        hubConnection.on("SeatDeselected", (seatId) => {
+            seatId = String(seatId);
+            otherSelectingSeats = otherSelectingSeats.filter(s => s !== seatId);
+            let $group = $(`[data-id='${seatId}']`);
+            if ($group.length > 0 && !$group.hasClass('selected')) {
+                $group.removeClass('selecting');
+            }
+        });
+
+        hubConnection.off("Timeout");
+        hubConnection.on("Timeout", () => {
+            showBookingExpired();
+        });
+    }
+
+    function initPanZoom() {
+        var $svg = $('#map-container svg');
+        if ($svg.length && typeof svgPanZoom === 'function') {
+            panZoomInstance = svgPanZoom($svg[0], {
+                zoomEnabled: true,
+                controlIconsEnabled: false,
+                fit: true,
+                center: true,
+                zoomScaleSensitivity: 1,
+                onZoom: function(scale) {
+                    hideSeatPopover();
+                    const $page = $('.book-ticket-page');
+                    const focused = window.matchMedia('(max-width: 576px)').matches && scale > 1.01;
+                    const wasFocused = $page.hasClass('book-ticket-page--seat-map-focus');
+                    $page.toggleClass('book-ticket-page--seat-map-focus', focused);
+                    if (focused && !wasFocused) {
+                        window.scrollTo(0, 0);
+                    }
+                },
+                onPan: function() {
+                    hideSeatPopover();
+                },
+                customEventsHandler: createMobileTouchHandler()
+            });
+        }
+    }
+
+    function createMobileTouchHandler() {
+        var touchOptions = { passive: false };
+        var state = {};
+
+        function resetState() {
+            state = {
+                mode: null,
+                startPoint: null,
+                lastPoint: null,
+                lastCenter: null,
+                lastDistance: 0,
+                tapTarget: null,
+                hasMoved: false
+            };
+        }
+
+        function getTouchPoint(touch) {
+            return { x: touch.clientX, y: touch.clientY };
+        }
+
+        function getTouchesDistance(touches) {
+            var dx = touches[0].clientX - touches[1].clientX;
+            var dy = touches[0].clientY - touches[1].clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        function getTouchesCenter(touches) {
+            return {
+                x: (touches[0].clientX + touches[1].clientX) / 2,
+                y: (touches[0].clientY + touches[1].clientY) / 2
+            };
+        }
+
+        function getSvgPoint(svgElement, point) {
+            var svgPoint = svgElement.createSVGPoint();
+            var matrix = svgElement.getScreenCTM();
+            svgPoint.x = point.x;
+            svgPoint.y = point.y;
+            return matrix ? svgPoint.matrixTransform(matrix.inverse()) : svgPoint;
+        }
+
+        function movedPastTapTolerance(point) {
+            return state.startPoint && (
+                Math.abs(point.x - state.startPoint.x) > seatTapMoveTolerance ||
+                Math.abs(point.y - state.startPoint.y) > seatTapMoveTolerance
+            );
+        }
+
+        resetState();
+
+        return {
+            haltEventListeners: ['touchstart', 'touchmove', 'touchend', 'touchleave', 'touchcancel'],
+            init: function(options) {
+                var svgElement = options.svgElement;
+                var instance = options.instance;
+                var handler = this;
+
+                handler.onTouchStart = function(event) {
+                    if (!event.touches || event.touches.length === 0) return;
+                    event.preventDefault();
+
+                    if (event.touches.length >= 2) {
+                        state.mode = 'pinch';
+                        state.lastDistance = getTouchesDistance(event.touches);
+                        state.lastCenter = getTouchesCenter(event.touches);
+                        state.tapTarget = null;
+                        state.hasMoved = true;
+                        isSeatDragging = true;
+                        return;
+                    }
+
+                    var point = getTouchPoint(event.touches[0]);
+                    state.mode = 'pan';
+                    state.startPoint = point;
+                    state.lastPoint = point;
+                    state.tapTarget = $(event.target).closest('.seat-group')[0] || null;
+                    state.hasMoved = false;
+                    isSeatDragging = false;
+                };
+
+                handler.onTouchMove = function(event) {
+                    if (!event.touches || event.touches.length === 0) return;
+                    event.preventDefault();
+
+                    if (event.touches.length >= 2) {
+                        var distance = getTouchesDistance(event.touches);
+                        var center = getTouchesCenter(event.touches);
+
+                        if (state.mode !== 'pinch' || !state.lastDistance) {
+                            state.mode = 'pinch';
+                            state.lastDistance = distance;
+                            state.lastCenter = center;
+                            state.tapTarget = null;
+                        } else {
+                            var zoomFactor = distance / state.lastDistance;
+                            if (isFinite(zoomFactor) && zoomFactor > 0) {
+                                instance.zoomAtPointBy(zoomFactor, getSvgPoint(svgElement, center));
+                            }
+
+                            if (state.lastCenter) {
+                                instance.panBy({
+                                    x: center.x - state.lastCenter.x,
+                                    y: center.y - state.lastCenter.y
+                                });
+                            }
+
+                            state.lastDistance = distance;
+                            state.lastCenter = center;
+                        }
+
+                        state.hasMoved = true;
+                        isSeatDragging = true;
+                        return;
+                    }
+
+                    if (state.mode !== 'pan') return;
+
+                    var point = getTouchPoint(event.touches[0]);
+                    if (movedPastTapTolerance(point)) {
+                        state.hasMoved = true;
+                        isSeatDragging = true;
+                    }
+
+                    if (state.hasMoved && state.lastPoint) {
+                        instance.panBy({
+                            x: point.x - state.lastPoint.x,
+                            y: point.y - state.lastPoint.y
+                        });
+                    }
+
+                    state.lastPoint = point;
+                };
+
+                handler.onTouchEnd = function(event) {
+                    event.preventDefault();
+
+                    if (event.touches && event.touches.length >= 2) {
+                        state.mode = 'pinch';
+                        state.lastDistance = getTouchesDistance(event.touches);
+                        state.lastCenter = getTouchesCenter(event.touches);
+                        return;
+                    }
+
+                    if (event.touches && event.touches.length === 1) {
+                        var point = getTouchPoint(event.touches[0]);
+                        state.mode = 'pan';
+                        state.startPoint = point;
+                        state.lastPoint = point;
+                        state.tapTarget = null;
+                        state.hasMoved = true;
+                        return;
+                    }
+
+                    var tappedSeat = null;
+                    if (state.mode === 'pan' && state.tapTarget && !state.hasMoved) {
+                        isSeatDragging = false;
+                        tappedSeat = state.tapTarget;
+                        tappedSeat.dispatchEvent(new MouseEvent('click', {
+                            bubbles: true,
+                            cancelable: true,
+                            view: window
+                        }));
+                    }
+
+                    if (tappedSeat) {
+                        preventNextSeatClickTargets.push(tappedSeat);
+                        window.setTimeout(function() {
+                            preventNextSeatClickTargets = $.grep(preventNextSeatClickTargets, function(target) {
+                                return target !== tappedSeat;
+                            });
+                        }, 400);
+                    }
+
+                    resetState();
+                };
+
+                svgElement.addEventListener('touchstart', handler.onTouchStart, touchOptions);
+                svgElement.addEventListener('touchmove', handler.onTouchMove, touchOptions);
+                svgElement.addEventListener('touchend', handler.onTouchEnd, touchOptions);
+                svgElement.addEventListener('touchleave', handler.onTouchEnd, touchOptions);
+                svgElement.addEventListener('touchcancel', handler.onTouchEnd, touchOptions);
+            },
+            destroy: function(options) {
+                if (!options || !options.svgElement) return;
+
+                options.svgElement.removeEventListener('touchstart', this.onTouchStart, touchOptions);
+                options.svgElement.removeEventListener('touchmove', this.onTouchMove, touchOptions);
+                options.svgElement.removeEventListener('touchend', this.onTouchEnd, touchOptions);
+                options.svgElement.removeEventListener('touchleave', this.onTouchEnd, touchOptions);
+                options.svgElement.removeEventListener('touchcancel', this.onTouchEnd, touchOptions);
+            }
+        };
+    }
+
+    // ======== Load seats from API ========
+    function loadSeats(scheduleId) {
+        if (!scheduleId) return;
+        var svgElement = $('#map-container svg')[0];
+
+        // Tải thông tin của lịch diễn (rạp, khung giờ)
+        $.ajax({
+            url: bookingRoot + 'dat-ve/GetScheduleDetailJson',
+            type: 'GET',
+            data: { scheduleId: scheduleId },
+            success: function (res) {
+                if (res && res.detail && res.detail.Data) {
+                    var info = res.detail.Data;
+                    $('#lblHeaderShowName').text(info.ShowName || '');
+                    $('#bookingHeroShowName').text(info.ShowName || 'Chương trình biểu diễn');
+                    $('#seatShowPoster').attr('src', info.PosterUrl || info.AvatarUrl || '/images/card1.jpg');
+                    $('#seatHallName').text(info.HallName || 'Địa điểm biểu diễn');
+                    $('#seatHallAddress').text(info.HallAddress || info.Address || '');
+                    
+                    if (info.StartTime) {
+                        var date = new Date(info.StartTime);
+                        seatScheduleMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+                        if (Object.keys(seatScheduleGroups).length) renderSeatScheduleDates();
+                        var days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+                        var dayName = days[date.getDay()];
+                        var dateStr = ('0' + date.getDate()).slice(-2) + '/' + ('0' + (date.getMonth()+1)).slice(-2) + '/' + date.getFullYear();
+                        var timeStr = ('0' + date.getHours()).slice(-2) + ':' + ('0' + date.getMinutes()).slice(-2);
+                        $('#seatShowTime').text(timeStr);
+                        $('#lblHeaderShowTime').text(dayName + ', ' + dateStr);
+                    }
+
+                    // Thông tin thời gian bán vé
+                    if (info.OpenSaleTime) {
+                        var sd = new Date(info.OpenSaleTime);
+                        $('#lblSaleStart').empty().append(
+                            $('<span class="sale-time__date"></span>').text(('0' + sd.getDate()).slice(-2) + '/' + ('0' + (sd.getMonth()+1)).slice(-2) + '/' + sd.getFullYear()),
+                            ' ', $('<span class="sale-time__clock"></span>').text(('0' + sd.getHours()).slice(-2) + ':' + ('0' + sd.getMinutes()).slice(-2)));
+                    } else if (info.CheckInTime) {
+                        var sd = new Date(info.CheckInTime);
+                        $('#lblSaleStart').empty().append(
+                            $('<span class="sale-time__date"></span>').text(('0' + sd.getDate()).slice(-2) + '/' + ('0' + (sd.getMonth()+1)).slice(-2) + '/' + sd.getFullYear()),
+                            ' ', $('<span class="sale-time__clock"></span>').text(('0' + sd.getHours()).slice(-2) + ':' + ('0' + sd.getMinutes()).slice(-2)));
+                    } else {
+                        $('#lblSaleStart').text('Đang mở bán');
+                    }
+
+                    if (info.CloseSaleTime) {
+                        var ed = new Date(info.CloseSaleTime);
+                        $('#lblSaleEnd').empty().append(
+                            $('<span class="sale-time__date"></span>').text(('0' + ed.getDate()).slice(-2) + '/' + ('0' + (ed.getMonth()+1)).slice(-2) + '/' + ed.getFullYear()),
+                            ' ', $('<span class="sale-time__clock"></span>').text(('0' + ed.getHours()).slice(-2) + ':' + ('0' + ed.getMinutes()).slice(-2)));
+                    } else if (info.CheckInEndTime) {
+                        var ed = new Date(info.CheckInEndTime);
+                        $('#lblSaleEnd').empty().append(
+                            $('<span class="sale-time__date"></span>').text(('0' + ed.getDate()).slice(-2) + '/' + ('0' + (ed.getMonth()+1)).slice(-2) + '/' + ed.getFullYear()),
+                            ' ', $('<span class="sale-time__clock"></span>').text(('0' + ed.getHours()).slice(-2) + ':' + ('0' + ed.getMinutes()).slice(-2)));
+                    } else {
+                        $('#lblSaleEnd').text('Trước giờ diễn');
+                    }
+                }
+
+                if (res && res.items && res.items.Data) {
+                    var items = res.items.Data;
+                    var $legend = $('#seat-legend').empty();
+                    $.each(items, function(i, item) {
+                        var colorStr = item.Color || '#ded5b3';
+                        var price = item.DynamicPrice > 0 ? item.DynamicPrice : item.BasePrice;
+                        const $row = $('<label class="seat-category"></label>');
+                        const $check = $('<input type="checkbox" />').val(item.SeatType).appendTo($row);
+                        $('<span class="seat-category__dot"></span>').css('background-color', colorStr).appendTo($row);
+                        $('<strong></strong>').text(item.SeatType).appendTo($row);
+                        $('<span class="seat-category__price"></span>').text(Number(price || 0).toLocaleString('vi-VN') + ' đ').appendTo($row);
+                        $check.on('change', applySeatTypeFilters);
+                        $legend.append($row);
+                    });
+                }
+            },
+            error: function (err) {
+                console.error('Lỗi khi tải ScheduleDetail:', err);
+            }
+        });
+
+        // Tải thông tin sơ đồ ghế
+        $.ajax({
+            url: bookingRoot + 'dat-ve/GetShowSeatMapJson',
+            type: 'GET',
+            data: { scheduleId: scheduleId },
+            success: async function (res) {
+                if (res && res.Data) {
+                    if (!svgElement || !svgElement.isConnected || scheduleId != selectedScheduleId) {
+                        return;
+                    }
+
+                    if (panZoomInstance) {
+                        panZoomInstance.destroy();
+                        panZoomInstance = null;
+                    }
+
+                    var mapWidth = 1170;
+                    var mapHeight = 990;
+                    var backgroundImageUrl = res.BackgroundImageUrl || '';
+                    var backgroundLoaded = false;
+                    var $svg = $(svgElement);
+                    var $background = $svg.find('#seatMapBackground');
+                    $background.removeAttr('href').attr('display', 'none');
+
+                    if (backgroundImageUrl) {
+                        var backgroundImage = new Image();
+                        await new Promise(function(resolve) {
+                            backgroundImage.onload = function() {
+                                if (backgroundImage.naturalWidth > 0 && backgroundImage.naturalHeight > 0) {
+                                    mapWidth = backgroundImage.naturalWidth;
+                                    mapHeight = backgroundImage.naturalHeight;
+                                    backgroundLoaded = true;
+                                }
+                                resolve();
+                            };
+                            backgroundImage.onerror = function() {
+                                resolve();
+                            };
+                            backgroundImage.src = backgroundImageUrl;
+                        });
+                    }
+
+                    if (!svgElement.isConnected || scheduleId != selectedScheduleId) {
+                        return;
+                    }
+
+                    $svg.attr({
+                        width: mapWidth,
+                        height: mapHeight,
+                        viewBox: `0 0 ${mapWidth} ${mapHeight}`
+                    });
+                    if (backgroundLoaded) {
+                        $background.attr({
+                            href: backgroundImageUrl,
+                            width: mapWidth,
+                            height: mapHeight,
+                            display: 'inline'
+                        });
+                    }
+                    $svg.find('.seat-stage').attr('transform', `translate(${mapWidth / 2 - 585} 0)`);
+                    $svg.find('.seat-stage-label').attr('x', mapWidth / 2);
+
+                    var seats = res.Data;
+                    var $container = $('#all-seats');
+                    $container.empty();
+                    var svgNS = 'http://www.w3.org/2000/svg';
+                    var fragment = document.createDocumentFragment();
+
+                    $.each(seats, function (i, seat) {
+                        // Check availability (adapt based on actual API return value)
+                        var statusStr = (seat.SeatStatus || '').toString().toUpperCase();
+                        var isAvailable = statusStr === '1' || statusStr === 'AVAILABLE' || statusStr === 'OPEN';
+                        var isBooked = !isAvailable;
+                        
+                        var seatId = seat.SeatID;
+                        var typeStr = (seat.SeatType || 'Ghế thường');
+                        var posX = seat.Pos_X || 0;
+                        var posY = seat.Pos_Y || 0;
+                        var seatWidth = Number(seat.Width) || 20;
+                        var seatHeight = Number(seat.Height) || 20;
+                        var seatNumberLength = String(seat.SeatNumber == null ? '' : seat.SeatNumber).length || 1;
+                        var seatFontSize = Math.round(Math.max(8, Math.min(
+                            24,
+                            seatHeight * 0.45,
+                            seatWidth * 0.8 / (seatNumberLength * 0.55)
+                        )));
+
+                        var group = document.createElementNS(svgNS, 'g');
+                        group.setAttribute('class', 'seat-group');
+                        group.setAttribute('data-id', seatId);
+                        group.setAttribute('data-show-seat-id', seat.ShowSeatID);
+                        group.setAttribute('data-name', (seat.RowName || '') + seat.SeatNumber);
+                        group.setAttribute('data-price', seat.CurrentPrice || 0);
+                        group.setAttribute('data-type', typeStr);
+                        group.setAttribute('data-color', seat.Color || '#ded5b3');
+
+                        var rect = document.createElementNS(svgNS, 'rect');
+                        rect.setAttribute('width', seatWidth);
+                        rect.setAttribute('height', seatHeight);
+                        rect.setAttribute('x', posX);
+                        rect.setAttribute('y', posY);
+                        rect.setAttribute('fill', isBooked ? '#999d9f' : (seat.Color || '#ded5b3'));
+                        rect.setAttribute('rx', Math.min(seatWidth, seatHeight) / 2);
+
+                        group.appendChild(rect);
+
+                        var text = document.createElementNS(svgNS, 'text');
+                        text.textContent = seat.SeatNumber;
+                        text.setAttribute('x', posX + seatWidth / 2);
+                        text.setAttribute('y', posY + seatHeight / 2 + 0.5); // +0.5 to visual center
+                        text.setAttribute('text-anchor', 'middle');
+                        text.setAttribute('dominant-baseline', 'central');
+                        text.setAttribute('class', 'seat-text');
+                        text.style.fontSize = seatFontSize + 'px';
+                        group.appendChild(text);
+
+                        var selectionIcon = document.createElementNS(svgNS, 'image');
+                        selectionIcon.setAttribute('class', 'seat-selected-icon');
+                        selectionIcon.setAttribute('href', '@Url.Content("~/images/booking/seat-selected.svg")');
+                        selectionIcon.setAttribute('x', posX);
+                        selectionIcon.setAttribute('y', posY);
+                        selectionIcon.setAttribute('width', seatWidth);
+                        selectionIcon.setAttribute('height', seatHeight);
+                        selectionIcon.setAttribute('aria-hidden', 'true');
+                        group.appendChild(selectionIcon);
+
+                        var focusRing = document.createElementNS(svgNS, 'rect');
+                        focusRing.setAttribute('class', 'seat-focus-ring');
+                        focusRing.setAttribute('x', posX - 5);
+                        focusRing.setAttribute('y', posY - 5);
+                        focusRing.setAttribute('width', seatWidth + 10);
+                        focusRing.setAttribute('height', seatHeight + 10);
+                        focusRing.setAttribute('rx', Math.min(seatWidth, seatHeight) / 2 + 5);
+                        focusRing.setAttribute('aria-hidden', 'true');
+                        group.appendChild(focusRing);
+
+                        if (isBooked) {
+                            group.classList.add('sold');
+                        }
+
+                        // Restore selection state if re-loading
+                        var isPreviouslySelected = selectedSeats.some(s => s.id == seatId);
+                        var isOtherSelecting = otherSelectingSeats.some(s => s == seatId);
+
+                        if (isPreviouslySelected) {
+                            group.classList.add('selected');
+                            // Update internal ref
+                            selectedSeats.forEach(s => {
+                                if (s.id == seatId) s.$el = $(group);
+                            });
+                        } else if (isOtherSelecting) {
+                            group.classList.add('selecting');
+                        }
+
+                        fragment.appendChild(group);
+                    });
+
+                    $container[0].appendChild(fragment);
+                    applySeatTypeFilters();
+
+                    initPanZoom();
+                    updateSidebar(); // Refresh selected info 
+                }
+            },
+            error: function (err) {
+                console.error('Lỗi khi tải dữ liệu ghế:', err);
+            }
+        });
+    }
+
+    function applySeatTypeFilters() {
+        const filters = $('#seat-legend input:checked').map(function() { return this.value; }).get();
+        $('#all-seats .seat-group').each(function() {
+            $(this).toggleClass('is-filtered', filters.length > 0 && !filters.includes($(this).attr('data-type')));
+        });
+        hideSeatPopover();
+    }
+
+    // ======== Click handler on seat groups (event delegation) ========
+    function bindSeatClick() {
+        $('#all-seats').on('click', '.seat-group', function (event) {
+            if (seatSelectionPending.size > 0 || preventNextSeatClickTargets.indexOf(this) !== -1 || isSeatDragging) {
+                return;
+            }
+            var $group = $(this);
+            if ($group.hasClass('sold')) return;
+            if ($group.hasClass('selecting') && !$group.hasClass('selected')) return;
+            if ($group.hasClass('selected')) {
+                hideSeatPopover();
+                removeSeat($group.attr('data-id'));
+                return;
+            }
+            if ($group.hasClass('is-filtered')) return;
+            if (selectedSeats.length + seatSelectionPending.size >= 10) {
+                showBookingError('KHÔNG THỂ CHỌN THÊM GHẾ', 'Chọn tối đa 10 ghế trong 1 lượt đặt');
+                return;
+            }
+            showSeatPopover(this);
+        });
+    }
+
+    async function selectSeatGroup(group) {
+        const $group = $(group);
+        if (seatSelectionPending.size > 0 || !group.isConnected) {
+            return;
+        }
+        if ($group.hasClass('sold') || $group.hasClass('selecting') || $group.hasClass('selected') || $group.hasClass('is-filtered')) return;
+        if (selectedSeats.length + seatSelectionPending.size >= 10) {
+            showBookingError('KHÔNG THỂ CHỌN THÊM GHẾ', 'Chọn tối đa 10 ghế trong 1 lượt đặt');
+            return;
+        }
+        const seatId = $group.attr('data-id');
+        const showSeatId = $group.attr('data-show-seat-id');
+        if (selectedSeats.some(function (seat) { return String(seat.showSeatId) === showSeatId; })) {
+            return;
+        }
+        if (!seatSelectionReady || !hubConnection || hubConnection.state !== signalR.HubConnectionState.Connected) {
+            showBookingError('CHƯA THỂ GIỮ GHẾ', 'Đang kết nối tới rạp. Vui lòng thử lại sau.');
+            return;
+        }
+        const scheduleId = selectedScheduleId;
+        const connectionId = hubConnection.connectionId;
+        const page = $group.closest('.pick-seat-page')[0];
+        seatSelectionPending.add(showSeatId);
+        updateSeatSelectionControls();
+        try {
+            const success = await hubConnection.invoke('SelectSeat', showId, scheduleId, seatId);
+            if (!page.isConnected || scheduleId !== selectedScheduleId || connectionId !== hubConnection.connectionId || !seatSelectionReady) {
+                return;
+            }
+            const $currentGroup = $('#all-seats .seat-group').filter(function () {
+                return $(this).attr('data-show-seat-id') === showSeatId;
+            });
+            if (!success) {
+                showBookingError('KHÔNG THỂ CHỌN GHẾ', 'Ghế này không còn khả dụng. Vui lòng chọn ghế khác.');
+                $currentGroup.addClass('selecting');
+                if (!otherSelectingSeats.includes(seatId)) {
+                    otherSelectingSeats.push(seatId);
+                }
+                return;
+            }
+            $currentGroup.addClass('selected').removeClass('selecting is-previewing');
+            if (selectedSeats.some(function (seat) { return String(seat.showSeatId) === showSeatId; })) {
+                return;
+            }
+            selectedSeats.push({
+                id: seatId,
+                showSeatId: showSeatId,
+                name: $group.attr('data-name'),
+                price: Number($group.attr('data-price')) || 0,
+                type: $group.attr('data-type'),
+                color: $group.attr('data-color'),
+                $el: $currentGroup
+            });
+            updateSidebar();
+        } catch (error) {
+            console.error('Không thể giữ ghế:', error);
+            showBookingError('KHÔNG THỂ CHỌN GHẾ', 'Không thể giữ ghế này. Vui lòng thử lại.');
+        } finally {
+            seatSelectionPending.delete(showSeatId);
+            updateSeatSelectionControls();
+            if (selectedSeats.some(function (seat) { return String(seat.showSeatId) === showSeatId; }) ||
+                otherSelectingSeats.includes(seatId)) {
+                hideSeatPopover();
+            }
+        }
+    }
+
+    // ======== Remove seat from sidebar ========
+    async function removeSeat(seatId) {
+        if (seatSelectionPending.size > 0) {
+            return;
+        }
+        const seat = selectedSeats.find(function (item) {
+            return String(item.id) === String(seatId);
+        });
+        if (!seat) {
+            return;
+        }
+        if (!seatSelectionReady || !hubConnection || hubConnection.state !== signalR.HubConnectionState.Connected) {
+            showBookingError('CHƯA THỂ BỎ GHẾ', 'Đang kết nối tới rạp. Vui lòng thử lại sau.');
+            return;
+        }
+        const showSeatId = String(seat.showSeatId);
+        const scheduleId = selectedScheduleId;
+        seatSelectionPending.add(showSeatId);
+        updateSeatSelectionControls();
+        try {
+            await hubConnection.invoke('DeselectSeat', showId, scheduleId, String(seatId));
+            if (scheduleId !== selectedScheduleId) {
+                return;
+            }
+            if (seat.$el) {
+                seat.$el.removeClass('selected selecting is-previewing');
+            }
+            selectedSeats = selectedSeats.filter(function (item) {
+                return String(item.showSeatId) !== showSeatId;
+            });
+            updateSidebar();
+        } catch (error) {
+            console.error('Không thể bỏ ghế:', error);
+            showBookingError('CHƯA THỂ BỎ GHẾ', 'Không thể bỏ ghế này. Vui lòng thử lại.');
+        } finally {
+            seatSelectionPending.delete(showSeatId);
+            updateSeatSelectionControls();
+        }
+    }
+
+    // ======== Update sidebar summary ========
+    function updateSidebar() {
+        var $list = $('#selected-list');
+        var $totalPrice = $('#total-price');
+        var $seatCount = $('#seat-count');
+        if (selectedSeats.length === 0) {
+            $list.html('<p class="empty-seat-message">Chưa chọn ghế nào - Vui lòng chọn ghế trên sơ đồ</p>');
+            $totalPrice.text('0 đ');
+            $seatCount.text('0');
+            updateSeatSelectionControls();
+            return;
+        }
+
+        var total = 0;
+        $list.empty();
+
+        $.each(selectedSeats, function (i, seat) {
+            const $item = $('<div class="ticket-item"></div>');
+            $('<span class="ticket-item__dot"></span>').css('background-color', seat.color).appendTo($item);
+            $('<strong class="ticket-item__name"></strong>').text(seat.name).appendTo($item);
+            $('<span class="ticket-item__type"></span>').text(seat.type).appendTo($item);
+            $('<strong class="ticket-item__price"></strong>').text(seat.price.toLocaleString('vi-VN') + ' đ').appendTo($item);
+            $('<button class="close" type="button" aria-label="Bỏ ghế"></button>')
+                .text('×').attr('data-seat-id', seat.id).appendTo($item);
+            $list.append($item);
+            total += seat.price;
+        });
+
+        $totalPrice.text(total.toLocaleString('vi-VN') + ' đ');
+        $seatCount.text(selectedSeats.length);
+        updateSeatSelectionControls();
+    }
+
+    // ======== Event delegation for close buttons in sidebar ========
+    function bindCloseButtons() {
+        $('#selected-list').on('click', '.close', function () {
+            var seatId = $(this).attr('data-seat-id');
+            removeSeat(seatId);
+        });
+    }
+
+    // ======== Step navigation ========
+    function bindStepButtons() {
+        $('#btnStepBack').on('click', function () {
+            if (seatSelectionPending.size > 0) {
+                return;
+            }
+            if (typeof loadStep === 'function') loadStep(1);
+        });
+        $('#btnStepNext').on('click', function () {
+            if (selectedSeats.length === 0 || seatSelectionPending.size > 0) {
+                return;
+            }
+            if (typeof loadStep === 'function') loadStep(3);
+        });
+    }
+</script>

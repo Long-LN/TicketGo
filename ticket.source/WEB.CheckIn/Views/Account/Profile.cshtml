@@ -1,0 +1,45 @@
+@using WEB.CheckIn.Models
+@model GateWebAccountDto
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+    ViewData["BodyClass"] = "home-design-body profile-design-body";
+    ViewData["GreetingName"] = Model.FullName;
+}
+
+<div class="profile-page">
+    <h1 class="home-heading">Thông tin <em>tài khoản</em></h1>
+
+    <div class="profile-content">
+        <dl class="profile-card">
+            <div class="profile-row">
+                <dt><img src="~/images/profile/account.svg" alt="" width="16" height="16" />Tài khoản</dt>
+                <dd>@Model.Username</dd>
+            </div>
+            <div class="profile-row">
+                <dt><img src="~/images/profile/full-name.svg" alt="" width="16" height="16" />Họ và tên</dt>
+                <dd>@Model.FullName</dd>
+            </div>
+            <div class="profile-row">
+                <dt><img src="~/images/profile/email.svg" alt="" width="16" height="16" />Email</dt>
+                <dd>@Model.Email</dd>
+            </div>
+        </dl>
+
+        <form class="profile-logout" asp-action="Logout" asp-controller="Account" method="post">
+            <button type="submit">Đăng xuất</button>
+        </form>
+    </div>
+</div>
+
+@section Header {
+    @await Html.PartialAsync("_DesignHeader")
+}
+
+@section BottomNav {
+    @await Html.PartialAsync("_DesignBottomNav")
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/views/home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/views/profile.css" asp-append-version="true" />
+}

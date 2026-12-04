@@ -1,0 +1,330 @@
+@using Lib.Utils
+@using CMS.Helpers
+@model CMS.Models.ManageUserFormViewModel  
+@{ 
+    ViewData["Title"] = "Tạo tài khoản"; 
+} 
+<style>
+    .create-credential-field[readonly] {
+        background-color: var(--cms-card) !important;
+        opacity: 1;
+        cursor: text;
+    }
+</style>
+<div class="container-fluid"> 
+    <div class="card card-outline card-primary"> 
+        <div class="card-header"><h3 class="card-title">Thông tin cá nhân</h3></div> 
+        <div class="card-body"> 
+            <form id="frmCreateUser" autocomplete="off" novalidate> 
+                <div class="position-absolute" style="left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true"> 
+                    <input type="text" tabindex="-1" autocomplete="username" /> 
+                    <input type="password" tabindex="-1" autocomplete="current-password" /> 
+                </div> 
+                <div class="row"> 
+                    <div class="col-md-6"> 
+                        <div class="form-group">
+                            <label>Họ và tên <span class="text-danger">*</span></label>
+                            <input id="CreateFullname" class="form-control" maxlength="50" placeholder="Nhập họ và tên" />
+                            <span id="CreateFullnameError" class="text-danger small d-none"></span>
+                        </div> 
+                        <div class="form-group">
+                            <label>Email <span class="text-danger">*</span></label>
+                            <input id="CreateEmail" name="CreateEmail" class="form-control create-credential-field" maxlength="100" placeholder="Nhập email" autocomplete="off" readonly="readonly" data-lpignore="true" />
+                            <span id="CreateEmailError" class="text-danger small d-none"></span>
+                        </div> 
+                        <div class="form-group">
+                            <label>Số điện thoại <span class="text-danger">*</span></label>
+                            <input id="CreatePhone" class="form-control" maxlength="10" placeholder="Nhập số điện thoại" inputmode="numeric" />
+                            <span id="CreatePhoneError" class="text-danger small d-none"></span>
+                        </div> 
+                    </div> 
+                    <div class="col-md-6"> 
+                        <div class="form-group"><label>Giới tính</label> 
+                            <div class="d-flex pt-2"> 
+                                <div class="mr-3"><input type="radio" name="Gender" value="0" /> Nữ</div> 
+                                <div class="mr-3"><input type="radio" name="Gender" value="1" checked /> Nam</div> 
+                                <div><input type="radio" name="Gender" value="2" /> Khác</div> 
+                            </div> 
+                        </div> 
+                        <div class="form-group"><label>Ngày sinh</label> 
+                            <div class="input-group date" id="dobPicker" data-target-input="nearest"> 
+                                <input id="CreateDoB" type="text" class="form-control datetimepicker-input" data-target="#dobPicker" placeholder="Chọn ngày sinh" autocomplete="off" /> 
+                                <div class="input-group-append" data-target="#dobPicker" data-toggle="datetimepicker"><div class="input-group-text"><i class="fa fa-calendar"></i></div></div> 
+                            </div> 
+                            <span id="CreateDoBError" class="text-danger small d-none"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Giới hạn mua vé / 1 lần</label>
+                            <input id="CreateMaxTicket" type="number" class="form-control" min="1" max="9999" placeholder="Để trống = không giới hạn" />
+                            <small class="form-text text-muted font-italic">Số vé tối đa khách có thể mua trong 1 lần đặt</small>
+                        </div>
+                    </div> 
+                </div> 
+                <div class="row"> 
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Mật khẩu <span class="text-danger">*</span></label>
+                            <input id="CreatePassword" name="CreatePassword" type="password" class="form-control create-credential-field" minlength="6" placeholder="Nhập mật khẩu" autocomplete="new-password" readonly="readonly" data-lpignore="true" />
+                            <small class="form-text text-muted font-italic">Tối thiểu 6 ký tự</small>
+                            <span id="CreatePasswordError" class="text-danger small d-none"></span>
+                        </div>
+                    </div> 
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                            <input id="CreateConfirmPassword" name="CreateConfirmPassword" type="password" class="form-control create-credential-field" minlength="6" placeholder="Nhập lại mật khẩu" autocomplete="new-password" readonly="readonly" data-lpignore="true" />
+                            <span id="CreateConfirmPasswordError" class="text-danger small d-none"></span>
+                        </div>
+                    </div> 
+                </div> 
+                <div class="text-center mt-3"> 
+                    <button type="button" class="btn btn-info mr-2" onclick="saveCreateUser()">Lưu lại</button> 
+                    <button type="button" class="btn btn-success mr-2" onclick="resetCreateUser()">Làm mới</button> 
+                    <a class="btn btn-outline-secondary" href="@(Url.Root())User/UserManager">Quay lại</a> 
+                </div> 
+            </form> 
+        </div> 
+    </div> 
+</div>
+@section Scripts { 
+    <script> 
+        $(document).ready(function(){ 
+            $('#dobPicker').datetimepicker({ format: 'DD/MM/YYYY', maxDate: moment() }); 
+            bindManualEntry('#CreateEmail, #CreatePassword, #CreateConfirmPassword'); 
+            bindCreateUserValidation();
+            clearCredentialInputs(); 
+            window.setTimeout(clearCredentialInputs, 100); 
+        }); 
+
+        function bindManualEntry(selector){ 
+            $(selector).on('focus click', function(){ 
+                $(this).prop('readonly', false); 
+            }); 
+        } 
+
+        function normalizeValue(selector){ 
+            return ($(selector).val() || '').trim(); 
+        } 
+
+        function bindCreateUserValidation() {
+            $('#CreateFullname, #CreateEmail, #CreatePhone, #CreateDoB, #CreatePassword, #CreateConfirmPassword').on('input change blur', function () {
+                clearCreateUserFieldError(this.id);
+            });
+        }
+
+        function showCreateUserFieldError(fieldId, message) {
+            $('#' + fieldId).addClass('is-invalid');
+            $('#' + fieldId + 'Error').text(message).removeClass('d-none');
+        }
+
+        function clearCreateUserFieldError(fieldId) {
+            $('#' + fieldId).removeClass('is-invalid');
+            $('#' + fieldId + 'Error').addClass('d-none').text('');
+        }
+
+        function clearCreateUserErrors() {
+            ['CreateFullname', 'CreateEmail', 'CreatePhone', 'CreateDoB', 'CreatePassword', 'CreateConfirmPassword'].forEach(clearCreateUserFieldError);
+        }
+
+        function parseCreateDob(value) {
+            if (!value) {
+                return null;
+            }
+
+            var parts = value.split('/');
+            if (parts.length !== 3) {
+                return null;
+            }
+
+            var day = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10) - 1;
+            var year = parseInt(parts[2], 10);
+            var parsed = new Date(year, month, day);
+
+            if (parsed.getFullYear() !== year || parsed.getMonth() !== month || parsed.getDate() !== day) {
+                return null;
+            }
+
+            return parsed;
+        }
+
+        function isValidCreateEmail(value) {
+            if (!value || value.indexOf(' ') >= 0) {
+                return false;
+            }
+
+            var atChar = String.fromCharCode(64);
+            var parts = value.split(atChar);
+            if (parts.length !== 2 || !parts[0] || !parts[1]) {
+                return false;
+            }
+
+            return parts[1].indexOf('.') > 0 && !parts[1].endsWith('.');
+        }
+
+        function clearCredentialInputs(){ 
+            $('#CreateEmail, #CreatePassword, #CreateConfirmPassword').val(''); 
+        } 
+
+        function validateCreateUser(request){ 
+            clearCreateUserErrors();
+            var isValid = true;
+
+            if (!request.Fullname) {
+                showCreateUserFieldError('CreateFullname', 'Vui lòng nhập họ và tên.');
+                isValid = false;
+            }
+
+            if (!request.Email) {
+                showCreateUserFieldError('CreateEmail', 'Vui lòng nhập email.');
+                isValid = false;
+            } else if (!isValidCreateEmail(request.Email)) {
+                showCreateUserFieldError('CreateEmail', 'Email không đúng định dạng.');
+                isValid = false;
+            }
+
+            if (!request.Phone) {
+                showCreateUserFieldError('CreatePhone', 'Vui lòng nhập số điện thoại.');
+                isValid = false;
+            } else if (!/^\d{10}$/.test(request.Phone)) {
+                showCreateUserFieldError('CreatePhone', 'Số điện thoại không đúng định dạng (10 chữ số).');
+                isValid = false;
+            }
+
+            if (!request.Password) {
+                showCreateUserFieldError('CreatePassword', 'Vui lòng nhập mật khẩu.');
+                isValid = false;
+            } else if (request.Password.length < 6) {
+                showCreateUserFieldError('CreatePassword', 'Mật khẩu tối thiểu 6 ký tự.');
+                isValid = false;
+            }
+
+            if (!request.ConfirmPassword) {
+                showCreateUserFieldError('CreateConfirmPassword', 'Vui lòng nhập lại mật khẩu.');
+                isValid = false;
+            } else if (request.Password !== request.ConfirmPassword) {
+                showCreateUserFieldError('CreateConfirmPassword', 'Mật khẩu nhập lại không khớp.');
+                isValid = false;
+            }
+
+            if (request.DoB) {
+                var parsedDob = parseCreateDob(request.DoB);
+                if (!parsedDob) {
+                    showCreateUserFieldError('CreateDoB', 'Ngày sinh không hợp lệ. Định dạng dd/MM/yyyy.');
+                    isValid = false;
+                } else {
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    if (parsedDob > today) {
+                        showCreateUserFieldError('CreateDoB', 'Ngày sinh không được lớn hơn ngày hiện tại.');
+                        isValid = false;
+                    }
+                }
+            }
+
+            return isValid; 
+        }
+
+        function applyCreateUserServerError(message) {
+            if (!message) {
+                return false;
+            }
+
+            var normalized = message.toLowerCase();
+
+            if (normalized.indexOf('họ và tên') >= 0) {
+                showCreateUserFieldError('CreateFullname', message);
+                return true;
+            }
+
+            if (normalized.indexOf('email') >= 0) {
+                showCreateUserFieldError('CreateEmail', message);
+                return true;
+            }
+
+            if (normalized.indexOf('số điện thoại') >= 0 || normalized.indexOf('so dien thoai') >= 0) {
+                showCreateUserFieldError('CreatePhone', message);
+                return true;
+            }
+
+            if (normalized.indexOf('ngày sinh') >= 0 || normalized.indexOf('ngay sinh') >= 0) {
+                showCreateUserFieldError('CreateDoB', message);
+                return true;
+            }
+
+            if (normalized.indexOf('mật khẩu') >= 0 || normalized.indexOf('mat khau') >= 0) {
+                showCreateUserFieldError('CreatePassword', message);
+                return true;
+            }
+
+            return false;
+        } 
+
+        function getAjaxErrorMessage(xhr, fallbackMessage){ 
+            if (xhr && xhr.responseJSON) { 
+                return xhr.responseJSON.Description || xhr.responseJSON.message || fallbackMessage; 
+            } 
+
+            if (xhr && xhr.responseText) { 
+                try { 
+                    var response = JSON.parse(xhr.responseText); 
+                    return response.Description || response.message || fallbackMessage; 
+                } catch (error) { 
+                } 
+            } 
+
+            return fallbackMessage; 
+        } 
+
+        function resetCreateUser(){ 
+            $('#frmCreateUser')[0].reset(); 
+            $('#CreateDoB').val(''); 
+            clearCreateUserErrors();
+            clearCredentialInputs(); 
+            $('#CreateEmail, #CreatePassword, #CreateConfirmPassword').prop('readonly', true); 
+        } 
+
+        function saveCreateUser(){ 
+            var req = { 
+                Fullname: normalizeValue('#CreateFullname'), 
+                Email: normalizeValue('#CreateEmail'), 
+                Phone: normalizeValue('#CreatePhone'), 
+                DoB: normalizeValue('#CreateDoB'), 
+                Gender: $('input[name="Gender"]:checked').val(),
+                MaxTicketPerOrder: $('#CreateMaxTicket').val() ? parseInt($('#CreateMaxTicket').val(), 10) : null,
+                Password: normalizeValue('#CreatePassword'), 
+                ConfirmPassword: normalizeValue('#CreateConfirmPassword') 
+            }; 
+
+            if (!validateCreateUser(req)) { 
+                return; 
+            } 
+
+            $.ajax({ 
+                type: 'POST', 
+                url: UrlRoot + 'User/UserManager_Insert', 
+                data: req 
+            }).done(function(res){ 
+                if(res && res.ResponseCode >= 0){ 
+                    Swal.fire('Thành công','Tạo tài khoản thành công','success').then(function(){ window.location.href = UrlRoot + 'User/UserManager'; }); 
+                    return; 
+                } 
+
+                if (applyCreateUserServerError(res ? res.Description : '')) {
+                    return;
+                }
+                Swal.fire('Lỗi', res ? res.Description : 'Không thể tạo tài khoản', 'error'); 
+            }).fail(function(xhr){ 
+                var errorMessage = getAjaxErrorMessage(xhr, 'Không thể tạo tài khoản. Vui lòng thử lại.');
+                if (applyCreateUserServerError(errorMessage)) {
+                    return;
+                }
+                Swal.fire('Lỗi', errorMessage, 'error'); 
+            }); 
+        } 
+    </script> 
+} 
+
+
+
+

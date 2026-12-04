@@ -1,0 +1,11 @@
+@model DataAccess.Ticket.DTO.GateWebScheduleDto
+@{
+    var dateLabel = Model.StartTime?.Date == DateTime.Today ? "Hôm nay" : Model.StartTime?.ToString("dd/MM/yyyy");
+}
+
+<div class="home-show-date">
+    <span>@dateLabel</span>
+    <strong>@Model.StartTime?.ToString("HH:mm")</strong>
+</div>
+@await Html.PartialAsync("_HomeShowInfo", Model)
+<img class="home-show-arrow" src="~/images/home/arrow-next.svg" alt="" width="24" height="24" />

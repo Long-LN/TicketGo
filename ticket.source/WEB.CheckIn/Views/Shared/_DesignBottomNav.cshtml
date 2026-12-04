@@ -1,0 +1,27 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHistory = action == "History" || action == "HistoryDetail";
+    var isHome = action == "Index";
+    var isProfile = action == "Profile";
+}
+<nav class="home-bottom-nav" aria-label="Điều hướng chính">
+    @if (isHome || isHistory || isProfile)
+    {
+        <img class="home-nav-corner home-nav-corner-left" src="~/images/home/corner.png" alt="" aria-hidden="true" />
+        <img class="home-nav-corner home-nav-corner-right" src="~/images/home/corner.png" alt="" aria-hidden="true" />
+    }
+    <img class="home-nav-background" src="@Url.Content(isProfile ? "~/images/profile/nav-background.svg" : isHistory ? "~/images/history/nav-background.svg" : "~/images/home/nav-background.svg")" alt="" aria-hidden="true" />
+    <div class="home-nav-items">
+        <a href="@Url.Action("History", "Home")" aria-current="@(isHistory ? "page" : null)">
+            <img src="@Url.Content(isHistory ? "~/images/history/nav-history-active.svg" : "~/images/home/nav-history.svg")" alt="" width="24" height="24" />
+            <span>Lịch sử check-in</span>
+        </a>
+        <a href="@Url.Action("Profile", "Account")" aria-current="@(isProfile ? "page" : null)">
+            <img src="@Url.Content(isProfile ? "~/images/profile/nav-account-active.svg" : "~/images/home/nav-account.svg")" alt="" width="24" height="24" />
+            <span>Tài khoản</span>
+        </a>
+    </div>
+    <a class="home-nav-current" href="@Url.Action("Index", "Home")" aria-label="Trang chủ" aria-current="@(isHome ? "page" : null)">
+        <img src="@Url.Content(isProfile ? "~/images/profile/nav-home.svg" : isHistory ? "~/images/history/nav-home.svg" : "~/images/home/nav-home.svg")" alt="" width="74" height="74" />
+    </a>
+</nav>

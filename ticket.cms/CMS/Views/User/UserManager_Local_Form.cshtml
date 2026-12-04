@@ -1,0 +1,27 @@
+@model CMS.Models.ManageUserFormViewModel
+@{
+    var creating = Model.UserId == 0;
+    ViewData["Title"] = creating ? "Thêm khách hàng" : "Sửa khách hàng";
+}
+<div class="card">
+    <div class="card-header"><h3 class="card-title">@ViewData["Title"]</h3></div>
+    <div class="card-body">
+        <form id="customerForm" data-action="@(creating ? "UserManager_Insert" : "UserManager_SaveUpdate")">
+            <input type="hidden" name="UserId" value="@Model.UserId" />
+            <div class="row">
+                <div class="form-group col-md-6"><label for="Fullname">Họ tên *</label><input id="Fullname" name="Fullname" class="form-control" value="@Model.Fullname" required maxlength="50" /></div>
+                <div class="form-group col-md-6"><label for="Email">Email *</label><input id="Email" name="Email" class="form-control" type="email" value="@Model.Email" required maxlength="100" autocomplete="off" /></div>
+                <div class="form-group col-md-6"><label for="Phone">Số điện thoại *</label><input id="Phone" name="Phone" class="form-control" value="@Model.Phone" required maxlength="14" placeholder="0912345678 hoặc +84912345678" /></div>
+                <div class="form-group col-md-6"><label for="DoB">Ngày sinh</label><input id="DoB" name="DoB" class="form-control" value="@Model.DoB" placeholder="dd/MM/yyyy" /></div>
+                <div class="form-group col-md-6"><label for="Gender">Giới tính</label><select id="Gender" name="Gender" class="form-control"><option value="">Chưa cung cấp</option><option value="0" selected="@(Model.Gender == 0)">Nữ</option><option value="1" selected="@(Model.Gender == 1)">Nam</option><option value="2" selected="@(Model.Gender == 2)">Khác</option></select></div>
+                <div class="form-group col-md-6"><label for="MaxTicketPerOrder">Số vé tối đa mỗi đơn *</label><input id="MaxTicketPerOrder" name="MaxTicketPerOrder" type="number" min="1" max="2147483647" step="1" value="@Model.MaxTicketPerOrder" class="form-control" required /></div>
+                <div class="form-group col-md-6"><label for="Password">@(creating ? "Mật khẩu *" : "Mật khẩu mới (để trống để giữ nguyên)")</label><input id="Password" name="Password" type="password" minlength="6" maxlength="128" autocomplete="new-password" class="form-control" required="@creating" /></div>
+                <div class="form-group col-md-6"><label for="ConfirmPassword">Nhập lại mật khẩu</label><input id="ConfirmPassword" name="ConfirmPassword" type="password" autocomplete="new-password" maxlength="128" class="form-control" required="@creating" /></div>
+            </div>
+            <div id="customerError" class="alert alert-danger" role="alert" hidden></div>
+            <button id="customerSave" type="submit" class="btn btn-primary">Lưu</button>
+            <a class="btn btn-secondary" href="@Url.Action("UserManager")">Quay lại</a>
+        </form>
+    </div>
+</div>
+@section Scripts { <script src="~/js/customer-operations.js" asp-append-version="true"></script> }

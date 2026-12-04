@@ -1,0 +1,182 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Soát vé - TicketGO</title>
+    <link rel="icon" type="image/png" href="~/local-gate/ui/ticketgo-mark.png" asp-append-version="true" />
+    <link rel="stylesheet" href="~/local-gate/ui/gate.css" asp-append-version="true" />
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="gate-icons" aria-hidden="true">
+    <symbol id="gate-i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></symbol>
+    <symbol id="gate-i-history" viewBox="0 0 24 24"><path d="M4 8a9 9 0 1 1-1 6M3 4v5h5m4-3v6l4 2" /></symbol>
+    <symbol id="gate-i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9" r="3" /><path d="M6 18a6 6 0 0 1 12 0" /></symbol>
+    <symbol id="gate-i-login-user" viewBox="0 0 24 24"><circle cx="12" cy="6" r="5" /><path d="M3 20a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></symbol>
+    <symbol id="gate-i-lock" viewBox="0 0 24 24"><path d="M7 9V6a5 5 0 0 1 10 0v3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2Zm3 0h4V6a2 2 0 0 0-4 0Z" /></symbol>
+    <symbol id="gate-i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></symbol>
+    <symbol id="gate-i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+    <symbol id="gate-i-place" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2" /></symbol>
+    <symbol id="gate-i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
+    <symbol id="gate-i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4m8-4v4M4 10h16m-12 5h3m2 0h3" /></symbol>
+    <symbol id="gate-i-camera" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /><circle cx="12" cy="13" r="3.5" /></symbol>
+    <symbol id="gate-i-flash" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6z" /></symbol>
+    <symbol id="gate-i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" /></symbol>
+    <symbol id="gate-i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+    <symbol id="gate-i-seat" viewBox="0 0 24 24"><path d="M6 12V8a6 6 0 0 1 12 0v4M4 18v3m16-3v3M4 18h16a1 1 0 0 0 1-1v-5a2 2 0 0 0-4 0v3H7v-3a2 2 0 0 0-4 0v5a1 1 0 0 0 1 1Z" /></symbol>
+</svg>
+<main id="localStaffGate" class="gate-shell">
+    @Html.AntiForgeryToken()
+    <p id="gateMessage" class="gate-message" role="status" aria-live="polite"></p>
+    <section id="gateSignIn" class="gate-sign-in" aria-labelledby="gateLoginTitle">
+        <header>
+            <img class="gate-login-logo" src="~/local-gate/ui/ticketgo-logo.png" asp-append-version="true" alt="TicketGO" width="224" height="40" />
+            <h1 id="gateLoginTitle">Đăng nhập</h1>
+        </header>
+        <div class="gate-sign-in-body">
+            <p class="gate-sign-in-prompt">Vui lòng đăng nhập để tiếp tục</p>
+            <p id="gateLoginMessage" role="status" aria-live="polite"></p>
+            <form id="gateLogin" method="post">
+                <div class="gate-login-field">
+                    <input type="text" name="username" aria-label="Tài khoản nhân viên" placeholder="Tài khoản" autocomplete="username" required maxlength="100" />
+                    <span aria-hidden="true"><svg><use href="#gate-i-login-user" /></svg></span>
+                </div>
+                <div class="gate-login-field">
+                    <input type="password" name="password" aria-label="Mật khẩu" placeholder="Mật khẩu" autocomplete="current-password" required maxlength="200" />
+                    <span aria-hidden="true"><svg><use href="#gate-i-lock" /></svg></span>
+                </div>
+                <button class="gate-primary" type="submit">Đăng nhập</button>
+            </form>
+        </div>
+    </section>
+
+    <div id="gateWorkspace" hidden>
+        <div class="gate-brand"><img src="~/local-gate/ui/ticketgo-logo.png" asp-append-version="true" alt="TicketGO" width="224" height="40" /></div>
+        <header class="gate-header" id="gateHeader">
+            <span class="gate-avatar" aria-hidden="true" id="gateAvatar"></span>
+            <p>Xin chào <strong id="gateUsername"></strong></p>
+            <button class="gate-icon-button" id="gateSearchToggle" type="button" aria-label="Tìm suất diễn" aria-controls="gateScheduleSearch" aria-expanded="false">
+                <svg aria-hidden="true"><use href="#gate-i-search" /></svg>
+            </button>
+        </header>
+
+        <form id="gateScheduleSearch" class="gate-search gate-schedule-search" role="search" hidden>
+            <svg aria-hidden="true"><use href="#gate-i-search" /></svg>
+            <input id="gateScheduleKeyword" aria-label="Tìm suất theo chương trình hoặc địa điểm" type="search" maxlength="100" placeholder="Tìm suất diễn..." autocomplete="off" />
+        </form>
+        <select id="gateSchedule" hidden aria-label="Suất đang chọn"><option value="">Chọn suất</option></select>
+
+        <section class="gate-view" data-gate-panel="home" aria-labelledby="gateHomeTitle">
+            <h1 id="gateHomeTitle" class="gate-title">Suất diễn <em>hôm nay</em></h1>
+            <div id="gateScheduleCards" class="gate-cards"></div>
+        </section>
+
+        <section class="gate-view gate-scan" data-gate-panel="scan" aria-labelledby="gateScanTitle" hidden>
+            <header class="gate-scan-context gate-panel">
+                <button type="button" class="gate-icon-button gate-back" data-gate-view="home" aria-label="Quay lại danh sách suất"><svg aria-hidden="true"><use href="#gate-i-next" /></svg></button>
+                <div>
+                    <h1 id="gateScanTitle"></h1>
+                    <p id="gateScanVenue"></p>
+                    <p id="gateScanTime"></p>
+                </div>
+            </header>
+            <div class="gate-camera-frame" id="gateCameraFrame">
+                <video id="gateVideo" playsinline muted aria-label="Hình ảnh từ camera quét mã QR" hidden></video>
+                <canvas id="gateCanvas" hidden></canvas>
+                <div class="gate-scan-target" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <p class="gate-scan-instruction">Đưa mã QR vé vào khung quét</p>
+                <div class="gate-camera-actions">
+                    <button class="gate-gold" type="button" id="gateCamera"><svg aria-hidden="true"><use href="#gate-i-camera" /></svg> Mở camera</button>
+                    <button class="gate-icon-button" type="button" id="gateTorch" aria-label="Bật đèn flash" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#gate-i-flash" /></svg></button>
+                    <button class="gate-camera-stop" type="button" id="gateCameraStop" hidden>Tắt camera</button>
+                </div>
+            </div>
+            <form id="gateScanForm" class="gate-form gate-manual" method="post">
+                <label for="gateQRCode">Nhập mã QR thủ công</label>
+                <div>
+                    <input id="gateQRCode" placeholder="Mã QR trên vé" autocomplete="off" spellcheck="false" required maxlength="50" />
+                    <button class="gate-primary" type="submit" id="gateValidate">Kiểm tra vé</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="gate-view" data-gate-panel="history" aria-labelledby="gateHistorySchedulesTitle" hidden>
+            <h1 id="gateHistorySchedulesTitle" class="gate-title">Suất diễn <em>đã kết thúc</em></h1>
+            <div id="gateHistoryCards" class="gate-cards"></div>
+        </section>
+
+        <section class="gate-view gate-history-view" data-gate-panel="history-detail" aria-labelledby="gateHistoryTitle" hidden>
+            <header class="gate-view-header">
+                <button type="button" class="gate-icon-button gate-back" data-gate-view="history" aria-label="Quay lại lịch sử các suất"><svg aria-hidden="true"><use href="#gate-i-next" /></svg></button>
+                <h1 id="gateHistoryTitle">Lịch sử check-in</h1>
+            </header>
+            <div id="gateHistorySchedule" class="gate-cards"></div>
+            <div id="gateStats" class="gate-stats" aria-live="polite"></div>
+            <div class="gate-history-results">
+                <form id="gateHistorySearch" class="gate-search" role="search">
+                    <svg aria-hidden="true"><use href="#gate-i-search" /></svg>
+                    <input id="gateHistoryKeyword" aria-label="Tìm mã vé, ghế hoặc nhân viên" placeholder="Tìm mã vé, ghế hoặc nhân viên..." type="search" maxlength="100" />
+                    <button class="gate-primary" type="submit">Tìm</button>
+                </form>
+                <h2>Danh sách vé đã check-in</h2>
+                <div id="gateHistory" aria-live="polite"></div>
+                <p id="gatePageInfo" role="status" aria-live="polite"></p>
+                <div class="gate-pagination">
+                    <button type="button" id="gatePrevious" disabled>Trang trước</button>
+                    <button type="button" id="gateNext" disabled>Trang sau</button>
+                    <button type="button" id="gatePrint" disabled>In / lưu PDF trang lịch sử</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="gate-view" data-gate-panel="profile" aria-labelledby="gateProfileTitle" hidden>
+            <h1 id="gateProfileTitle" class="gate-title">Thông tin <em>tài khoản</em></h1>
+            <dl id="gateProfile" class="gate-panel gate-profile"></dl>
+            <button type="button" class="gate-primary gate-logout" id="gateLogout">Đăng xuất</button>
+        </section>
+
+        <nav class="gate-nav" aria-label="Điều hướng check-in">
+            <button type="button" data-gate-view="history"><svg aria-hidden="true"><use href="#gate-i-history" /></svg><span>Lịch sử check-in</span></button>
+            <button type="button" class="gate-nav-home" data-gate-view="home" aria-label="Trang chủ" aria-current="page"><svg aria-hidden="true"><use href="#gate-i-home" /></svg></button>
+            <button type="button" data-gate-view="profile"><svg aria-hidden="true"><use href="#gate-i-user" /></svg><span>Tài khoản</span></button>
+        </nav>
+
+        <dialog id="gatePreview" class="gate-dialog" aria-labelledby="gatePreviewTitle" hidden>
+            <span class="gate-result-icon gate-result-ready" aria-hidden="true"><svg><use href="#gate-i-check" /></svg></span>
+            <h2 id="gatePreviewTitle">Vé hợp lệ</h2>
+            <div class="gate-seat">
+                <svg aria-hidden="true"><use href="#gate-i-seat" /></svg>
+                <div>Vị trí ghế <strong id="gatePreviewSeat"></strong></div>
+            </div>
+            <p id="gateTicketInfo"></p>
+            <p id="gateConfirmMessage" role="status"></p>
+            <button type="button" class="gate-primary" id="gateConfirm">Xác nhận check-in</button>
+            <button type="button" class="gate-dialog-secondary" id="gatePreviewClose">Quay lại</button>
+        </dialog>
+
+        <dialog id="gateResultDialog" class="gate-dialog" aria-labelledby="gateResultTitle">
+            <span class="gate-result-icon" aria-hidden="true"><svg><use id="gateResultIcon" href="#gate-i-check" /></svg></span>
+            <h2 id="gateResultTitle"></h2>
+            <p id="gateResultDescription"></p>
+            <div id="gateResultSeat" class="gate-seat" hidden>
+                <svg aria-hidden="true"><use href="#gate-i-seat" /></svg>
+                <div>Vị trí ghế <strong id="gateResultSeatName"></strong></div>
+            </div>
+            <button type="button" class="gate-primary" id="gateResultContinue"></button>
+        </dialog>
+
+        <dialog id="gateEventDialog" class="gate-dialog" aria-labelledby="gateEventTitle">
+            <h2 id="gateEventTitle">Chi tiết check-in</h2>
+            <dl id="gateEventInfo" class="gate-profile"></dl>
+            <button type="button" class="gate-primary" id="gateEventPrint">In / lưu PDF chi tiết</button>
+            <button type="button" class="gate-dialog-secondary" id="gateEventClose">Đóng</button>
+        </dialog>
+    </div>
+</main>
+<script src="~/lib/jsqr/jsQR.js"></script>
+<script src="~/js/local-gate.js" asp-append-version="true"></script>
+</body>
+</html>

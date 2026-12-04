@@ -1,0 +1,1760 @@
+@using APIClient.Ticket.Admin.IAPIClient
+@using CMS.Models
+@using CMS.Helpers
+@using Model.Admin.Enums
+@using System.Globalization
+@using static APIClient.Ticket.Admin.Models.RequestData.ClientRequest.TicketAPIsAdmin
+@inject IShowClient showClient
+@inject ISystemManageClient systemManageClient
+@inject Microsoft.Extensions.Configuration.IConfiguration configuration
+@model SaveScheduleModel
+@{
+    var listShow = await showClient.GetListShowAvailable();
+    var readOnlyMode = (bool)ViewBag.Readonly;
+    var disabledMode = (bool)ViewBag.Readonly;
+    var editMode = !(bool)ViewBag.Readonly;
+    var localOperations = configuration.GetValue<bool>("Ticket:Local:Enabled");
+    var canConfigure = !localOperations || (Model.CanConfigure && (Model.ScheduleId == 0 ? IdentityHelper.Permission.IsInsert : IdentityHelper.Permission.IsUpdate));
+    var canManageSeats = !localOperations || (Model.CanManageSeats && IdentityHelper.Permission.IsUpdate);
+    var hallResultUsed = await systemManageClient.HallManage_GetList(new HallManageGetList()
+    {
+        Keyword = "",
+        PageIndex = 1,
+        PageSize = int.MaxValue,
+        Status = "DANG_SD"
+    });
+    var hallResultNotUsed = await systemManageClient.HallManage_GetList(new HallManageGetList()
+    {
+        Keyword = "",
+        PageIndex = 1,
+        PageSize = int.MaxValue,
+        Status = "CHUA_SD"
+    });
+    var listHall = hallResultUsed.HallManages.Concat(hallResultNotUsed.HallManages).ToList() ?? new();
+}
+@if (localOperations)
+{
+    <script type="application/json" id="schedulePersistedConfiguration">@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(new {
+        Model.HallId, Model.StartDate, Model.StartTime, Model.EndTime, Model.Duration,
+        Model.OpenSaleTime, Model.CloseSaleTime, Model.CheckInTime, Model.CheckInEndTime
+    }, new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml, DateFormatString = "yyyy-MM-dd'T'HH:mm:ss" }))</script>
+}
+
+
+<div class="modal-header border-0 pb-0">
+    <h5 class="modal-title font-weight-bold">
+        <strong id="modalTitle">Tạo lịch diễn</strong>
+    </h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="modal-body p-4">
+
+    <!-- BS-STEPPER COMPONENT -->
+    <div class="bs-stepper">
+        <div class="bs-stepper-header d-flex justify-content-center border-0 mb-4" role="tablist">
+            <!-- Step 1 -->
+            <div class="step" data-target="#step-1">
+                <button type="button" class="step-trigger" role="tab" aria-controls="step-1" id="step-1-trigger">
+                    <span class="bs-stepper-circle">1</span>
+                    <span class="bs-stepper-label">Nhập thông tin lịch diễn</span>
+                </button>
+            </div>
+            <div class="bs-stepper-line"></div>
+            <!-- Step 2 -->
+            <div class="step" data-target="#step-2">
+                <button type="button" class="step-trigger" role="tab" aria-controls="step-2" id="step-2-trigger">
+                    <span class="bs-stepper-circle">2</span>
+                    <span class="bs-stepper-label">Thiết lập giá</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="bs-stepper-content p-0">
+            <!-- STEP 1 CONTENT -->
+            <form id="scheduleForm1">
+                <input class="schedule-id-inp" type="hidden" asp-for="ScheduleId" />
+                <input type="hidden" asp-for="StatusCode" id="scheduleStatusCode" />
+                <div id="step-1" class="content" role="tabpanel" aria-labelledby="step-1-trigger">
+                    <div class="form-section-title">Thông tin chung</div>
+                    <div class="row cms-schedule-fields">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="ShowID" class="form-label"></label>
+                            <select class="form-control" asp-for="ShowID">
+                                @foreach (var show in listShow)
+                                {
+                                <option value="@show.ShowID">@show.ShowName</option>
+                                }
+                            </select>
+
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="StartDate"></label>
+                            <div class="input-group date" id="startDatePicker" data-target-input="nearest" data-toggle="datetimepicker">
+                                <input type="text" class="form-control datetimepicker-input" data-target="#startDatePicker" placeholder="Chọn ngày diễn" asp-for="StartDate">
+                                <div class="input-group-append" data-target="#startDatePicker">
+                                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="StartTime"></label>
+                            <div class="input-group date" id="startTimePicker" data-target-input="nearest" data-toggle="datetimepicker">
+                                <input type="text" class="form-control datetimepicker-input" data-target="#startTimePicker" asp-for="StartTime" placeholder="Chọn giờ bắt đầu (HH:mm)" />
+                                <div class="input-group-append" data-target="#startTimePicker">
+                                    <span class="input-group-text"><i class="far fa-clock"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Duration"></label>
+                            <div class="input-group date">
+                                <input type="number" class="form-control" asp-for="Duration">
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="far fa-clock"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="EndTime"></label>
+                            <div class="input-group date" id="endTimePicker" data-target-input="nearest">
+                                <input type="text" class="form-control datetimepicker-input " data-target="#endTimePicker" asp-for="EndTime" placeholder="Giờ kết thúc (HH:mm)" disabled />
+                                <div class="input-group-append" data-target="#endTimePicker">
+                                    <span class="input-group-text"><i class="far fa-clock"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="HallId"></label>
+                            <select class="form-control" asp-for="HallId">
+                                @foreach (var hall in listHall)
+                                {
+                                <option value="@hall.HallId">@hall.HallName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="OpenSaleTime"></label>
+                            <div class="input-group date" id="OpenSaleTimePicker" data-target-input="nearest" data-toggle="datetimepicker">
+                                <input type="text" class="form-control datetimepicker-input" data-target="#OpenSaleTimePicker" asp-for="OpenSaleTime" />
+                                <div class="input-group-append" data-target="#OpenSaleTimePicker">
+                                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="CloseSaleTime"></label>
+                            <div class="input-group date" id="CloseSaleTimePicker" data-target-input="nearest" data-toggle="datetimepicker">
+                                <input type="text" class="form-control datetimepicker-input" data-target="#CloseSaleTimePicker" asp-for="CloseSaleTime" />
+                                <div class="input-group-append" data-target="#CloseSaleTimePicker">
+                                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="CheckInTime"></label>
+                            <div class="input-group date" id="CheckInTimePicker" data-target-input="nearest" data-toggle="datetimepicker">
+                                <input type="text" class="form-control datetimepicker-input" data-target="#CheckInTimePicker" asp-for="CheckInTime" />
+                                <div class="input-group-append" data-target="#CheckInTimePicker">
+                                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="CheckInEndTime"></label>
+                            <div class="input-group date" id="CheckInEndTimePicker" data-target-input="nearest" data-toggle="datetimepicker">
+                                <input type="text" class="form-control datetimepicker-input" data-target="#CheckInEndTimePicker" asp-for="CheckInEndTime" placeholder="Chọn thời gian kết thúc check-in" />
+                                <div class="input-group-append" data-target="#CheckInEndTimePicker">
+                                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                                </div>
+                            </div>
+                            <span asp-validation-for="CheckInEndTime" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="ResponsibleStaff"></label>
+                            <input type="text" class="form-control" placeholder="Nhập tên nhân sự" asp-for="ResponsibleStaff">
+                        </div>
+                        <div class="col-md-12 form-group">
+                            <label asp-for="Notes"></label>
+                            <textarea class="form-control" rows="3" placeholder="Ghi chú thêm" asp-for="Notes"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        @if (editMode)
+                        {
+                        <button type="submit" id="btnContinue" class="btn btn-primary px-5 mr-2">Tiếp tục</button>
+                        }
+                        else
+                        {
+                        <button type="button" id="btnContinue" class="btn btn-primary px-5 mr-2" onclick="stepper.next();">Tiếp tục</button>
+                        }
+                        <button type="button" class="btn btn-outline-secondary px-5" data-dismiss="modal">Quay
+                            lại</button>
+                    </div>
+                </div>
+            </form>
+
+
+            <!-- STEP 2 CONTENT -->
+            <form id="scheduleForm2">
+                <input class="schedule-id-inp" type="hidden" asp-for="ScheduleId" />
+                <input type="hidden" id="signalRHubUrl" value="@configuration["APIClient:SignalRHubUrl"]" />
+                <div id="step-2" class="content" role="tabpanel" aria-labelledby="step-2-trigger">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-section-title">Thiết lập ghế khóa</div>
+                            <div class="pick-seat-container mb-3">
+                                <div class="seat-map-toolbar">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Seat map mode">
+                                        <button type="button" id="btnSeatSelectMode" class="btn btn-outline-primary" onclick="setSeatToolMode('select')">
+                                            <i class="fas fa-mouse-pointer mr-1"></i>Select
+                                        </button>
+                                        <button type="button" id="btnSeatMoveMode" class="btn btn-outline-primary active" onclick="setSeatToolMode('move')">
+                                            <i class="fas fa-arrows-alt mr-1"></i>Move
+                                        </button>
+                                    </div>
+                                    @if (editMode)
+                                    {
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="lockPickedSeats()">
+                                        <i class="fas fa-lock mr-1"></i>Khóa
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="unlockPickedSeats()">
+                                        <i class="fas fa-lock-open mr-1"></i>Bỏ khóa
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="unlockAllSeats()">Bỏ khóa tất cả</button>
+                                    }
+                                </div>
+                                <div id="map-container">
+                                    <div id="seat-selection-box" class="seat-selection-box"></div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1170" height="990" fill="none" viewBox="0 0 1170 990">
+                                        <g class="svg-pan-zoom_viewport">
+                                            <image id="scheduleSeatBackground" x="0" y="0" width="1170" height="990" preserveAspectRatio="xMidYMid meet" />
+                                            <g id="all-seats">
+                                                @* Ghế sẽ được render bởi jQuery từ API *@
+                                            </g>
+                                        </g>
+                                    </svg>
+                                </div>
+                                <div class="legend" id="legend-container">
+                                    <div class="legend-item"><span class="dot regular"></span> Ghế thường</div>
+                                    <div class="legend-item"><span class="dot vip"></span> Ghế VIP</div>
+                                    <div class="legend-item"><span class="dot reserved"></span> Ghế đã đặt</div>
+                                    <div class="legend-item"><span class="dot blocked"></span> Ghế khóa</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mt-4 pt-2">
+                                <div class="form-group">
+                                    <label>Danh sách ghế khóa</label>
+                                    <div id="blocked-seats-list" class="border rounded p-2 bg-light" style="min-height: 60px; max-height: 250px; overflow-y: auto;">
+                                        <p class="text-muted mb-0 font-italic" style="font-size: 12px;">Nhấn chọn ghế
+                                            trên sơ đồ để khóa</p>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Số lượng ghế khóa</label>
+                                    <input type="text" id="blockedSeatsCount" class="form-control bg-light" asp-for="BlockedSeats" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>Lý do</label>
+                                    <textarea class="form-control" rows="4" asp-for="ReasonBlockSeats" placeholder="Nhập lý do"></textarea>
+                                    @if (localOperations)
+                                    {
+                                        <small class="text-muted">Lý do áp dụng cho ghế khóa mới; ghế đang khóa giữ lý do đã ghi.</small>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="form-section-title">Thiết lập giá</div>
+                    <div class="row">
+                        <div class="col-6" id="price-setting-container">
+                            <!-- Prices are generated dynamically by loadSeatLegend -->
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <!-- Card Container -->
+                            <div class="card shadow-none border">
+                                <!-- Card Header -->
+                                <div class="card-header border-0 pt-4 pb-2">
+                                    <h5 class="card-title text-bold">Lịch sử sửa giá</h5>
+                                </div>
+
+                                <!-- Card Body -->
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead class="bg-light text-muted">
+                                                <tr>
+                                                    <th class="border-top-0 px-4 py-3 text-center" style="width: 80px;">
+                                                        STT</th>
+                                                    <th class="border-top-0 py-3">Thời gian</th>
+                                                    <th class="border-top-0 py-3">Hạng ghế</th>
+                                                    <th class="border-top-0 py-3">Giá mới</th>
+                                                    <th class="border-top-0 py-3">Người cập nhật</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-dark">
+                                                <!-- Dòng 1 -->
+                                                @foreach (var log in Model.Histories)
+                                                {
+                                                <tr>
+                                                    <td class="text-center px-4 py-3">@(Model.Histories.IndexOf(log) +
+                                                        1)</td>
+                                                    <td class="py-3">@log.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                                    <td class="py-3">@log.ItemName</td>
+                                                    <td class="py-3 text-bold">@(log.NewPrice.HasValue?
+                                                        log.NewPrice.Value.ToString("N0", CultureInfo.CurrentCulture) :
+                                                        "0")</td>
+                                                    <td class="py-3">@log.LogTypeName</td>
+                                                </tr>
+                                                }
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Kết thúc Card -->
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        @if (editMode)
+                        {
+                        <button type="submit" class="btn btn-primary px-5 mr-2">Lưu lại</button>
+                        <button type="button" class="btn btn-outline-secondary px-5" onclick="stepper.previous()">Quay
+                            lại</button>
+                        }
+                        else
+                        {
+                        <button type="button" class="btn btn-outline-secondary px-5" onclick="stepper.previous()">Quay
+                            lại</button>
+                        <button type="button" class="btn btn-outline-danger px-5" data-dismiss="modal">Đóng</button>
+                        }
+
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/signalr/signalr.min.js"></script>
+<script>
+    var stepper;
+    var scheduleReadOnly = @(readOnlyMode.ToString().ToLowerInvariant());
+    var scheduleCanConfigure = @(canConfigure.ToString().ToLowerInvariant());
+    var scheduleCanManageSeats = @(canManageSeats.ToString().ToLowerInvariant());
+    var scheduleSaving = false;
+    var scheduleInitialInputs = {};
+    $(document).ready(function() {
+        // Khởi tạo bs-stepper
+        stepper = new Stepper($('.bs-stepper')[0], {
+            linear: @(Html.Raw(Model.ScheduleId > 0 ? "false" : "true")),
+            animation: true
+        });
+
+        $("#ShowID, #HallId").select2({
+            dropdownParent: $("#modalSchedule"),
+        });
+
+        // Reset stepper khi đóng modal
+        $('#modalSchedule').off('hidden.bs.modal.scheduleStepper').on('hidden.bs.modal.scheduleStepper', function() {
+            stepper.to(1);
+        });
+
+
+
+        initDatetimepicker();
+        if (@(localOperations.ToString().ToLowerInvariant())) {
+            Object.keys(JSON.parse(document.querySelector('#schedulePersistedConfiguration').textContent)).forEach(function(key) { scheduleInitialInputs[key]=$('#'+key).val(); });
+        }
+        lockFieldsIfOpenSale();
+        addRulesValidate();
+        $('.price-input').on('input', function() {
+            // Loại bỏ tất cả ký tự không phải là số bằng regex \D
+            let value = $(this).val().replace(/\D/g, "");
+
+            if (value !== "") {
+                // Chuyển thành số và định dạng theo chuẩn vi-VN (dấu chấm phân cách)
+                $(this).val(new Intl.NumberFormat('vi-VN').format(parseInt(value)));
+            } else {
+                $(this).val("");
+            }
+        });
+
+        // Native event listener: bs-stepper fires CustomEvent (doesn't bubble, jQuery can't catch it)
+        var stepperEl = document.querySelector('.bs-stepper');
+        if (stepperEl) {
+            stepperEl.addEventListener('shown.bs-stepper', function(e) {
+                if (e.detail && e.detail.to === 1) { // Step 2 = index 1 (0-based)
+                    initSeatMap();
+                }
+            });
+        }
+    });
+
+    // === Khóa trường nếu đang ở trạng thái Mở bán ===
+    function lockFieldsIfOpenSale() {
+        var statusCode = $('#scheduleStatusCode').val();
+        if (@(localOperations.ToString().ToLowerInvariant())) {
+            if (!scheduleCanConfigure) {
+                $('#ShowID,#StartDate,#StartTime,#EndTime,#Duration,#HallId,#OpenSaleTime,#CloseSaleTime,#CheckInTime,#CheckInEndTime').prop('disabled', true).addClass('bg-light');
+                $('#startDatePicker,#startTimePicker,#endTimePicker,#OpenSaleTimePicker,#CloseSaleTimePicker,#CheckInTimePicker,#CheckInEndTimePicker').find('.input-group-append').css('pointer-events', 'none');
+            }
+            if (!scheduleCanManageSeats) $('#ReasonBlockSeats').prop('disabled', true);
+            return;
+        }
+        if (@Model.ScheduleId > 0) {
+            $('#ShowID').prop('disabled', true).trigger('change.select2');
+        }
+        if (statusCode === '@EStatusSchedule.OPEN_SALE.Id') {
+            // Danh sách ID các trường cần khóa
+            var fieldsToLock = ['#ShowID', '#StartDate', '#StartTime', '#EndTime', '#Duration', '#HallId', '#OpenSaleTime'];
+            $.each(fieldsToLock, function(i, selector) {
+                $(selector).prop('disabled', true).addClass('bg-light');
+            });
+            // Khóa các datetimepicker tương ứng
+            var pickersToLock = ['#startDatePicker', '#startTimePicker', '#endTimePicker', '#OpenSaleTimePicker'];
+            $.each(pickersToLock, function(i, selector) {
+                $(selector).find('.input-group-append').css('pointer-events', 'none');
+            });
+            // Khóa select2
+            if ($('#ShowID').data('select2')) {
+                $('#ShowID').prop('disabled', true).trigger('change.select2');
+            }
+            if ($('#HallId').data('select2')) {
+                $('#HallId').prop('disabled', true).trigger('change.select2');
+            }
+        }
+    }
+
+    function initDatetimepicker() {
+        // 3. Khởi tạo datetimepicker
+        // - Ngày diễn: DateOnly (DD/MM/YYYY)
+        $('#startDatePicker').datetimepicker({
+            format: 'DD/MM/YYYY',
+            locale: 'vi',
+            useCurrent: true,
+        });
+
+        // - Giờ bắt đầu: TimeOnly (HH:mm)
+        $('#startTimePicker').datetimepicker({
+            format: 'HH:mm',
+            useCurrent: true
+        });
+
+        // - Giờ kết thúc: TimeOnly (HH:mm)
+        $('#endTimePicker').datetimepicker({
+            format: 'HH:mm',
+            useCurrent: false
+        });
+
+        $('#OpenSaleTimePicker').datetimepicker({
+            format: 'DD/MM/YYYY HH:mm',
+            useCurrent: true
+        });
+
+        $('#CloseSaleTimePicker').datetimepicker({
+            format: 'DD/MM/YYYY HH:mm',
+            useCurrent: true
+        });
+
+        $('#CheckInTimePicker').datetimepicker({
+            format: 'DD/MM/YYYY HH:mm',
+            useCurrent: @((!localOperations).ToString().ToLowerInvariant())
+        });
+        $('#CheckInEndTimePicker').datetimepicker({
+            format: 'DD/MM/YYYY HH:mm',
+            defaultDate: @Html.Raw(localOperations ? "false" : "moment()"),
+            useCurrent: false
+        });
+        // Bắt sự kiện khi Giờ bắt đầu thay đổi
+        $('#startTimePicker').on('change.datetimepicker', function(e) {
+            calculateEndTime();
+        });
+
+        // Bắt sự kiện khi Thời lượng thay đổi hoặc người dùng gõ
+        $('#Duration').on('input change', function() {
+            calculateEndTime();
+        });
+    }
+    // 4. Xử lý logic: Tự tính Giờ kết thúc = Giờ bắt đầu + Thời lượng
+    function calculateEndTime() {
+        var startTimeVal = $('#StartTime').val();
+        var durationVal = parseInt($('#Duration').val());
+
+        if (startTimeVal && !isNaN(durationVal) && durationVal > 0) {
+            // Dùng moment để parse giờ hiện tại
+            var startMoment = moment(startTimeVal, 'HH:mm');
+            if (startMoment.isValid()) {
+                // Cộng thêm số phút
+                var endMoment = startMoment.add(durationVal, 'minutes');
+                // Set lại vào input EndTime
+                $('#endTimePicker').datetimepicker('date', endMoment);
+            }
+        }
+    }
+
+    function addRulesValidate() {
+        $.validator.addMethod("step1000", function(value, element) {
+            if (this.optional(element)) return true; // Bỏ qua nếu để trống (đã có required lo)
+
+            // Lấy giá trị số thực tế (xóa dấu chấm phân cách)
+            const numericValue = parseInt(value.replace(/\D/g, ""));
+            return numericValue % 1000 === 0;
+        });
+
+        // 2. Thêm adapter để Unobtrusive nhận diện thuộc tính data-val-step1000
+        $.validator.unobtrusive.adapters.add("step1000", [], function(options) {
+            options.rules["step1000"] = true;
+            options.messages["step1000"] = options.message;
+        });
+    }
+
+    // ======== Seat Map (PickSeat) Integration ========
+    var blockedSeats = [];
+    var originalBlockedSeatIds = []; // Lưu trạng thái ban đầu để so sánh khi save
+    var originalLockReason = $('#ReasonBlockSeats').val() || '';
+    var seatMapLoaded = false;
+    var priceWriteAvailable = false;
+    var panZoomInstance = null;
+    var seatToolMode = 'move';
+    var isSeatAreaSelecting = false;
+    var seatSelectionStart = null;
+    var seatSelectionWasDragged = false;
+    var seatSelectionDragThreshold = 5;
+    var lastPickedSeat = null;
+    var seatLabelCanvas = document.createElement('canvas');
+    seatLabelCanvas.width = 1;
+    seatLabelCanvas.height = 1;
+    var seatLabelContext = seatLabelCanvas.getContext('2d', { willReadFrequently: true });
+
+    function updateSeatLabel($group) {
+        var group = $group[0];
+        var rect = group.querySelector('rect');
+        var text = group.querySelector('.seat-text');
+        if (!rect || !text || !seatLabelContext) {
+            return;
+        }
+
+        // Let the browser resolve CSS colors and composite transparency against the map surface.
+        seatLabelContext.clearRect(0, 0, 1, 1);
+        seatLabelContext.fillStyle = window.getComputedStyle(document.getElementById('map-container')).backgroundColor;
+        seatLabelContext.fillRect(0, 0, 1, 1);
+        seatLabelContext.fillStyle = '#ded5b3';
+        seatLabelContext.fillStyle = window.getComputedStyle(rect).fill;
+        seatLabelContext.fillRect(0, 0, 1, 1);
+        var color = seatLabelContext.getImageData(0, 0, 1, 1).data;
+        var channels = Array.from(color).slice(0, 3).map(function(channel) {
+            var value = channel / 255;
+            return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        });
+        var luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+        var whiteContrast = 1.05 / (luminance + 0.05);
+        var blackContrast = (luminance + 0.05) / 0.05;
+        group.style.setProperty('--seat-label-color', whiteContrast > blackContrast ? '#fff' : '#000');
+    }
+
+    var seatLabelThemeObserver = new MutationObserver(function() {
+        $('#all-seats .seat-group').each(function() {
+            updateSeatLabel($(this));
+        });
+    });
+    seatLabelThemeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    function initSeatMap() {
+        var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+        if (scheduleId > 0) {
+            loadSeatLegend(scheduleId);
+            loadSeatMap(scheduleId);
+            initSignalRSeatSync();
+        }
+        bindSeatClick();
+    }
+
+    function loadSeatLegend(scheduleId) {
+        if (!scheduleId) return;
+        priceWriteAvailable = false;
+        $('#price-setting-container').text('Đang tải dữ liệu giá...');
+        $.ajax({
+            url: UrlRoot + 'Schedule/GetItemsForSaleBySchedule',
+            type: 'GET',
+            data: {
+                scheduleId: scheduleId
+            },
+            success: function(res) {
+                var legendStr = '';
+                var priceForms = '';
+                priceWriteAvailable = false;
+                if (res && res.length > 0) {
+                    $.each(res, function(i, item) {
+                        var color = item.Color || item.color;
+                        var seatType = item.SeatType || item.seatType;
+                        var basePrice = item.BasePrice ?? item.basePrice ?? item.OriginalPrice ?? item.originalPrice ?? 0;
+                        var itemId = item.ItemID || item.itemID;
+
+                        legendStr += '<div class="legend-item"><span class="dot" style="background-color: ' + color + '"></span> ' + seatType + '</div>';
+
+                        var disabledAttr = @(readOnlyMode.ToString().ToLower()) || !scheduleCanConfigure ? "disabled" : "";
+
+                        if (Number.isSafeInteger(itemId) && itemId > 0) {
+                            priceWriteAvailable = true;
+                            priceForms += `<div class="form-group item-container" data-id="${itemId}">
+                                            <label>${seatType}</label>
+                                            <div class="input-group">
+                                            <input id="price-item-${itemId}" name="price-item-${itemId}" type="text" class="form-control text-right price-input" value="${new Intl.NumberFormat('vi-VN').format(basePrice)}"
+                                            data-val="true"
+                                            data-val-required="Giá không được để trống"
+                                            data-val-number="Vui lòng nhập số hợp lệ"
+                                            ${disabledAttr}>
+                                            <div class="input-group-append">
+                                            <span class="input-group-text">VND</span>
+                                            </div>
+                                            </div>
+                                            </div>`;
+                        } else {
+                            priceForms += `<div class="form-group"><label>${seatType || 'Hạng ghế'}</label><input class="form-control text-right" disabled value="${new Intl.NumberFormat('vi-VN').format(basePrice)} VND"><div class="alert alert-warning py-1 mb-0">Chưa thể cập nhật giá cho hạng ghế này.</div></div>`;
+                        }
+                    });
+                } else {
+                    priceForms = '<div class="alert alert-warning">Chưa có dữ liệu giá để cập nhật.</div>';
+                    legendStr += '<div class="legend-item"><span class="dot regular"></span> Ghế thường</div>';
+                    legendStr += '<div class="legend-item"><span class="dot vip"></span> Ghế VIP</div>';
+                }
+                legendStr += '<div class="legend-item"><span class="dot reserved"></span> Ghế đã đặt</div>';
+                legendStr += '<div class="legend-item"><span class="dot blocked"></span> Ghế khóa</div>';
+
+                $('#legend-container').html(legendStr);
+                $('#price-setting-container').html(priceForms);
+
+                // Khởi tạo sự kiện format số cho input được add động
+                $('#price-setting-container .price-input').on('input', function() {
+                    let value = $(this).val().replace(/\D/g, "");
+                    if (value !== "") {
+                        $(this).val(new Intl.NumberFormat('vi-VN').format(parseInt(value)));
+                    } else {
+                        $(this).val("");
+                    }
+                });
+            },
+            error: function(err) {
+                $('#price-setting-container').empty().append($('<div>', { class: 'alert alert-danger' }).text(err.responseJSON?.Description || 'Không tải được dữ liệu giá.'));
+                console.error('Lỗi khi tải dữ liệu cấu hình Step 2:', err);
+            }
+        });
+    }
+
+    function initPanZoom() {
+        var $svg = $('#map-container svg');
+        if ($svg.length && typeof svgPanZoom === 'function') {
+            // svg-pan-zoom removes viewBox; restore the hall canvas before each initialization.
+            $svg.attr('viewBox', '0 0 1170 990');
+            panZoomInstance = svgPanZoom($svg[0], {
+                zoomEnabled: true,
+                controlIconsEnabled: true,
+                fit: true,
+                center: true,
+                zoomScaleSensitivity: 1
+            });
+            setSeatToolMode(seatToolMode);
+        }
+    }
+
+    function setSeatToolMode(mode) {
+        seatToolMode = mode === 'select' ? 'select' : 'move';
+        $('#btnSeatSelectMode').toggleClass('active', seatToolMode === 'select');
+        $('#btnSeatMoveMode').toggleClass('active', seatToolMode === 'move');
+        $('.pick-seat-container').toggleClass('select-mode', seatToolMode === 'select');
+        $('.pick-seat-container').toggleClass('move-mode', seatToolMode === 'move');
+
+        if (!panZoomInstance) return;
+        if (seatToolMode === 'select') {
+            if (typeof panZoomInstance.disablePan === 'function') panZoomInstance.disablePan();
+            if (typeof panZoomInstance.enableZoom === 'function') panZoomInstance.enableZoom();
+        } else {
+            if (typeof panZoomInstance.enablePan === 'function') panZoomInstance.enablePan();
+            if (typeof panZoomInstance.enableZoom === 'function') panZoomInstance.enableZoom();
+            hideSeatSelectionBox();
+        }
+    }
+
+    function loadSeatMap(scheduleId) {
+        if (!scheduleId) return;
+        seatMapLoaded = false;
+        $('#scheduleSeatBackground').removeAttr('href');
+        $('#all-seats').empty();
+        blockedSeats = [];
+        originalBlockedSeatIds = [];
+        updateBlockedSidebar();
+
+        $.ajax({
+            url: UrlRoot + 'Schedule/GetShowSeatMapJson',
+            type: 'GET',
+            data: {
+                scheduleId: scheduleId
+            },
+            success: function(res) {
+                var seats = null;
+                var seatMapData = null;
+                if (res && res.ResponseCode > 0 && res.Data && res.Data.Seats) {
+                    seatMapData = res.Data;
+                } else if (res && res.responseCode > 0 && res.data && res.data.seats) {
+                    seatMapData = res.data;
+                }
+                if (seatMapData) {
+                    seats = seatMapData.Seats ?? seatMapData.seats;
+                }
+
+                if (!Array.isArray(seats)) {
+                    Swal.fire({ icon: 'error', title: 'Lỗi', text: res?.Description || 'Không tải được sơ đồ ghế.' });
+                    return;
+                }
+                if (seats.some(s => !Number.isSafeInteger(s.ShowSeatID ?? s.showSeatID ?? s.showSeatId) || (s.ShowSeatID ?? s.showSeatID ?? s.showSeatId) <= 0)) {
+                    Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Mã ghế không hợp lệ. Không thể cập nhật ghế khóa.' });
+                    return;
+                }
+                var backgroundImageUrl = seatMapData.BackgroundImageUrl ?? seatMapData.backgroundImageUrl;
+                if (typeof backgroundImageUrl === 'string' && backgroundImageUrl.trim()) {
+                    $('#scheduleSeatBackground').attr('href', backgroundImageUrl.trim().replace(/^~\//, UrlRoot));
+                }
+                var $container = $('#all-seats');
+                $container.empty();
+                blockedSeats = [];
+                lastPickedSeat = null;
+                var svgNS = 'http://www.w3.org/2000/svg';
+                var fragment = document.createDocumentFragment();
+
+                $.each(seats, function(i, seat) {
+                    var seatStatus = typeof seat.SeatStatus !== "undefined" ? seat.SeatStatus : seat.seatStatus;
+                    var statusStr = (seatStatus || '').toString().toUpperCase();
+                    var isBlocked = statusStr === 'BLOCKED' || statusStr === 'LOCKED';
+                    var isSold = statusStr === 'SOLD' || statusStr === 'BOOKED' || statusStr === 'RESERVED'|| statusStr === 'PAID' || statusStr === '2';
+                    var isAvailable = statusStr === '1' || statusStr === 'AVAILABLE' || statusStr === 'OPEN';
+
+                    var seatId = typeof seat.SeatID !== "undefined" ? seat.SeatID : (seat.seatID || seat.seatId);
+                    var showSeatId = typeof seat.ShowSeatID !== "undefined" ? seat.ShowSeatID : (seat.showSeatID || seat.showSeatId);
+                    var rowName = typeof seat.RowName !== "undefined" ? seat.RowName : seat.rowName;
+                    var seatNumber = typeof seat.SeatNumber !== "undefined" ? seat.SeatNumber : seat.seatNumber;
+                    var currentPrice = typeof seat.CurrentPrice !== "undefined" ? seat.CurrentPrice : seat.currentPrice;
+                    var seatType = typeof seat.SeatType !== "undefined" ? seat.SeatType : seat.seatType;
+
+                    var seatPosX = typeof seat.Pos_X !== "undefined" ? seat.Pos_X : seat.pos_X;
+                    var seatPosY = typeof seat.Pos_Y !== "undefined" ? seat.Pos_Y : seat.pos_Y;
+                    var posX = Number(seatPosX) || 0;
+                    var posY = Number(seatPosY) || 0;
+                    var seatWidth = Number(typeof seat.Width !== "undefined" ? seat.Width : seat.width) || 20;
+                    var seatHeight = Number(typeof seat.Height !== "undefined" ? seat.Height : seat.height) || 20;
+                    var seatColor = typeof seat.Color !== "undefined" ? seat.Color : seat.color;
+
+                    // Xác định màu fill theo trạng thái
+                    var fillColor = seatColor || '#ded5b3'; // màu mặc định (available)
+                    if (isBlocked) {
+                        fillColor = '#dc3545'; // đỏ - ghế khóa
+                    } else if (isSold) {
+                        fillColor = '#767683'; // xám - ghế đã đặt
+                    }
+
+                    var group = document.createElementNS(svgNS, 'g');
+                    group.setAttribute('class', 'seat-group');
+                    group.setAttribute('data-id', seatId);
+                    group.setAttribute('data-show-seat-id', showSeatId || '');
+                    var seatName = seat.SeatName || seat.seatName || (rowName || '') + (seatNumber || '');
+                    var seatLabel = String(seatNumber || '').trim();
+                    if (!seatLabel) {
+                        // Older seat maps may only provide the full name, for example A19.
+                        var seatNumberMatch = String(seatName).trim().match(/\d+$/);
+                        seatLabel = seatNumberMatch ? seatNumberMatch[0] : '';
+                    }
+                    group.setAttribute('data-seat-status', statusStr);
+                    group.setAttribute('data-name', seatName);
+                    group.setAttribute('data-row-name', rowName || '');
+                    group.setAttribute('data-seat-number', seatNumber || '');
+                    group.setAttribute('data-seat-index', i);
+                    group.setAttribute('data-pos-x', posX);
+                    group.setAttribute('data-type', seatType || '');
+                    group.setAttribute('data-price', currentPrice || 0);
+                    group.setAttribute('data-color', seatColor || '#ded5b3');
+                    group.setAttribute('data-text', seatLabel);
+                    group.setAttribute('data-pos', posX + '-' + posY);
+
+                    var rect = document.createElementNS(svgNS, 'rect');
+                    rect.setAttribute('width', seatWidth);
+                    rect.setAttribute('height', seatHeight);
+                    rect.setAttribute('x', posX);
+                    rect.setAttribute('y', posY);
+                    rect.setAttribute('fill', fillColor);
+                    rect.setAttribute('rx', 10);
+                    group.appendChild(rect);
+
+                    var text = document.createElementNS(svgNS, 'text');
+                    text.textContent = seatLabel;
+                    text.setAttribute('x', posX + seatWidth / 2);
+                    text.setAttribute('y', posY + seatHeight / 2);
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('dominant-baseline', 'central');
+                    text.setAttribute('class', 'seat-text');
+                    group.appendChild(text);
+
+                    // Gán class và push vào blockedSeats theo trạng thái
+                    if (isBlocked) {
+                        group.classList.add('selected');
+                        var alreadyInList = blockedSeats.some(function(s) {
+                            return s.id == showSeatId;
+                        });
+                        if (!alreadyInList) {
+                            blockedSeats.push({
+                                id: String(showSeatId),
+                                name: seatName,
+                                $el: $(group)
+                            });
+                        }
+                    } else if (isSold) {
+                        group.classList.add('sold');
+                    } else {
+                        // Restore blocked state nếu đã chọn trước đó (khi re-loading)
+                        var isPreviouslyBlocked = blockedSeats.some(function(s) {
+                            return s.id == showSeatId;
+                        });
+                        if (isPreviouslyBlocked) {
+                            group.classList.add('selected');
+                        }
+                    }
+
+                    fragment.appendChild(group);
+                });
+
+                $container[0].appendChild(fragment);
+                var seatGroups = $container.find('.seat-group');
+                if (seatGroups.length) {
+                    var fontSize = Infinity;
+                    var availableWidth = Infinity;
+                    seatGroups.each(function() {
+                        var rect = this.querySelector('rect');
+                        fontSize = Math.min(fontSize, parseFloat(rect.getAttribute('height')) * 0.6);
+                        availableWidth = Math.min(availableWidth, parseFloat(rect.getAttribute('width')) * 0.8);
+                    });
+                    $container[0].style.setProperty('--seat-label-size', fontSize + 'px');
+
+                    // Fit the widest label, then share that size across the entire map.
+                    // Recheck SVG bounds because browsers round small font sizes while rendering.
+                    for (var attempt = 0; attempt < 3; attempt++) {
+                        var maxTextWidth = 0;
+                        seatGroups.each(function() {
+                            maxTextWidth = Math.max(maxTextWidth, this.querySelector('.seat-text').getBBox().width);
+                        });
+                        if (maxTextWidth <= availableWidth) {
+                            break;
+                        }
+                        fontSize *= availableWidth / maxTextWidth * 0.98;
+                        $container[0].style.setProperty('--seat-label-size', fontSize + 'px');
+                    }
+                }
+                $container.find('.seat-group').each(function() {
+                    updateSeatLabel($(this));
+                });
+
+                if (panZoomInstance) {
+                    panZoomInstance.destroy();
+                }
+                initPanZoom();
+                updateBlockedSidebar();
+
+                // Lưu trạng thái ban đầu của ghế khóa để so sánh khi save
+                originalBlockedSeatIds = blockedSeats.map(function(s) {
+                    return String(s.id);
+                }).sort();
+                seatMapLoaded = true;
+            },
+            error: function(err) {
+                Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Không tải được sơ đồ ghế. Chưa thể lưu ghế khóa.' });
+                console.error('Lỗi khi tải dữ liệu ghế:', err);
+            }
+        });
+    }
+
+    function bindSeatClickLegacy() {
+        var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+        var showId = parseInt($('#ShowID').val()) || 0;
+
+        $('#all-seats').off('click', '.seat-group').on('click', '.seat-group', async function() {
+            var $group = $(this);
+
+            // Không cho chọn ghế đã bán
+            if ($group.hasClass('sold')) return;
+
+            var seatId = $group.attr('data-id');
+            var showSeatId = $group.attr('data-show-seat-id');
+            var seatName = $group.attr('data-name');
+            var seatType = $group.attr('data-type');
+
+            if ($group.hasClass('selected')) {
+                // Bỏ chọn ghế khóa — invoke hub để thông báo client khác
+                if (seatHubConnection && seatHubConnection.state === signalR.HubConnectionState.Connected) {
+                    await seatHubConnection.invoke("DeselectSeatAdmin", showId, scheduleId, seatId);
+                }
+                $group.removeClass('selected');
+                updateSeatLabel($group);
+                blockedSeats = $.grep(blockedSeats, function(s) {
+                    return s.id !== showSeatId;
+                });
+                updateBlockedSidebar();
+            } else {
+                // Chọn ghế khóa — invoke hub để thông báo client khác
+                if (seatHubConnection && seatHubConnection.state === signalR.HubConnectionState.Connected) {
+                    var success = await seatHubConnection.invoke("SelectSeatAdmin", showId, scheduleId, seatId);
+                    if (!success) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Ghế không khả dụng',
+                            text: 'Ghế này đang được người khác chọn!',
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 2000
+                        });
+                        return;
+                    }
+                }
+                $group.addClass('selected');
+                updateSeatLabel($group);
+                blockedSeats.push({
+                    id: showSeatId,
+                    name: seatName,
+                    type: seatType,
+                    $el: $group
+                });
+                updateBlockedSidebar();
+            }
+        });
+    }
+
+    function removeBlockedSeatLegacy(seatId) {
+        var seat = null;
+        $.each(blockedSeats, function(i, s) {
+            if (s.id === seatId) {
+                seat = s;
+                return false;
+            }
+        });
+        if (seat && seat.$el) {
+            seat.$el.removeClass('selected');
+            updateSeatLabel(seat.$el);
+
+            // Invoke hub để thông báo client khác biết admin đã bỏ khóa ghế
+            if (seatHubConnection && seatHubConnection.state === signalR.HubConnectionState.Connected) {
+                var dataSeatId = seat.$el.attr('data-id');
+                var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+                var showId = parseInt($('#ShowID').val()) || 0;
+                seatHubConnection.invoke("DeselectSeat", showId, scheduleId, dataSeatId);
+            }
+        }
+        blockedSeats = $.grep(blockedSeats, function(s) {
+            return s.id !== seatId;
+        });
+        updateBlockedSidebar();
+    }
+
+    function bindSeatClick() {
+        $('#all-seats')
+            .off('click', '.seat-group')
+            .on('click', '.seat-group', function(e) {
+                if (seatToolMode !== 'select' || seatSelectionWasDragged) return;
+
+                var $group = $(this);
+                if ($group.hasClass('sold')) return;
+
+                if (e.shiftKey) {
+                    pickSeatRange($group, e.ctrlKey || e.metaKey);
+                    return;
+                }
+
+                if (e.ctrlKey || e.metaKey) {
+                    $group.toggleClass('picked');
+                } else {
+                    clearPickedSeats($group);
+                    $group.addClass('picked');
+                }
+
+                lastPickedSeat = $group;
+            })
+            .off('dblclick', '.seat-group')
+            .on('dblclick', '.seat-group', function(e) {
+                if (seatToolMode !== 'select') return;
+
+                var $group = $(this);
+                if ($group.hasClass('sold')) return;
+
+                clearPickedSeats();
+                pickSeatRow($group);
+                lastPickedSeat = $group;
+                e.preventDefault();
+                e.stopPropagation();
+            });
+
+        bindSeatAreaSelection();
+    }
+
+    function bindSeatAreaSelection() {
+        var $map = $('#map-container');
+        $map.off('mousedown.seatSelect').on('mousedown.seatSelect', function(e) {
+            if (seatToolMode !== 'select' || e.which !== 1) return;
+            if ($(e.target).closest('.svg-pan-zoom-control').length) return;
+
+            seatSelectionStart = {
+                x: e.clientX,
+                y: e.clientY,
+                append: e.ctrlKey || e.metaKey
+            };
+            seatSelectionWasDragged = false;
+            isSeatAreaSelecting = true;
+
+            if (!seatSelectionStart.append) {
+                clearPickedSeats();
+            }
+
+            updateSeatSelectionBox(e.clientX, e.clientY);
+            e.preventDefault();
+        });
+
+        $(document)
+            .off('mousemove.seatSelect')
+            .on('mousemove.seatSelect', function(e) {
+                if (!isSeatAreaSelecting || !seatSelectionStart) return;
+
+                var dx = Math.abs(e.clientX - seatSelectionStart.x);
+                var dy = Math.abs(e.clientY - seatSelectionStart.y);
+                seatSelectionWasDragged = dx > seatSelectionDragThreshold || dy > seatSelectionDragThreshold;
+
+                if (seatSelectionWasDragged) {
+                    updateSeatSelectionBox(e.clientX, e.clientY);
+                }
+            })
+            .off('mouseup.seatSelect')
+            .on('mouseup.seatSelect', function(e) {
+                if (!isSeatAreaSelecting || !seatSelectionStart) return;
+
+                if (seatSelectionWasDragged) {
+                    pickSeatsInArea(seatSelectionStart.x, seatSelectionStart.y, e.clientX, e.clientY);
+                }
+
+                isSeatAreaSelecting = false;
+                seatSelectionStart = null;
+                hideSeatSelectionBox();
+
+                setTimeout(function() {
+                    seatSelectionWasDragged = false;
+                }, 0);
+            });
+    }
+
+    function clearPickedSeats($except) {
+        $('#all-seats .seat-group.picked').not($except || $()).removeClass('picked');
+    }
+
+    function updateSeatSelectionBox(currentX, currentY) {
+        if (!seatSelectionStart) return;
+
+        var mapRect = $('#map-container')[0].getBoundingClientRect();
+        var left = Math.min(seatSelectionStart.x, currentX) - mapRect.left;
+        var top = Math.min(seatSelectionStart.y, currentY) - mapRect.top;
+        var width = Math.abs(currentX - seatSelectionStart.x);
+        var height = Math.abs(currentY - seatSelectionStart.y);
+
+        $('#seat-selection-box').css({
+            display: 'block',
+            left: left + 'px',
+            top: top + 'px',
+            width: width + 'px',
+            height: height + 'px'
+        });
+    }
+
+    function hideSeatSelectionBox() {
+        $('#seat-selection-box').hide();
+    }
+
+    function pickSeatsInArea(startX, startY, endX, endY) {
+        var area = {
+            left: Math.min(startX, endX),
+            right: Math.max(startX, endX),
+            top: Math.min(startY, endY),
+            bottom: Math.max(startY, endY)
+        };
+
+        $('#all-seats .seat-group').each(function() {
+            var $seat = $(this);
+            if ($seat.hasClass('sold')) return;
+
+            var rect = this.getBoundingClientRect();
+            var intersects = rect.left <= area.right &&
+                rect.right >= area.left &&
+                rect.top <= area.bottom &&
+                rect.bottom >= area.top;
+
+            if (intersects) {
+                $seat.addClass('picked');
+            }
+        });
+    }
+
+    function pickSeatRow($seat) {
+        var rowName = $seat.attr('data-row-name');
+        if (!rowName) return;
+
+        getSelectableSeatsInRow(rowName).addClass('picked');
+    }
+
+    function pickSeatRange($targetSeat, append) {
+        if (!lastPickedSeat || lastPickedSeat.length === 0) {
+            if (!append) clearPickedSeats($targetSeat);
+            $targetSeat.addClass('picked');
+            lastPickedSeat = $targetSeat;
+            return;
+        }
+
+        var targetRow = $targetSeat.attr('data-row-name');
+        var anchorRow = lastPickedSeat.attr('data-row-name');
+        if (!targetRow || targetRow !== anchorRow) {
+            if (!append) clearPickedSeats($targetSeat);
+            $targetSeat.addClass('picked');
+            lastPickedSeat = $targetSeat;
+            return;
+        }
+
+        if (!append) clearPickedSeats();
+
+        var $rowSeats = getSelectableSeatsInRow(targetRow);
+        var anchorIndex = -1;
+        var targetIndex = -1;
+
+        $rowSeats.each(function(i) {
+            if (this === lastPickedSeat[0]) anchorIndex = i;
+            if (this === $targetSeat[0]) targetIndex = i;
+        });
+
+        if (anchorIndex < 0 || targetIndex < 0) {
+            $targetSeat.addClass('picked');
+            lastPickedSeat = $targetSeat;
+            return;
+        }
+
+        var start = Math.min(anchorIndex, targetIndex);
+        var end = Math.max(anchorIndex, targetIndex);
+        $rowSeats.slice(start, end + 1).addClass('picked');
+        lastPickedSeat = $targetSeat;
+    }
+
+    function getSelectableSeatsInRow(rowName) {
+        var seats = $('#all-seats .seat-group').filter(function() {
+            return !$(this).hasClass('sold') && $(this).attr('data-row-name') === rowName;
+        }).get();
+
+        seats.sort(function(a, b) {
+            return getSeatSortValue($(a)) - getSeatSortValue($(b));
+        });
+
+        return $(seats);
+    }
+
+    function getSeatSortValue($seat) {
+        var seatNumber = parseFloat($seat.attr('data-seat-number'));
+        if (!isNaN(seatNumber)) return seatNumber;
+
+        var posX = parseFloat($seat.attr('data-pos-x'));
+        if (!isNaN(posX)) return posX;
+
+        return parseInt($seat.attr('data-seat-index'), 10) || 0;
+    }
+
+    function addBlockedSeat($group) {
+        var showSeatId = $group.attr('data-show-seat-id');
+        if (!showSeatId) return;
+
+        var exists = blockedSeats.some(function(s) {
+            return String(s.id) === String(showSeatId);
+        });
+        if (!exists) {
+            blockedSeats.push({
+                id: String(showSeatId),
+                name: $group.attr('data-name'),
+                type: $group.attr('data-type'),
+                $el: $group
+            });
+        }
+
+        $group.addClass('selected');
+        $group.find('rect').attr('fill', '#dc3545');
+        updateSeatLabel($group);
+    }
+
+    function restoreSeatOriginalLook($group) {
+        var originalColor = $group.attr('data-color') || '#ded5b3';
+        var originalText = $group.attr('data-text');
+
+        $group.removeClass('selected');
+        $group.find('rect').attr('fill', originalColor);
+        if (typeof originalText !== 'undefined') {
+            $group.find('.seat-text').text(originalText);
+        }
+        updateSeatLabel($group);
+    }
+
+    async function lockPickedSeats() {
+        if (scheduleReadOnly || !scheduleCanManageSeats || !seatMapLoaded) return;
+        var $pickedSeats = $('#all-seats .seat-group.picked').not('.sold');
+        if ($pickedSeats.length === 0) return;
+
+        var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+        var showId = parseInt($('#ShowID').val()) || 0;
+        var unavailableCount = 0;
+
+        for (var i = 0; i < $pickedSeats.length; i++) {
+            var $group = $($pickedSeats[i]);
+            if ($group.hasClass('selected')) continue;
+
+            if (seatHubConnection && seatHubConnection.state === signalR.HubConnectionState.Connected) {
+                var success = await seatHubConnection.invoke("SelectSeatAdmin", showId, scheduleId, $group.attr('data-id'));
+                if (!success) {
+                    unavailableCount++;
+                    continue;
+                }
+            }
+
+            addBlockedSeat($group);
+        }
+
+        updateBlockedSidebar();
+        if (unavailableCount > 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Ghế không khả dụng',
+                text: unavailableCount + ' ghế đang được người khác chọn.',
+                toast: true,
+                position: 'top',
+                showConfirmButton: false,
+                timer: 2000
+            });
+        }
+    }
+
+    async function unlockPickedSeats() {
+        if (scheduleReadOnly || !scheduleCanManageSeats || !seatMapLoaded) return;
+        var $pickedSeats = $('#all-seats .seat-group.picked.selected');
+        if ($pickedSeats.length === 0) return;
+
+        var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+        var showId = parseInt($('#ShowID').val()) || 0;
+
+        for (var i = 0; i < $pickedSeats.length; i++) {
+            var $group = $($pickedSeats[i]);
+
+            if (seatHubConnection && seatHubConnection.state === signalR.HubConnectionState.Connected) {
+                await seatHubConnection.invoke("DeselectSeatAdmin", showId, scheduleId, $group.attr('data-id'));
+            }
+
+            var showSeatId = $group.attr('data-show-seat-id');
+            blockedSeats = $.grep(blockedSeats, function(s) {
+                return String(s.id) !== String(showSeatId);
+            });
+            restoreSeatOriginalLook($group);
+        }
+
+        updateBlockedSidebar();
+    }
+
+    function removeBlockedSeat(seatId) {
+        if (scheduleReadOnly || !scheduleCanManageSeats || !seatMapLoaded) return;
+        var seat = null;
+        $.each(blockedSeats, function(i, s) {
+            if (String(s.id) === String(seatId)) {
+                seat = s;
+                return false;
+            }
+        });
+
+        if (seat && seat.$el) {
+            restoreSeatOriginalLook(seat.$el);
+
+            if (seatHubConnection && seatHubConnection.state === signalR.HubConnectionState.Connected) {
+                var dataSeatId = seat.$el.attr('data-id');
+                var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+                var showId = parseInt($('#ShowID').val()) || 0;
+                seatHubConnection.invoke("DeselectSeatAdmin", showId, scheduleId, dataSeatId);
+            }
+        }
+
+        blockedSeats = $.grep(blockedSeats, function(s) {
+            return String(s.id) !== String(seatId);
+        });
+        updateBlockedSidebar();
+    }
+
+    function updateBlockedSidebar() {
+        var $list = $('#blocked-seats-list');
+        var $count = $('#blockedSeatsCount');
+
+        if (blockedSeats.length === 0) {
+            $list.html('<p class="text-muted mb-0 font-italic" style="font-size: 12px;">Nhấn chọn ghế trên sơ đồ để khóa</p>');
+            $count.val(0);
+            return;
+        }
+
+        var html = '';
+        $.each(blockedSeats, function(i, seat) {
+            html += '<span class="blocked-seat-tag">';
+            html += $('<span>').text(seat.name).html();
+            if (!scheduleReadOnly && scheduleCanManageSeats) html += '<span class="remove-blocked" data-seat-id="' + seat.id + '">&times;</span>';
+            html += '</span>';
+        });
+
+        $list.html(html);
+        $count.val(blockedSeats.length);
+    }
+
+    // Event delegation for remove buttons in blocked seats list
+    $(document).off('click.scheduleBlocked', '#blocked-seats-list .remove-blocked').on('click.scheduleBlocked', '#blocked-seats-list .remove-blocked', function() {
+        var seatId = $(this).attr('data-seat-id');
+        removeBlockedSeat(seatId);
+    });
+
+    // Load step 2 once through shown.bs-stepper, including direct tab navigation.
+
+    // ======== SignalR Realtime Seat Sync ========
+    var seatHubConnection = null;
+
+    function initSignalRSeatSync() {
+        if (@(localOperations.ToString().ToLowerInvariant())) return;
+        var hubUrl = $('#signalRHubUrl').val();
+        if (!hubUrl) {
+            console.warn('SignalRHubUrl chưa được cấu hình.');
+            return;
+        }
+
+        // Ngắt kết nối cũ nếu có
+        if (seatHubConnection) {
+            seatHubConnection.stop();
+            seatHubConnection = null;
+        }
+
+        var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+        var showId = parseInt($('#ShowID').val()) || 0;
+        if (scheduleId <= 0 || showId <= 0) return;
+
+        var nameZone = 'Show_' + showId + '_Schedule_' + scheduleId;
+
+        // Kết nối đến SeatSelectionHub
+        seatHubConnection = new signalR.HubConnectionBuilder()
+            .withUrl(hubUrl + '/seatselectionhub')
+            .withAutomaticReconnect()
+            .build();
+
+        // Lắng nghe danh sách ghế đang được user khác chọn (gửi khi JoinShow)
+        seatHubConnection.on('LoadSelectedSeats', function(seats) {
+            console.log('[SignalR] LoadSelectedSeats:', seats);
+            if (seats && seats.length > 0) {
+                seats.forEach(function(seatId) {
+                    markSeatAsSelecting(seatId);
+                });
+            }
+        });
+
+        // Lắng nghe khi user khác chọn ghế
+        seatHubConnection.on('SeatSelected', function(seatId) {
+            console.log('[SignalR] SeatSelected:', seatId);
+            markSeatAsSelecting(seatId);
+        });
+
+        // Lắng nghe khi user khác bỏ chọn ghế
+        seatHubConnection.on('SeatDeselected', function(seatId) {
+            console.log('[SignalR] SeatDeselected:', seatId);
+            unmarkSeatAsSelecting(seatId);
+        });
+
+        seatHubConnection.onreconnected(function() {
+            console.log('[SignalR] Reconnected, re-joining show...');
+            seatHubConnection.invoke('JoinShow', showId, scheduleId).catch(console.error);
+        });
+
+        seatHubConnection.start().then(function() {
+            console.log('[SignalR] Connected to SeatSelectionHub');
+            seatHubConnection.invoke('JoinShow', showId, scheduleId).catch(console.error);
+        }).catch(function(err) {
+            console.error('[SignalR] Connection failed:', err);
+        });
+    }
+
+    function markSeatAsSelecting(seatId) {
+        var $seatGroup = $('#all-seats .seat-group').filter(function() {
+            return $(this).attr('data-id') == seatId;
+        });
+        if ($seatGroup.length > 0 && !$seatGroup.hasClass('selected')) {
+            // Đánh dấu ghế đang được user khác chọn (hiển thị màu đỏ)
+            $seatGroup.addClass('sold');
+            $seatGroup.find('rect').attr('fill', '#ff5d60');
+            updateSeatLabel($seatGroup);
+        }
+    }
+
+    function unmarkSeatAsSelecting(seatId) {
+        var $seatGroup = $('#all-seats .seat-group').filter(function() {
+            return $(this).attr('data-id') == seatId;
+        });
+        if ($seatGroup.length > 0 && !$seatGroup.hasClass('selected') && ['AVAILABLE', 'OPEN', '1', 'BLOCKED', 'LOCKED'].includes($seatGroup.attr('data-seat-status'))) {
+            $seatGroup.removeClass('sold');
+            var seatColor = $seatGroup.attr('data-color') || '#ded5b3';
+            $seatGroup.find('rect').attr('fill', seatColor);
+            updateSeatLabel($seatGroup);
+        }
+    }
+
+    // Ngắt kết nối SignalR khi đóng modal
+    $(document).off('hidden.bs.modal.scheduleSeats', '#modalSchedule').on('hidden.bs.modal.scheduleSeats', '#modalSchedule', function() {
+        seatLabelThemeObserver.disconnect();
+        if (seatHubConnection) {
+            var scheduleId = parseInt($('.schedule-id-inp').first().val()) || 0;
+            var showId = parseInt($('#ShowID').val()) || 0;
+            if (showId > 0 && scheduleId > 0) {
+                seatHubConnection.invoke('LeaveShow', showId, scheduleId).catch(console.error);
+            }
+            seatHubConnection.stop();
+            seatHubConnection = null;
+            console.log('[SignalR] Disconnected from SeatSelectionHub');
+        }
+    });
+</script>
+
+@if (editMode)
+{
+<script>
+    $(document).ready(function() {
+        $(document).off('submit', '#scheduleForm1').on('submit', '#scheduleForm1', function(e) {
+            e.preventDefault();
+            if (!$(this).data('validator')) {
+                $.validator.unobtrusive.parse(this);
+            }
+            if ($(this).valid()) {
+                handleSaveStep1();
+            }
+        });
+        $(document).off('submit', '#scheduleForm2').on('submit', '#scheduleForm2', function(e) {
+            e.preventDefault();
+            if (!$(this).data('validator')) {
+                $.validator.unobtrusive.parse(this);
+            }
+            if ($(this).valid()) {
+                handleSaveStep2();
+            }
+        });
+    });
+
+    function handleSaveStep1() {
+        if (scheduleReadOnly || scheduleSaving) return;
+        var $form = $("#scheduleForm1");
+        var disabledFields = $form.find(':input:disabled');
+        disabledFields.prop('disabled', false); // Tạm bỏ disabled để FormData lấy được dữ liệu
+
+        var $submitBtn = $('#btnContinue');
+        var id = $("#ScheduleId").val();
+        var formData = new FormData($form[0]);
+        if (@(localOperations.ToString().ToLowerInvariant())) {
+            var persisted = JSON.parse(document.querySelector('#schedulePersistedConfiguration').textContent);
+            Object.keys(persisted).forEach(function(key) {
+                if (!scheduleCanConfigure || $('#'+key).val()===scheduleInitialInputs[key]) formData.set(key,persisted[key] == null ? '' : persisted[key]);
+            });
+        }
+
+        disabledFields.prop('disabled', true); // Khôi phục lại trạng thái disabled
+        scheduleSaving = true;
+
+        $.ajax({
+            url: UrlRoot + 'Schedule/SaveDataSchedule',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            beforeSend: function() {
+                $submitBtn.loading();
+            },
+            success: function(response) {
+                $submitBtn.unloading();
+                if (response.ResponseCode > 0) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công!',
+                        text: response.Description || 'Lưu thông tin thành công.',
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                    if (id <= 0) {
+                        $(".schedule-id-inp").val(response.Data.NewScheduleId);
+                        if (@(localOperations.ToString().ToLowerInvariant()) && !@(IdentityHelper.Permission.IsUpdate.ToString().ToLowerInvariant())) {
+                            loadList();
+                            $('#modalSchedule').modal('hide');
+                            return;
+                        }
+                    }
+                    loadList();
+                    if (!scheduleCanConfigure && !scheduleCanManageSeats) {
+                        $('#modalSchedule').modal('hide');
+                        return;
+                    }
+                    stepper.next();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Thất bại!',
+                        text: response.Description || 'Có lỗi xảy ra khi lưu dữ liệu.',
+                        confirmButtonText: 'Thử lại'
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                $submitBtn.unloading();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi hệ thống!',
+                    text: 'Không thể kết nối tới máy chủ. Mã lỗi: ' + xhr.status,
+                    confirmButtonText: 'Đóng'
+                });
+                console.error('Lỗi AJAX:', error);
+            },
+            complete: function() { scheduleSaving = false; $submitBtn.unloading(); }
+        });
+    }
+
+    function handleSaveStep2() {
+        if (@(localOperations.ToString().ToLowerInvariant())) {
+            saveLocalScheduleOperations();
+            return;
+        }
+        if (scheduleReadOnly || scheduleSaving) return;
+        if (!scheduleCanConfigure) {
+            if (!scheduleCanManageSeats) return;
+            if (!seatMapLoaded) {
+                Swal.fire({ icon: 'warning', title: 'Chưa tải được sơ đồ', text: 'Vui lòng tải lại sơ đồ trước khi lưu ghế khóa.' });
+                return;
+            }
+            scheduleSaving = true;
+            var selectedIds = blockedSeats.map(function(seat) { return String(seat.id); }).sort();
+            callLockSeatsAPI($('#ScheduleId').val(), selectedIds, function() {
+                loadList();
+                $('#modalSchedule').modal('hide');
+            }).always(function() { scheduleSaving = false; });
+            return;
+        }
+        if (!priceWriteAvailable) {
+            Swal.fire({ icon: 'warning', title: 'Chưa thể lưu giá', text: 'Chưa có dữ liệu giá với ItemID hợp lệ để cập nhật.' });
+            return;
+        }
+        var $form = $("#scheduleForm2")[0];
+        var $submitBtn = $('#scheduleForm2 button[type="submit"]');
+        var id = $("#ScheduleId").val();
+        var formData = new FormData($form);
+        var validPrices = true;
+        $('#price-setting-container .item-container').each(function(index) {
+            const itemId = $(this).data('id');
+            const priceStr = $(this).find('.price-input').val().replace(/\./g, ""); // Loại bỏ dấu chấm
+            const price = Number(priceStr);
+            if (!Number.isSafeInteger(itemId) || itemId <= 0 || !/^\d+$/.test(priceStr) || !Number.isSafeInteger(price) || price < 0) {
+                validPrices = false;
+                return false;
+            }
+
+            formData.append(`ListItems[${index}].ItemID`, itemId);
+            formData.append(`ListItems[${index}].Price`, price);
+        });
+        // Thêm thông tin ghế khóa
+        formData.set('BlockedSeats', blockedSeats.length);
+        var seatSnapshotLoaded = seatMapLoaded;
+        var currentBlockedIds = blockedSeats.map(function(s) {
+            return String(s.id);
+        }).sort();
+        formData.set('BlockedSeatIds', currentBlockedIds.join(','));
+        $.ajax({
+            url: UrlRoot + 'Schedule/SaveDataScheduleStep2',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            beforeSend: function() {
+                $submitBtn.loading();
+            },
+            success: function(response) {
+                $submitBtn.unloading();
+                if (response.ResponseCode > 0) {
+                    // Sau khi set price thành công, kiểm tra và gọi LockSeats nếu có thay đổi
+                    var hasBlockedSeatChanges = JSON.stringify(originalBlockedSeatIds) !== JSON.stringify(currentBlockedIds)
+                        || originalLockReason !== ($('#ReasonBlockSeats').val() || '');
+                    if (hasBlockedSeatChanges) {
+                        if (scheduleReadOnly || !seatSnapshotLoaded || !seatMapLoaded) {
+                            Swal.fire({ icon: 'warning', title: 'Chưa lưu ghế khóa', text: 'Giá đã được lưu. Cần tải thành công sơ đồ ghế trước khi lưu thay đổi ghế khóa.' });
+                            return;
+                        }
+                        callLockSeatsAPI(id, currentBlockedIds, function() {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: 'Lưu thông tin và cập nhật ghế khóa thành công.',
+                                toast: true,
+                                position: 'top',
+                                showConfirmButton: false,
+                                timer: 2000
+                            });
+                            // Cập nhật lại trạng thái ban đầu
+                            originalBlockedSeatIds = currentBlockedIds.slice();
+                            originalLockReason = $('#ReasonBlockSeats').val() || '';
+                            loadList();
+                            $("#modalSchedule").modal("hide");
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: response.Description || 'Lưu thông tin thành công.',
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 2000
+                        });
+                        loadList();
+                        $("#modalSchedule").modal("hide");
+                    }
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Thất bại!',
+                        text: response.Description || 'Có lỗi xảy ra khi lưu dữ liệu.',
+                        confirmButtonText: 'Thử lại'
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                $submitBtn.unloading();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi hệ thống!',
+                    text: 'Không thể kết nối tới máy chủ. Mã lỗi: ' + xhr.status,
+                    confirmButtonText: 'Đóng'
+                });
+                console.error('Lỗi AJAX:', error);
+            }
+        });
+    }
+
+    async function saveLocalScheduleOperations() {
+        if (scheduleReadOnly || scheduleSaving) return;
+        var scheduleId = Number($('#ScheduleId').val());
+        var selectedIds = blockedSeats.map(function(seat) { return String(seat.id); }).sort();
+        var changedSeats = JSON.stringify(selectedIds) !== JSON.stringify(originalBlockedSeatIds);
+        if (scheduleCanManageSeats && !seatMapLoaded) {
+            Swal.fire({ icon: 'warning', title: 'Chưa tải được sơ đồ', text: 'Vui lòng tải lại sơ đồ trước khi lưu ghế khóa.' });
+            return;
+        }
+        if (!changedSeats && originalLockReason !== ($('#ReasonBlockSeats').val() || '')) {
+            Swal.fire({ icon: 'warning', title: 'Chưa có ghế khóa mới', text: 'Lý do đã ghi của ghế đang khóa được giữ nguyên. Hãy kiểm tra lựa chọn ghế.' });
+            return;
+        }
+        var prices = [];
+        if (scheduleCanConfigure) {
+            if (!priceWriteAvailable) {
+                Swal.fire({ icon: 'warning', title: 'Chưa tải được giá', text: 'Vui lòng tải lại giá trước khi lưu.' });
+                return;
+            }
+            var valid = true;
+            $('#price-setting-container .item-container').each(function() {
+                var itemId = Number($(this).data('id'));
+                var raw = String($(this).find('.price-input').val() || '').replace(/\./g, '');
+                var amount = Number(raw);
+                if (!Number.isSafeInteger(itemId) || itemId<=0 || !/^\d+$/.test(raw) || !Number.isSafeInteger(amount) || amount<0) valid=false;
+                prices.push({ ItemID: itemId, Price: amount });
+            });
+            if (!valid || !prices.length) {
+                Swal.fire({ icon: 'warning', title: 'Giá không hợp lệ', text: 'Giá vé phải là số nguyên không âm.' });
+                return;
+            }
+        }
+        var controls = [];
+        $('#scheduleForm2 :input').each(function() { controls.push({element:this,disabled:this.disabled}); this.disabled=true; });
+        scheduleSaving = true;
+        var priceSaved = false;
+        try {
+            if (scheduleCanConfigure) {
+                var data = { ScheduleId: scheduleId };
+                prices.forEach(function(price,index) { data['ListItems['+index+'].ItemID']=price.ItemID; data['ListItems['+index+'].Price']=price.Price; });
+                var saved = await $.ajax({ url: UrlRoot+'Schedule/SaveDataScheduleStep2', type:'POST', data:data });
+                if (!saved || saved.ResponseCode<=0) throw new Error(saved?.Description || 'Chưa lưu được giá.');
+                priceSaved = true;
+            }
+            if (changedSeats && scheduleCanManageSeats) {
+                var locked = await $.ajax({ url: UrlRoot+'Schedule/LockSeats', type:'POST', data:{ScheduleId:scheduleId,SeatIdsJson:JSON.stringify(selectedIds.map(Number)),LockReason:$('#ReasonBlockSeats').val() || ''} });
+                if (!locked || locked.ResponseCode<=0) throw new Error(locked?.Description || 'Chưa lưu được ghế khóa.');
+                originalBlockedSeatIds = selectedIds.slice();
+                originalLockReason = $('#ReasonBlockSeats').val() || '';
+            }
+            scheduleSaving = false;
+            loadList();
+            $('#modalSchedule').modal('hide');
+        } catch (error) {
+            var message = error.responseJSON?.Description || error.message || 'Không thể lưu thay đổi. Vui lòng thử lại.';
+            Swal.fire({icon:'warning',title:'Chưa lưu xong',text:(priceSaved?'Giá đã được lưu. ':'')+message});
+        } finally {
+            scheduleSaving = false;
+            controls.forEach(function(control) { control.element.disabled=control.disabled; });
+        }
+    }
+
+    async function unlockAllSeats() {
+        if (scheduleReadOnly || !scheduleCanManageSeats || !seatMapLoaded) return;
+        $('#all-seats .seat-group.selected').addClass('picked');
+        await unlockPickedSeats();
+    }
+
+    function callLockSeatsAPI(scheduleId, seatIds, onSuccess) {
+        return $.ajax({
+            url: UrlRoot + 'Schedule/LockSeats',
+            type: 'POST',
+            data: {
+                ScheduleId: scheduleId,
+                SeatIdsJson: JSON.stringify(seatIds.map(Number)),
+                LockReason: $('#ReasonBlockSeats').val() || ''
+            },
+            success: function(res) {
+                if (res.ResponseCode > 0) {
+                    if (typeof onSuccess === 'function') onSuccess();
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Cảnh báo',
+                        text: res.Description || 'Cập nhật ghế khóa thất bại.',
+                        confirmButtonText: 'Đóng'
+                    });
+                }
+            },
+            error: function(xhr) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi hệ thống!',
+                    text: 'Không thể cập nhật ghế khóa. Mã lỗi: ' + xhr.status,
+                    confirmButtonText: 'Đóng'
+                });
+            }
+        });
+    }
+</script>
+}
+else
+{
+<script>
+    $('#modalSchedule .form-control').prop('disabled', true);
+</script>
+}

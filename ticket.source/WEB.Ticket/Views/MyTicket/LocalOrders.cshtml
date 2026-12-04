@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Đơn và vé của tôi";
+    ViewData["BodyClass"] = "sub-page ticket-checkout";
+    bool sepayLive = ViewBag.SepayLiveEnabled == true;
+    bool showVietQr = sepayLive && ViewBag.OrderId != null;
+}
+<main class="local-booking checkout-orders" id="localOrders" data-order-id="@ViewBag.OrderId" data-vnpay-enabled="@(ViewBag.VnpayOfflineEnabled == true ? "true" : "false")" data-sepay-live="@(sepayLive ? "true" : "false")">
+    @if (ViewBag.OrderId != null)
+    {
+        @await Html.PartialAsync("_LocalCheckoutHeader", 4)
+    }
+    <div class="checkout-width checkout-body">
+        @Html.AntiForgeryToken()
+        @if (ViewBag.OrderId == null)
+        {
+            <h1 class="checkout-heading">Đơn và vé của tôi</h1>
+        }
+        else
+        {
+            <section id="localOrderResult" class="checkout-result" aria-labelledby="localOrderHeading" aria-live="polite" data-state="loading">
+                <span id="localOrderSymbol" class="checkout-result-symbol" aria-hidden="true" hidden></span>
+                <h2 id="localOrderHeading" class="checkout-heading">Đang tải đơn hàng</h2>
+                <p id="localOrderDescription"></p>
+            </section>
+        }
+        <p id="localOrderMessage" class="checkout-message" role="status" aria-live="polite" hidden></p>
+        <a id="localOrderLogin" class="checkout-button checkout-outline" href="/dang-nhap" hidden>Đăng nhập lại</a>
+        <div class="checkout-order-layout" id="localOrderLayout">
+            <div id="localOrderContent"></div>
+            @if (showVietQr)
+            {
+                <section class="checkout-card checkout-payment" id="localVietQr" hidden>
+                    <div class="checkout-payment-heading">
+                        <h2 class="checkout-subheading">Thanh toán bằng VietQR</h2>
+                        <p class="checkout-timer" data-vietqr-deadline role="timer" aria-label="Thời gian thanh toán còn lại" aria-live="off" hidden></p>
+                    </div>
+                    <p id="localVietQrStatus" class="checkout-payment-status" role="status" aria-live="polite"></p>
+                    <div id="localVietQrDetails"></div>
+                </section>
+            }
+        </div>
+        <div class="checkout-centered-actions">
+            <button class="checkout-button checkout-outline" id="localOrderPrevious" type="button" hidden>Trang trước</button>
+            <button class="checkout-button checkout-outline" id="localOrderNext" type="button" hidden>Trang sau</button>
+            <button class="checkout-button checkout-outline" id="localOrderCancel" type="button" hidden>Hủy đơn và trả ghế</button>
+            <button class="checkout-button checkout-outline" id="localOrderRefresh" type="button" hidden>Kiểm tra trạng thái</button>
+            <a class="checkout-button checkout-outline" id="localOrderListLink" href="@(ViewBag.OrderId == null ? "/san-pham-nghe-thuat" : "/ve-cua-toi/local")">@(ViewBag.OrderId == null ? "Chọn chương trình" : "Đơn và vé của tôi")</a>
+            @if (ViewBag.OrderId != null)
+            {
+                <a class="checkout-button checkout-outline" href="/" id="localOrderHome" hidden>Về trang chủ</a>
+                <a class="checkout-button checkout-primary" href="/san-pham-nghe-thuat" id="localOrderRestart" hidden>Chọn lại vé</a>
+            }
+            <button class="checkout-button checkout-primary" id="downloadTicketPdf" type="button" hidden data-library-url="@Url.Content("~/lib/pdfmake/0.3.11/pdfmake.min.js")" data-qr-library-url="@Url.Content("~/lib/qrcode-generator/2.0.4/qrcode.js")" data-logo-url="@Url.Content("~/images/ticketgo-logo.png")" data-fonts-url="@Url.Content("~/fonts/ticket/")">Tải vé PDF</button>
+        </div>
+        <p id="ticketPdfStatus" role="status" hidden></p>
+        <script type="application/json" id="transactionTicketPdfData">{}</script>
+        <section id="localVnpay" class="checkout-card checkout-payment" hidden>
+            <h2 class="checkout-subheading">VNPAY thử nghiệm</h2>
+            @if (ViewBag.VnpayAutoIssueEnabled == true)
+            {
+                <p>Chế độ thử nghiệm local, không thu tiền. Lần thử mới có callback hợp lệ sẽ tự xác nhận đơn và phát hành vé thử trong thời hạn giữ ghế.</p>
+            }
+            else
+            {
+                <p>Chế độ local, không thu tiền. Biên nhận thử không xác nhận đơn hoặc phát hành vé.</p>
+            }
+            <p id="localVnpayStatus" role="status" aria-live="polite"></p>
+            <div id="localVnpayDetails"></div>
+            <button class="checkout-button checkout-outline" type="button" id="localVnpayPrepare" hidden>Chuẩn bị thanh toán VNPAY thử nghiệm</button>
+        </section>
+        <noscript>Vui lòng bật JavaScript để xem trạng thái đơn và vé.</noscript>
+    </div>
+</main>
+@section Styles {
+    <link rel="stylesheet" href="~/css/local-booking.css" asp-append-version="true" />
+    <style media="print">header,footer,button{display:none!important}.local-ticket{break-inside:avoid}</style>
+}
+@section Scripts {
+    <script src="~/lib/qrcode-generator/2.0.4/qrcode.js"></script>
+    <script src="~/js/ticket-pdf.js" asp-append-version="true"></script>
+    <script src="~/js/local-orders.js" asp-append-version="true"></script>
+    @if (showVietQr)
+    {
+        <script src="~/js/local-vietqr.js" asp-append-version="true"></script>
+    }
+    <script src="~/js/local-vnpay.js" asp-append-version="true"></script>
+}

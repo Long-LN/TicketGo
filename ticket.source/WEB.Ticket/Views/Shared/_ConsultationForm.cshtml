@@ -1,0 +1,21 @@
+@inject IConfiguration Configuration
+@{
+    var localMode = Configuration.GetValue<bool>("Ticket:Local:Enabled");
+}
+<form class="son-consultation" data-consultation action="@Url.Action("SubmitConsultation", "Home")" method="post" data-success-code="@Lib.Utils.Enum.EResponseCode.SUCCESS.Id">
+    @Html.AntiForgeryToken()
+    <label class="son-sr-only" for="consultation-name">Họ và tên</label>
+    <input id="consultation-name" name="FullName" placeholder="Họ và tên *" autocomplete="name" required maxlength="100" />
+    <label class="son-sr-only" for="consultation-phone">Số điện thoại</label>
+    <input id="consultation-phone" name="PhoneNumber" type="tel" placeholder="Số điện thoại *" autocomplete="tel" required pattern="[+0-9 \(\)\-]{9,20}" maxlength="20" />
+    @if (localMode)
+    {
+        <label class="son-sr-only" for="consultation-email">Email</label>
+        <input id="consultation-email" name="Email" type="email" placeholder="Email *" autocomplete="email" required maxlength="100" />
+    }
+    <label class="son-sr-only" for="consultation-project">Dự án quan tâm</label>
+    <input id="consultation-project" name="InterestedProject" placeholder="Dự án quan tâm" maxlength="200" />
+    <button class="son-button son-button--yellow" type="submit">Gửi thông tin</button>
+    <p class="son-consultation__hint" role="status" aria-live="polite" hidden></p>
+    <noscript>Vui lòng bật JavaScript để gửi đăng ký hoặc gọi hotline để được tư vấn.</noscript>
+</form>

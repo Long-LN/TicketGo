@@ -1,0 +1,7 @@
+body .wp1-list-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 0; padding: 16px 0; color: var(--cms-muted); font-size: .85rem; }
+.wp1-list-pager nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wp1-list-pager .wp1-pager-button { min-width: 32px; height: 32px; padding: 4px 8px; border: 1px solid var(--cms-border); border-radius: 6px; background: var(--cms-card); color: var(--cms-text); font: inherit; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+.wp1-list-pager .wp1-pager-button.is-current { background: var(--cms-primary-fill); border-color: var(--cms-accent); color: #fff; opacity: 1; }
+.wp1-list-pager .wp1-pager-button:disabled:not(.is-current) { background: var(--cms-card); color: var(--cms-muted); opacity: .55; cursor: not-allowed; }
+.wp1-list-pager .wp1-pager-button:focus-visible { outline: 2px solid var(--cms-gold); outline-offset: 2px; }
+.wp1-list-pager .wp1-pager-position, .wp1-list-pager .wp1-pager-ellipsis { white-space: nowrap; }

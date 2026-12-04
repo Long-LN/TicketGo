@@ -1,0 +1,52 @@
+@model WEB.Ticket.Models.ServiceSystemViewModel
+@{
+    var isDetail = ViewData["IsServiceDetail"] is true;
+    var detailUrl = Url.ServiceDetail(Model.Title, Model.ServiceId);
+}
+<div class="service-card__actions">
+    <div class="@(isDetail ? "service-intro__actions" : "service-card__action-row")">
+        @if (!isDetail)
+        {
+            <a class="service-action service-action--red" href="@detailUrl">Xem chi tiết</a>
+        }
+        @if (Model.HotlineUrl != null)
+        {
+            <a class="service-action service-action--red" href="@Model.HotlineUrl">
+                @if (isDetail)
+                {
+                    <picture class="service-action__icon">
+                        <source media="(max-width: 800px)" srcset="~/images/service-system/mobile-cta-phone.svg" />
+                        <img src="~/images/service-system/cta-phone.svg" alt="" aria-hidden="true" width="24" height="24" />
+                    </picture>
+                }
+                <span>Gọi hotline</span>
+            </a>
+        }
+        @if (Model.ZaloUrl != null)
+        {
+            <a class="service-action service-action--blue" href="@Model.ZaloUrl" target="_blank" rel="noopener noreferrer">
+                @if (isDetail)
+                {
+                    <img class="service-action__icon" src="~/images/service-system/cta-zalo.png" alt="" aria-hidden="true" width="24" height="24" />
+                }
+                <span>Chat Zalo</span>
+            </a>
+        }
+        @if (isDetail && Model.HasRegister)
+        {
+            <a class="service-action service-action--register" href="#service-registration" data-service-interest="@Model.Title">
+                <picture class="service-action__icon">
+                    <source media="(max-width: 800px)" srcset="~/images/service-system/mobile-cta-send.svg" />
+                    <img src="~/images/service-system/cta-send.svg" alt="" aria-hidden="true" width="24" height="24" />
+                </picture>
+                <span>Đăng ký</span>
+            </a>
+        }
+    </div>
+    @if (!isDetail && Model.HasRegister)
+    {
+        <a class="service-action service-action--register" href="#service-registration" data-service-interest="@Model.Title">
+            <span>Đăng ký</span>
+        </a>
+    }
+</div>

@@ -1,0 +1,154 @@
+@model APIClient.Ticket.Admin.Models.ClientResponse.TicketAPIsAdmin.VoucherGetUsageHistoryResponse
+
+<style>
+    #voucherHistoryTable {
+        font-size: 0.75rem;
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #voucherHistoryTable th {
+        font-size: 0.7rem;
+        padding: 12px 5px;
+        letter-spacing: -0.2px;
+        vertical-align: middle;
+        line-height: 1.2;
+        color: var(--cms-gold-text);
+        background: var(--cms-surface);
+        text-transform: uppercase;
+        font-weight: 800;
+        border-bottom: 2px solid #fde68a;
+        border-top: none;
+    }
+
+    #voucherHistoryTable td {
+        font-size: 0.75rem;
+        padding: 10px 5px;
+        vertical-align: middle;
+        line-height: 1.25;
+        border-bottom: 1px solid var(--cms-border);
+    }
+
+    #voucherHistoryTable .status-pill {
+        padding: 4px 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+    #voucherHistoryTable .status-pill.active {
+        color: var(--cms-success);
+        background: rgba(16, 185, 129, .12);
+        border: 1px solid #a7f3d0;
+    }
+
+    #voucherHistoryTable .status-pill.locked {
+        color: var(--cms-danger);
+        background: rgba(239, 68, 68, .12);
+        border: 1px solid #fecaca;
+    }
+
+    #voucherHistoryTable .status-pill.pending {
+        color: var(--cms-warning);
+        background: var(--cms-surface);
+        border: 1px solid #fcd34d;
+    }
+</style>
+@if (Model != null && Model.Stats != null && !string.IsNullOrEmpty(Model.Stats.VoucherCode))
+{
+    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 20px;">
+        <div style="background: var(--cms-bg); border: 1px solid var(--cms-border); border-radius: 8px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.7rem; color: var(--cms-muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;">Mã Voucher</div>
+            <div style="font-size: 1.1rem; color: var(--cms-text); font-weight: 800; font-family: monospace;">@Model.Stats.VoucherCode</div>
+        </div>
+        <div style="background: var(--cms-card); border: 1px solid #fde68a; border-radius: 8px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.7rem; color: var(--cms-warning); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;">Lượt sử dụng</div>
+            <div style="font-size: 1.1rem; color: var(--cms-warning); font-weight: 800;">@Model.Stats.UsedQuantity.ToString("N0") / @(Model.Stats.TotalQuantity > 0 ? Model.Stats.TotalQuantity.ToString("N0") : "∞")</div>
+        </div>
+        <div style="background: var(--cms-card); border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.7rem; color: var(--cms-success); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;">Giao dịch thành công</div>
+            <div style="font-size: 1.1rem; color: var(--cms-success); font-weight: 800;">@Model.Stats.TransactionCount.ToString("N0")</div>
+        </div>
+        <div style="background: var(--cms-card); border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.7rem; color: var(--cms-info); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;">Khách hàng tiếp cận</div>
+            <div style="font-size: 1.1rem; color: var(--cms-info); font-weight: 800;">@Model.Stats.DistinctUsersCount.ToString("N0")</div>
+        </div>
+        <div style="background: var(--cms-card); border: 1px solid #f5d0fe; border-radius: 8px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.7rem; color: var(--cms-purple); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;">Doanh thu mang lại</div>
+            <div style="font-size: 1.1rem; color: var(--cms-purple); font-weight: 800;">@Model.Stats.TotalTransactionAmount.ToString("N0") đ</div>
+        </div>
+        <div style="background: var(--cms-card); border: 1px solid #fecaca; border-radius: 8px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.7rem; color: var(--cms-danger); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;">Chi phí giảm trừ</div>
+            <div style="font-size: 1.1rem; color: var(--cms-danger); font-weight: 800;">@Model.Stats.TotalDiscountAmount.ToString("N0") đ</div>
+        </div>
+    </div>
+}
+<div class="table-responsive" style="overflow-x: auto; max-width: 100%;">
+    <table class="custom-admin-table" id="voucherHistoryTable" style="white-space: nowrap; font-size: 0.75rem;">
+        <thead>
+            <tr>
+                <th style="width: 50px; text-align: center;">STT</th>
+                <th style="text-align: center;">THỜI GIAN GIAO DỊCH</th>
+                <th style="text-align: center;">MÃ GIAO DỊCH</th>
+                <th style="text-align: center;">MÃ ĐƠN VÉ</th>
+                <th style="text-align: left;">TÀI KHOẢN</th>
+                <th style="text-align: center;">PHƯƠNG THỨC</th>
+                <th style="text-align: left;">LỊCH DIỄN</th>
+                <th style="text-align: right;">TỔNG TIỀN</th>
+                <th style="text-align: right;">SỐ TIỀN ĐƯỢC GIẢM TRỪ VOUCHER</th>
+                <th style="text-align: center;">MÃ VOUCHER</th>
+                <th style="text-align: center;">TRẠNG THÁI</th>
+                <th style="text-align: center;">NGƯỜI TẠO</th>
+            </tr>
+        </thead>
+        <tbody id="voucherHistoryTableBody">
+            @if (Model != null && Model.Usages != null && Model.Usages.Count > 0)
+            {
+                foreach (var item in Model.Usages)
+                {
+                    <tr data-status="@item.OrderStatus">
+                        <td style="text-align: center;">@item.STT</td>
+                        <td style="text-align: center;">@item.UsedAtDisplay</td>
+                        <td style="text-align: center; font-family: monospace;">@item.TransCode_Gateway</td>
+                        <td style="text-align: center; font-weight: 700; color: var(--cms-gold-text);">@item.OrderCode</td>
+                        <td style="text-align: left;">@item.CustomerName (@item.CustomerPhone)</td>
+                        <td style="text-align: center;">@item.PaymentMethod</td>
+                        <td style="text-align: left;">@item.ShowSchedule (@item.ShowName)</td>
+                        <td style="text-align: right;">@item.TotalAmountDisplay</td>
+                        <td style="text-align: right; color: var(--cms-danger); font-weight: 700;">- @item.DiscountAmountDisplay</td>
+                        <td style="text-align: center;">
+                            <b style="color: var(--cms-gold-text); background: rgba(202, 138, 4, 0.15); border: 1px solid rgba(202, 138, 4, 0.3); padding: 3px 6px; border-radius: 4px;">@item.VoucherCode</b>
+                        </td>
+                        <td style="text-align: center;">
+                            @if (item.OrderStatus == "SUCCESS")
+                            {
+                                <span class="status-pill active">@item.OrderStatusLabel</span>
+                            }
+                            else if (item.OrderStatus == "CANCELLED")
+                            {
+                                <span class="status-pill locked">@item.OrderStatusLabel</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill pending">@item.OrderStatusLabel</span>
+                            }
+                        </td>
+                        <td style="text-align: center;">@item.CreatedBy</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="12" class="text-center text-muted" style="padding: 20px;">Không có dữ liệu lịch sử giao dịch nào</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+    if (typeof TableRenderer !== 'undefined') {
+        TableRenderer.renderPagination(@(Model?.TotalRecords ?? 0), @(ViewBag.PageIndex ?? 1), @(ViewBag.PageSize ?? 20), "#voucherHistoryPaginationContainer", "changeVoucherHistoryPage");
+    }
+</script>

@@ -1,0 +1,179 @@
+@model CMS.Models.TicketDetailPageViewModel
+@using Lib.Utils
+@using CMS.Helpers
+@{
+    ViewData["Title"] = "Quản lý vé / Xem chi tiết vé";
+    var localOperations = Config.configuration.GetValue<bool>("Ticket:Local:Enabled");
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Quản lý vé / Xem chi tiết vé</h4>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="ticketDetailTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="tab-order-link" data-toggle="tab" href="#tab-order" role="tab">Thông tin đơn vé</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-seat-link" data-toggle="tab" href="#tab-seat" role="tab">Thông tin đặt ghế</a>
+                </li>
+            </ul>
+
+            <div class="tab-content pt-3">
+                <div class="tab-pane fade show active" id="tab-order" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Thời gian khởi tạo</label>
+                                <input class="form-control" readonly value="@(Model.TicketInfo.CreatedAt.HasValue ? Model.TicketInfo.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : string.Empty)" />
+                            </div>
+                            <div class="form-group">
+                                <label>Mã đơn vé</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.OrderCode" />
+                            </div>
+                            <div class="form-group">
+                                <label>Mã đối tác</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.PartnerCode" />
+                            </div>
+                            <div class="form-group">
+                                <label>Khách hàng</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.CustomerName" />
+                            </div>
+                            <div class="form-group">
+                                <label>Email khách hàng</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.CustomerEmail" />
+                            </div>
+                            <div class="form-group">
+                                <label>Giá trị đơn hàng</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.SubtotalAmount.ToString("N0")" />
+                            </div>
+                            <div class="form-group">
+                                <label>Thành tiền (VND)</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.TotalAmount.ToString("N0")" />
+                            </div>
+                            <div class="form-group">
+                                <label>Mô tả</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.Description" />
+                            </div>
+                            <div class="form-group">
+                                <label>Lý do</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.Reason" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Thời gian kết thúc</label>
+                                <input class="form-control" readonly value="@(Model.TicketInfo.FinishedAt.HasValue ? Model.TicketInfo.FinishedAt.Value.ToString("dd/MM/yyyy HH:mm") : string.Empty)" />
+                            </div>
+                            <div class="form-group">
+                                <label>Mã giao dịch</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.TransactionCode" />
+                            </div>
+                            <div class="form-group">
+                                <label>Show diễn</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.ShowName" />
+                            </div>
+                            <div class="form-group">
+                                <label>Lịch diễn</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.ScheduleText" />
+                            </div>
+                            <div class="form-group">
+                                <label>Số lượng ghế</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.SeatCount" />
+                            </div>
+                            <div class="form-group">
+                                <label>Phí (VND)</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.PaymentFee.ToString("N0")" />
+                            </div>
+                            <div class="form-group">
+                                <label>Phương thức thanh toán</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.PaymentMethod" />
+                            </div>
+                            <div class="form-group">
+                                <label>Trạng thái đơn hàng</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.OrderStatus" />
+                            </div>
+                            <div class="form-group">
+                                <label>Trạng thái giao dịch</label>
+                                <input class="form-control" readonly value="@Model.TicketInfo.TransactionStatus" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-seat" role="tabpanel">
+                    <h5 class="mb-2">Danh sách ghế đặt</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    @if (localOperations) { <th>QR / Vận hành</th><th>Lịch sử gần nhất</th> }
+                                    <th>Mã vé</th>
+                                    <th>Loại ghế</th>
+                                    <th>Vị trí ghế</th>
+                                    <th>Thành tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thời gian</th>
+                                    <th>Nhân viên</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.SeatHistories != null && Model.SeatHistories.Count > 0)
+                                {
+                                    foreach (var seat in Model.SeatHistories)
+                                    {
+                                        <tr>
+                                            <td>@seat.Stt</td>
+                                            @if (localOperations)
+                                            {
+                                                <td data-ticket-id="@seat.TicketId">
+                                                    @if (seat.TicketStatus == "VALID" && seat.CheckInTime == null && !string.IsNullOrEmpty(seat.QRCodeHash))
+                                                    {
+                                                        <div data-ticket-qr="@seat.QRCodeHash" class="ticket-qr" style="width:150px" aria-label="Mã QR vé @seat.TicketCode"></div>
+                                                    }
+                                                    @if (seat.CanRevoke && IdentityHelper.Permission.IsUpdate)
+                                                    {
+                                                        <button class="btn btn-sm btn-outline-danger js-ticket-revoke" type="button" data-ticket-id="@seat.TicketId">Vô hiệu vé</button>
+                                                    }
+                                                </td>
+                                                <td>@seat.LastAction · @(seat.LastActionAt?.ToString("dd/MM/yyyy HH:mm:ss")) · @seat.LastActionBy</td>
+                                            }
+                                            <td>@seat.TicketCode</td>
+                                            <td>@seat.SeatType</td>
+                                            <td>@seat.SeatPosition</td>
+                                            <td class="text-right">@seat.Amount.ToString("N0")</td>
+                                            <td>@seat.CheckInStatusText</td>
+                                            <td>@(seat.CheckInTime.HasValue ? seat.CheckInTime.Value.ToString("dd/MM/yyyy HH:mm") : string.Empty)</td>
+                                            <td>@seat.CheckInStaff</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">Không có dữ liệu</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-3">
+        <a class="btn btn-outline-secondary" href="@Url.Action("TicketManager", "Ticket")">Quay lại</a>
+    </div>
+</div>
+@section Scripts {
+    @if (localOperations)
+    {
+        <script src="~/lib/qrcode-generator/2.0.4/qrcode.js" asp-append-version="true"></script>
+        <script src="~/js/ticket-operations.js" asp-append-version="true"></script>
+    }
+}

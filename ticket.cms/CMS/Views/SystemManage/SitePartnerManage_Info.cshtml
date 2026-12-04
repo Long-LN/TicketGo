@@ -1,0 +1,104 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model SitePartnerGetDetail
+
+@{
+    var info = (Model != null && Model.SitePartnerInfo != null)
+        ? Model.SitePartnerInfo
+        : new SitePartnerInfo();
+    var hasLogo = !string.IsNullOrWhiteSpace(info.LogoUrl);
+    var usedPositions = ViewBag.UsedPositions as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var maxPosition = 100;
+    var isFull = info.PartnerID <= 0;
+    for (var p = 1; p <= maxPosition; p++)
+    {
+        if (!usedPositions.ContainsKey(p))
+        {
+            isFull = false;
+        }
+    }
+}
+
+<form id="formSitePartner">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="hfPartnerID" value="@info.PartnerID" />
+    <input type="hidden" id="hfPartnerLogoUrl" value="@info.LogoUrl" />
+    <input type="hidden" id="hfImageRootUrl" value="@ViewBag.ImageRootUrl" />
+
+    <div class="modal-header">
+        <h5 class="modal-title">
+            @if (info.PartnerID > 0)
+            {
+                <i class="fas fa-edit"></i> <text>Chỉnh sửa thông tin</text>
+            }
+            else
+            {
+                <i class="fas fa-handshake"></i> <text>Thêm mới đối tác tiêu biểu</text>
+            }
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+        @if (isFull)
+        {
+            <div class="alert alert-warning">Đã đủ @maxPosition vị trí. Vui lòng sửa hoặc xóa đối tác hiện có.</div>
+        }
+
+        <div class="form-group">
+            <label for="ddlPartnerPosition">Chọn vị trí (thứ tự hiển thị) <span class="text-danger">*</span></label>
+            <div class="staff-sponsor-position">
+                <select id="ddlPartnerPosition" class="form-control select2">
+                    <option value="0">Chọn vị trí</option>
+                    @for (var position = 1; position <= maxPosition; position++)
+                    {
+                        var isSelected = info.DisplayOrder == position;
+                        var isUsed = usedPositions.ContainsKey(position);
+                        var optionText = "Vị trí " + position;
+                        if (isUsed)
+                        {
+                            optionText = optionText + " — đã có: " + usedPositions[position];
+                        }
+                        <option value="@position" selected="@isSelected" disabled="@isUsed">@optionText</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtPartnerName">Tên đối tác / doanh nghiệp <span class="text-danger">*</span></label>
+            <input type="text" id="txtPartnerName" class="form-control" maxlength="200" value="@info.PartnerName" placeholder="VD: Bộ Văn Hóa Thể Thao & Du Lịch" />
+        </div>
+
+        <div class="form-group mb-0">
+            <label>Tải lên logo đối tác <span class="text-danger">*</span></label>
+            <div class="staff-sponsor-upload">
+                <button type="button" class="btn staff-sponsor-upload-btn" onclick="$('#filePartnerLogo').click()">
+                    <i class="fas fa-upload"></i> Chọn logo đối tác
+                </button>
+                <input type="file" class="d-none" id="filePartnerLogo" accept=".png,.jpg,.jpeg,.svg" onchange="StaffSponsorManage.uploadImage(this, 'SitePartner', '#hfPartnerLogoUrl', '#imgPartnerPreview', '#partnerPreviewContainer', '#partnerEmptyPreview')">
+                <span class="staff-sponsor-file-name">Chưa chọn file nào</span>
+            </div>
+            <div class="sponsor-logo-preview" id="partnerPreviewContainer" style="@(hasLogo ? string.Empty : "display:none;")">
+                <img src="@info.LogoUrl" id="imgPartnerPreview" alt="Logo đối tác" />
+            </div>
+            <div id="partnerEmptyPreview" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn" data-dismiss="modal">Hủy bỏ</button>
+        <button type="button" class="btn btn-primary" disabled="@isFull" onclick="StaffSponsorManage.saveSitePartner(@info.PartnerID)">Lưu đối tác</button>
+    </div>
+</form>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#ddlPartnerPosition').select2({
+            theme: 'bootstrap4',
+            width: '100%',
+            dropdownParent: $('#sponsorModal')
+        });
+    });
+</script>

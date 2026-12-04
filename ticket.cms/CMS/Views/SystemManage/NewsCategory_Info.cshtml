@@ -1,0 +1,96 @@
+@using CMS.Models
+@model NewsCategoryModel
+
+@{
+    var isCreate = Model.CategoryID <= 0;
+}
+
+<div class="modal fade news-category-modal" id="newsCategoryModal" tabindex="-1" role="dialog"
+     aria-labelledby="newsCategoryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newsCategoryModalTitle">
+                    <i class="fas @(isCreate ? "fa-folder-plus" : "fa-edit") mr-2"></i>
+                    @(isCreate ? "THÊM MỚI DANH MỤC BÀI VIẾT" : "CHỈNH SỬA DANH MỤC BÀI VIẾT")
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng" title="Đóng">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form id="frmCategory" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="hfCategoryID" value="@Model.CategoryID" />
+                <input type="hidden" id="hfCategorySlug" value="@Model.Slug" />
+                <input type="hidden" id="hfCategorySubTags" value="@Model.SubTags" />
+                <input type="hidden" id="hfCategoryIsProtect" value="@Model.IsProtect.ToString().ToLowerInvariant()" />
+
+                <div class="modal-body">
+                    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger mb-0" role="alert">
+                            <i class="fas fa-exclamation-circle mr-1"></i>@Model.ErrorMessage
+                        </div>
+                    }
+                    else
+                    {
+                        @if (Model.IsProtect)
+                        {
+                            <div class="alert alert-warning" role="alert">
+                                <i class="fas fa-lock mr-1"></i>Danh mục này được bảo vệ và không thể chỉnh sửa.
+                            </div>
+                        }
+
+                        <div class="form-group">
+                            <label for="txtCategoryName">TÊN CHUYÊN MỤC <span class="text-danger">*</span></label>
+                            <input type="text" id="txtCategoryName" class="form-control"
+                                   maxlength="200" value="@Model.CategoryName"
+                                   placeholder="Nhập tên chuyên mục (VD: Tin tức, Tuyển dụng...)"
+                                   autocomplete="off" @(Model.IsProtect ? "disabled" : null) />
+                            <div id="categoryNameError" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="news-category-subtags-panel">
+                            <div class="news-category-subtags-heading">
+                                <label class="mb-0">DANH SÁCH TAG CON</label>
+                                @if (!Model.IsProtect)
+                                {
+                                    <button type="button" id="btnAddCategorySubTag" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-plus mr-1"></i>Thêm tag con
+                                    </button>
+                                }
+                            </div>
+                            <div id="categorySubTagList" class="news-category-subtag-list"></div>
+                            <div class="news-category-subtags-note">
+                                <i class="far fa-lightbulb" aria-hidden="true"></i>
+                                Các tag con này sẽ được gộp chung hiển thị dưới chuyên mục bài viết tương ứng.
+                            </div>
+                            <div id="categorySubTagsError" class="text-danger small mt-1 d-none"></div>
+                        </div>
+
+                        @if (isCreate)
+                        {
+                            <div class="custom-control custom-checkbox news-category-active-option">
+                                <input type="checkbox" class="custom-control-input" id="chkCategoryActive" checked>
+                                <label class="custom-control-label" for="chkCategoryActive">
+                                    Kích hoạt và hiển thị danh mục này
+                                </label>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="modal-footer news-category-modal-actions">
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">HỦY BỎ</button>
+                    @if (string.IsNullOrWhiteSpace(Model.ErrorMessage) && !Model.IsProtect)
+                    {
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save mr-1"></i>LƯU LẠI
+                        </button>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

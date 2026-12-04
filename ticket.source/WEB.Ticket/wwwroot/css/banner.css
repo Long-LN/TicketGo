@@ -1,0 +1,171 @@
+.banner { position: relative; height: 520px; overflow: hidden; color: #fff; background: #9e1c14; }
+.banner *, .banner *::before, .banner *::after { box-sizing: border-box; }
+.banner :is(h1, p) { margin: 0; }
+.banner__swiper { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
+.banner__slide { position: relative; height: 100%; overflow: hidden; }
+.banner__slide-link { position: absolute; inset: 0; }
+.banner__slide-link:focus-visible { outline: 3px solid #f6b50f; outline-offset: -6px; }
+.banner__photo { position: absolute; left: 0; bottom: 0; width: 100%; height: 810px; object-fit: cover; object-position: center bottom; }
+.banner__shade { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, #520000cc 0%, #52000000 57%), linear-gradient(90deg, #5200007d, transparent 50%, #5200007d); }
+.banner__inner { position: relative; z-index: 2; width: calc(100% - 160px); max-width: 1280px; height: 100%; margin-inline: auto; padding-top: 66px; pointer-events: none; }
+.banner__content { max-width: 433px; }
+.banner__heading { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.banner__eyebrow { color: #f6b50f; font: 400 12px/18px 'Oswald', sans-serif; letter-spacing: 4px; text-transform: uppercase; }
+.banner__eyebrow a { color: inherit; text-decoration: none; pointer-events: auto; }
+.banner__career-crumb-mobile { display: none; }
+.banner h1 { color: #fff; font: 700 52px/60px 'Playfair Display', Georgia, serif; }
+.banner h1 em { color: #f6b50f; }
+.banner__pagination { position: absolute; z-index: 3; bottom: 24px; left: 50%; display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; height: 8px; transform: translateX(-50%); }
+.banner .banner__pagination.swiper-pagination-horizontal { right: auto; bottom: 24px; left: 50%; width: max-content; }
+.banner .banner__pagination .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0; border: 1px solid #fff; background: transparent; opacity: 1; transition: width .25s ease, background-color .25s ease; }
+.banner .banner__pagination .swiper-pagination-bullet-active { width: 20px; border-radius: 12px; background: #fff; }
+.banner__static-carousel { position: absolute; z-index: 3; bottom: 24px; left: 50%; width: 80px; height: 8px; transform: translateX(-50%); }
+
+/* Upload at 1440x520 (36:13) or 2880x1040; keep the existing responsive banner frame. */
+.banner--home-uploaded .banner__photo { inset: 0; height: 100%; object-fit: cover; object-position: center; }
+.banner--home .banner__description { margin: 16px 0; font-size: 16px; line-height: 30px; text-align: justify; }
+.banner--home .banner__action { min-height: 44px; background: #f6b50f; color: #222; pointer-events: auto; }
+.banner__home-shade { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.banner__home-pattern { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.banner--home .banner__inner { z-index: 3; }
+.banner--home .banner__title-accent { display: block; }
+.banner--home .banner__content { text-shadow: 0 2px 7px rgba(0, 0, 0, .65); }
+.banner--home .banner__status { color: #6b2118; text-shadow: none; }
+.banner--home :is(.banner__title-main, .banner__title-accent, .banner__eyebrow, .banner__description) { white-space: pre-line; overflow-wrap: anywhere; }
+.banner--home .banner__slide[aria-hidden="true"] { pointer-events: none; }
+.banner--service .banner__photo { height: 100%; object-position: center 52%; }
+.banner--show-details { height: 275px; }
+.banner--show-details .banner__photo { inset: 0; height: 100%; object-fit: cover; object-position: center; }
+.banner--show-details .banner__content { max-width: 600px; }
+.banner--show-details h1, .banner--news-detail h1 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.2; overflow-wrap: anywhere; }
+.banner--internal-careers-index .banner__photo { height: 810px; }
+.banner--internal-careers-index .banner__content { max-width: 520px; }
+.banner--internal-careers-details { height: auto; min-height: 275px; }
+.banner--internal-careers-details .banner__photo { top: -245px; bottom: auto; height: max(810px, calc(100% + 245px)); }
+.banner--internal-careers-details .banner__content { max-width: 1000px; }
+.banner--internal-careers-details h1 { font-size: 40px; line-height: 1.25; }
+.banner--internal-careers-details .banner__eyebrow { max-width: 100%; line-height: 1.6; }
+.banner--internal-careers-details .banner__inner { height: auto; padding-bottom: 40px; }
+/* Banner chi tiết show / bài nội bộ theo thiết kế desktop: tiêu đề 52/60 căn giữa dọc; tablet/mobile giữ như cũ */
+@media (min-width: 1251px) { .banner:is(.banner--show-details, .banner--internal-activity-details) { display: flex; align-items: center; } .banner:is(.banner--show-details, .banner--internal-activity-details) .banner__inner { height: auto; padding-top: 40px; padding-bottom: 40px; } .banner:is(.banner--show-details, .banner--internal-activity-details) h1 { font-size: 52px; line-height: 60px; } .banner.banner--internal-activity-details .banner__content { max-width: none; } }
+.banner--news-index .banner__photo { height: 100%; object-position: center 48%; }
+.banner--news-index .banner__content { max-width: 540px; }
+.banner--news-detail { height: 275px; }
+.banner--news-detail .banner__photo { top: -290px; bottom: auto; height: 810px; }
+.banner--news-detail .banner__content { max-width: 900px; }
+.banner--account-profile { height: 275px; }
+.banner--account-profile .banner__photo { left: -34.18%; top: -184px; bottom: auto; width: 134.18%; height: 646px; max-width: none; object-fit: cover; }
+.banner--account-profile .banner__shade { background: linear-gradient(90deg, #5200009c 0%, #52000026 58%, #52000014 100%); }
+.banner--account-profile .banner__content { max-width: 1120px; }
+
+@media (min-width: 1800px) {
+    .banner--about .banner__photo { height: 1080px; }
+}
+@media (min-width: 2400px) {
+    .banner--about .banner__photo { height: 1440px; }
+}
+@media (max-width: 1250px) {
+    .banner__inner { width: calc(100% - 80px); }
+}
+@media (max-width: 800px) {
+    .banner { height: 430px; }
+    .banner--internal-careers-details { height: auto; min-height: 430px; }
+    .banner__inner { width: calc(100% - 40px); }
+    .banner h1 { font-size: 40px; line-height: 48px; }
+}
+@media (max-width: 700px) {
+    .banner--about .banner__photo { height: 600px; }
+    .banner__inner { padding-top: 45px; }
+}
+@media (max-width: 560px) {
+    .banner h1 { font-size: 34px; line-height: 42px; }
+}
+@media (max-width: 540px) {
+    .banner { height: 560px; }
+    .banner--show-details { height: 280px; }
+    .banner--internal-careers-details { height: auto; min-height: 300px; }
+    .banner--news-detail { height: 300px; }
+    .banner--account-profile { height: 300px; }
+    .banner--account-profile .banner__photo { left: 0; top: 0; width: 100%; height: 100%; object-position: center 35%; }
+    .banner--account-profile h1 { font-size: 28px; line-height: 1.25; }
+    .banner--account-profile .banner__eyebrow { line-height: 1.6; }
+    .banner--news-detail .banner__photo { top: 0; height: 100%; object-position: center 65%; }
+    .banner--news-detail h1 { font-size: 28px; line-height: 1.25; }
+    .banner--news-detail .banner__eyebrow { line-height: 1.6; }
+    .banner--internal-careers-details .banner__photo { top: 0; height: 100%; }
+    .banner--internal-careers-details h1 { font-size: 27px; line-height: 1.25; }
+    .banner--show-details .banner__photo { top: 0; height: 100%; object-position: 62% center; }
+    .banner--show-details .banner__inner { padding-top: 48px; }
+    .banner--show-details h1 { font-size: 28px; line-height: 36px; }
+    .banner--home .banner__shade { background: linear-gradient(90deg, #520000d9, #52000055); }
+    .banner--home .banner__description { font-size: 14px; line-height: 26px; text-align: left; }
+    .banner--home-uploaded .banner__pagination.swiper-pagination-horizontal { bottom: 12px; }
+}
+@media (max-width: 380px) {
+    .banner__inner { width: calc(100% - 32px); }
+}
+@media (max-width: 800px) {
+    .banner--home { height: 294px; }
+    .banner--home .banner__inner { width: calc(100% - 32px); padding-top: 24px; }
+    .banner--home .banner__content { max-width: none; text-align: center; }
+    .banner--home .banner__heading { align-items: center; }
+    .banner--home h1 { font-size: 28px; line-height: 36px; }
+    .banner--home .banner__title-accent { display: inline; }
+    .banner--home .banner__title-accent::before { content: ' '; }
+    .banner--home .banner__eyebrow { letter-spacing: 3px; }
+    .banner--home .banner__description { margin: 16px 0; font-size: 12px; line-height: 22px; text-align: center; }
+    .banner--home .banner__action { min-height: 36px; padding: 8px 16px; font-size: 12px; line-height: 18px; }
+    .banner--home .banner__pagination, .banner--home .banner__pagination.swiper-pagination-horizontal { bottom: 16px; height: 6px; }
+    .banner--home .banner__pagination .swiper-pagination-bullet { width: 6px; height: 6px; }
+    .banner--home .banner__pagination .swiper-pagination-bullet-active { width: 16px; }
+}
+@media (max-width: 380px) {
+    .banner--home h1 { font-size: 24px; line-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .banner__pagination .swiper-pagination-bullet { transition-duration: .01ms; }
+}
+
+@media (max-width: 800px) {
+    .banner.banner--account-profile { height: 179px; }
+    .banner--account-profile .banner__photo { inset: 0; width: 100%; height: 100%; object-position: center; }
+    .banner--account-profile .banner__shade { background: linear-gradient(0deg, #52000000 0%, #520000cc 50%), linear-gradient(90deg, #5200007d, transparent 50%, #5200007d); }
+    .banner--account-profile .banner__inner { width: calc(100% - 32px); padding-top: 24px; }
+    .banner--account-profile .banner__content { max-width: none; text-align: center; }
+    .banner--account-profile .banner__heading { align-items: center; }
+    .banner.banner--account-profile h1 { width: 100%; font-size: 28px; line-height: 36px; text-wrap: wrap; }
+    .banner--account-profile .banner__eyebrow { line-height: 18px; }
+}
+
+@media (max-width: 800px) {
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) { height: 179px; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__photo { inset: 0; width: 100%; height: 100%; object-position: center; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__shade { background: linear-gradient(0deg, #52000000 0%, #520000cc 50%), linear-gradient(90deg, #5200007d, transparent 50%, #5200007d); }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__inner { width: calc(100% - 32px); padding-top: 24px; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__content { max-width: none; text-align: center; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__heading { align-items: center; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) h1 { font-size: 28px; line-height: 36px; text-wrap: balance; }
+    .banner--show-index h1 br, .banner--show-details .banner__detail-crumb { display: none; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__pagination, .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__pagination.swiper-pagination-horizontal { bottom: 16px; height: 6px; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__pagination .swiper-pagination-bullet { width: 6px; height: 6px; }
+    .banner:is(.banner--show-index, .banner--show-details, .banner--service, .banner--internal-careers-index, .banner--internal-careers-details, .banner--news-index, .banner--news-detail, .banner--ticket-link) .banner__pagination .swiper-pagination-bullet-active { width: 16px; }
+}
+@media (max-width: 380px) {
+    .banner--service h1 { font-size: 24px; line-height: 32px; }
+}
+@media (max-width: 800px) {
+    .banner--internal-careers-index h1 br, .banner--internal-careers-details .banner__detail-crumb { display: none; }
+    .banner__career-crumb-desktop { display: none; }
+    .banner__career-crumb-mobile { display: inline; }
+    .banner.banner--internal-careers-details { height: auto; min-height: 179px; }
+    .banner--internal-careers-details .banner__inner { padding-bottom: 24px; }
+    .banner.banner--internal-activity-details h1 { font-size: 18px; line-height: 24px; }
+    .banner--news-index h1 br, .banner--news-detail .banner__detail-crumb { display: none; }
+    .banner--news-index h1 em { display: block; }
+    .banner.banner--news-detail { height: auto; min-height: 179px; }
+    .banner--news-detail .banner__inner { padding-bottom: 24px; }
+    .banner--news-detail .banner__eyebrow { line-height: 18px; }
+    .banner--news-index .banner__pagination .swiper-pagination-bullet { border: 0; background: url('../images/news/mobile-carousel-dot.svg') center / auto no-repeat; }
+    .banner--news-index .banner__pagination .swiper-pagination-bullet-active { background: #fff; }
+    .banner.banner--ticket-link .banner__inner { padding-top: 50px; }
+}

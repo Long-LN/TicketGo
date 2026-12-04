@@ -1,0 +1,332 @@
+.my-ticket { background: #fffaf3; color: var(--son-text); font: 400 14px/24px 'Manrope', Arial, sans-serif; }
+.my-ticket *, .my-ticket *::before, .my-ticket *::after { box-sizing: border-box; }
+.my-ticket :is(h2, h3, h4, p, dl, dd) { margin: 0; }
+.my-ticket [hidden] { display: none !important; }
+.my-ticket__account-tabs { padding: 24px 0; background: var(--son-search); }
+.my-ticket__account-tabs-inner { display: flex; justify-content: center; gap: 20px; }
+.my-ticket__account-tab { display: inline-flex; flex: 0 1 413px; align-items: center; justify-content: center; gap: 16px; height: 64px; padding: 8px 12px; border: 1px solid var(--son-border); border-radius: 12px; background: var(--son-surface); color: var(--son-text); font-size: 18px; font-weight: 800; text-align: center; text-decoration: none; text-transform: uppercase; }
+.my-ticket__account-tab:hover { background: var(--son-search); }
+.my-ticket__account-tab.is-active { border-color: var(--son-accent); background: var(--son-accent); color: #fff; }
+.my-ticket__account-tab img { display: block; flex: none; }
+.my-ticket__tab-icon, .my-ticket__panel-heading picture, .my-ticket__cancel-deadline picture, .my-ticket__row-button picture { display: grid; flex: none; place-items: center; }
+.my-ticket .my-ticket__mobile { display: none; }
+.my-ticket__content { min-height: 340px; padding: 40px 0 72px; background: linear-gradient(180deg, var(--son-background) 0%, var(--son-search) 100%); }
+.my-ticket__panel { padding: 24px 40px 40px; border: 1px solid var(--son-border); border-radius: 16px; background: var(--son-surface); }
+.my-ticket__filters { display: flex; gap: 24px; min-height: 35px; margin-bottom: 16px; border-bottom: 1px solid #e9e9e9; }
+.my-ticket__filters { scrollbar-width: none; }
+.my-ticket__filters::-webkit-scrollbar { display: none; }
+.my-ticket__filter { position: relative; padding: 0 0 10px; border: 0; background: transparent; color: #333; cursor: pointer; font: 500 14px/24px 'Manrope', Arial, sans-serif; white-space: nowrap; }
+.my-ticket__filter.is-active { color: var(--son-accent); }
+.my-ticket__filter.is-active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: var(--son-accent); content: ''; }
+.my-ticket__table-scroll { overflow-x: auto; }
+.my-ticket__table { width: 100%; border-collapse: separate; border-spacing: 0; color: #454545; font-size: 13px; line-height: 20px; }
+.my-ticket__table th, .my-ticket__table td { padding: 16px 9px; border-right: 1px solid #f1efed; border-bottom: 1px solid #f1efed; vertical-align: middle; }
+.my-ticket__table th:first-child, .my-ticket__table td:first-child { border-left: 1px solid #f1efed; }
+.my-ticket__table thead th { padding: 12px 9px; background: #f9f3ec; color: #292929; font-weight: 700; text-align: center; }
+.my-ticket__table thead th:first-child { border-top-left-radius: 8px; }
+.my-ticket__table thead th:last-child { border-top-right-radius: 8px; }
+.my-ticket__table tbody tr:last-child td:first-child { border-bottom-left-radius: 8px; }
+.my-ticket__table tbody tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+.my-ticket__table td:first-child, .my-ticket__table td:nth-child(n+5) { text-align: center; }
+.my-ticket__table td[data-label='Mã đơn vé'] { white-space: nowrap; }
+.my-ticket__table td time { white-space: nowrap; }
+.my-ticket__venue { color: #767676; }
+.my-ticket__status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.my-ticket__status img { display: block; flex: none; }
+.my-ticket__status--success { background: #e2f6e7; color: #28a75a; }
+.my-ticket__status--pending { background: #fde8e8; color: #e53e39; }
+.my-ticket__status--refunded { background: #e3f5ff; color: #00a4e8; }
+.my-ticket__status--other { background: #fff3dc; color: #ac6a00; }
+.my-ticket__row-actions { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.my-ticket__row-button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 20px; background: #fff0dc; color: #ce2820; cursor: pointer; font: 700 11px/18px 'Manrope', Arial, sans-serif; text-transform: uppercase; white-space: nowrap; }
+.my-ticket__row-button:hover { background: #ffdfbd; }
+.my-ticket__row-button img { display: block; flex: none; }
+.my-ticket__empty { padding: 28px 0 8px; color: #686868; text-align: center; }
+.my-ticket__modal { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.my-ticket__modal-backdrop { position: absolute; inset: 0; background: #0008; }
+.my-ticket__modal-dialog { position: relative; width: min(1166px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 32px 64px; border-radius: 12px; outline: 0; background: var(--son-surface); box-shadow: 0 8px 24px #0002; }
+.my-ticket__modal-close, .my-ticket__error-close { position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.my-ticket__modal-close img, .my-ticket__error-close img { display: block; }
+.my-ticket__modal-title { margin-bottom: 32px !important; font: 700 36px/50px 'Playfair Display', Georgia, serif; text-align: center; text-transform: uppercase; }
+.my-ticket__detail-note { margin: -20px 0 32px !important; color: #777; text-align: center; }
+.my-ticket__detail-note strong { color: var(--son-accent); }
+.my-ticket__detail-panel { padding: 16px 24px; border: 1px solid var(--son-border); border-radius: 8px; background: var(--son-surface); }
+.my-ticket__detail-panel + .my-ticket__detail-panel { margin-top: 16px; }
+.my-ticket__panel-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px !important; font: 700 20px/24px 'Manrope', Arial, sans-serif; text-transform: uppercase; }
+.my-ticket__panel-heading img { display: block; flex: none; }
+.my-ticket__detail-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.my-ticket__detail-column + .my-ticket__detail-column, .my-ticket__detail-columns--cancel > :last-child { position: relative; }
+.my-ticket__detail-column + .my-ticket__detail-column::before, .my-ticket__detail-columns--cancel > :last-child::before { position: absolute; top: 0; bottom: 0; left: -24px; width: 1px; background: var(--son-border); content: ''; }
+.my-ticket__detail-column h4 { margin-bottom: 8px; padding: 8px; border-radius: 8px; background: #faf3ec; font: 700 16px/24px 'Manrope', Arial, sans-serif; text-align: center; }
+.my-ticket__definition-list > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; min-height: 40px; padding: 4px 0; }
+.my-ticket__definition-list dt { flex: 0 0 auto; color: #7a7a7a; }
+.my-ticket__definition-list dd { min-width: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.my-ticket__detail .my-ticket__detail-panel:first-of-type { min-height: 412px; }
+.my-ticket__cancel-deadline { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 8px !important; padding: 8px 12px; border-radius: 8px; background: #f9e8e8; font-size: 13px; }
+.my-ticket__cancel-deadline img { display: block; flex: none; }
+.my-ticket__cancel-deadline strong { color: var(--son-accent); }
+.my-ticket__qr-panel { min-height: 366px; }
+.my-ticket__qr-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.my-ticket__qr-heading p { color: var(--son-accent); font-weight: 700; text-align: right; }
+.my-ticket__qr-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.my-ticket__qr-slider { width: 100%; }
+.my-ticket__qr-slide { flex: 0 0 235px; width: 235px; }
+.my-ticket__qr-ticket { position: relative; display: flex; flex: 0 0 235px; flex-direction: column; width: 235px; height: 298px; overflow: hidden; background: var(--son-surface) url('../images/my-ticket/ticket-bg.svg') center / 235px 298px no-repeat; }
+.my-ticket__qr-ticket-top { display: grid; place-items: center; height: 79px; }
+.my-ticket__qr-brand { display: block; font-size: 1.5rem; font-weight: 800; }
+.my-ticket__qr-image-wrap { position: relative; display: grid; flex: 1; place-items: center; padding: 14px 0; }
+.my-ticket__qr-image { display: block; width: 140px; height: 140px; object-fit: contain; }
+.my-ticket__qr-ticket.is-inactive .my-ticket__qr-image { opacity: .3; }
+.my-ticket__qr-stamp { position: absolute; z-index: 1; width: 187px; height: auto; }
+.my-ticket__qr-missing { color: #777; font-size: 12px; }
+.my-ticket__qr-retry { position: absolute; padding: 8px 12px; border: 1px solid var(--son-accent); border-radius: 8px; background: var(--son-surface); color: var(--son-accent); cursor: pointer; font: 700 12px/20px 'Manrope', Arial, sans-serif; }
+.my-ticket__qr-image-wrap.has-error .my-ticket__qr-image { visibility: hidden; }
+.my-ticket__qr-image-wrap.has-error .my-ticket__qr-stamp { display: none; }
+.my-ticket__qr-seat { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 24px; border-radius: 0 0 10px 10px; background: #e73a31; color: #fff; font: 700 20px/27px 'Manrope', Arial, sans-serif; }
+.my-ticket__qr-seat strong { font: inherit; }
+.my-ticket__cancel .my-ticket__detail-panel:first-of-type { min-height: 208px; }
+.my-ticket__detail-columns--cancel { gap: 48px; }
+.my-ticket__refund-amount { color: var(--son-accent); }
+.my-ticket__reason-panel { min-height: 150px; }
+.my-ticket__required { color: var(--son-accent); }
+.my-ticket__reason-label { display: contents; }
+.my-ticket__panel-heading .my-ticket__refund-edit-icon { display: contents; }
+.my-ticket__refund-edit-icon source { display: none; }
+.my-ticket__reason-panel textarea { display: block; width: 100%; min-height: 82px; padding: 12px 24px; border: 1px solid #d8d8d8; border-radius: 8px; outline: 0; background: var(--son-surface); color: var(--son-text); font: inherit; resize: vertical; }
+.my-ticket__reason-panel textarea:focus { border-color: var(--son-border); box-shadow: 0 0 0 2px #e5aa6540; }
+.my-ticket__cancel-error { margin-top: 12px !important; color: var(--son-accent); }
+.my-ticket__cancel-actions { display: flex; gap: 16px; margin-top: 32px; }
+.my-ticket__cancel-actions button { flex: 1 1 0; height: 48px; border-radius: 8px; cursor: pointer; font: 700 14px/20px 'Manrope', Arial, sans-serif; }
+.my-ticket__cancel-back { border: 1px solid var(--son-accent); background: var(--son-surface); color: var(--son-accent); }
+.my-ticket__cancel-submit { border: 0; background: var(--son-brand); color: #fff; }
+.my-ticket__cancel-submit:disabled { cursor: wait; opacity: .65; }
+.my-ticket__modal-message { padding: 60px 20px; text-align: center; }
+.my-ticket__error-dialog { position: relative; width: min(600px, 100%); min-height: 237px; overflow: hidden; padding: 32px 64px; border-radius: 12px; outline: 0; background: var(--son-surface); box-shadow: 0 8px 24px #0003; text-align: center; }
+.my-ticket__error-dialog > * { position: relative; z-index: 1; }
+.my-ticket__error-dialog > .my-ticket__error-close { position: absolute; top: 16px; right: 16px; z-index: 2; }
+.my-ticket__error-icon { display: grid; justify-items: center; margin: 0 auto 16px; }
+.my-ticket__error-icon img { display: block; }
+.my-ticket__error-dialog h2 { font: 700 30px/45px 'Playfair Display', Georgia, serif; }
+.my-ticket__error-dialog p { margin-top: 8px; color: #777; font-size: 16px; line-height: 24px; }
+.my-ticket__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+body.my-ticket-modal-open { overflow: hidden; }
+@media (max-width: 1200px) {
+    .my-ticket__panel { padding-inline: 20px; }
+    .my-ticket__table { min-width: 1050px; }
+}
+@media (max-width: 800px) {
+    .my-ticket .my-ticket__mobile { display: block; }
+    .my-ticket .my-ticket__desktop { display: none; }
+    .my-ticket__account-tabs-inner, .my-ticket__content > .son-container { width: calc(100% - 32px); }
+    .my-ticket__account-tabs-inner { gap: 8px; align-items: stretch; }
+    .my-ticket__account-tab { flex: 1 1 0; gap: 8px; min-width: 0; min-height: 42px; height: auto; padding: 8px; border-radius: 8px; font-size: 14px; line-height: 24px; }
+    .my-ticket__account-tab.is-active { padding-block: 9px; border-width: 0; background: var(--son-accent); }
+    .my-ticket__tab-icon { width: 20px; height: 20px; }
+    .my-ticket__account-tab > span { min-width: 0; }
+    .my-ticket__content { min-height: 0; padding: 24px 0 40px; background: linear-gradient(180deg, var(--son-background) 49.939%, var(--son-search) 100%); }
+    .my-ticket__panel { padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .my-ticket__filters { gap: 24px; overflow-x: auto; border-color: var(--son-line); }
+    .my-ticket__filter { font-weight: 600; }
+    .my-ticket__table-scroll { overflow: visible; }
+    .my-ticket__table { display: block; min-width: 0; }
+    .my-ticket__table thead { display: none; }
+    .my-ticket__table tbody { display: flex; flex-direction: column; gap: 8px; }
+    .my-ticket__table tbody tr { display: flex; flex-direction: column; gap: 8px; padding: 11px 15px; border: 1px solid var(--son-border); border-radius: 8px; background: var(--son-surface); }
+    .my-ticket__table tbody td { display: block; padding: 0; border: 0 !important; text-align: left !important; }
+    .my-ticket__table tbody :is(td:first-child, td:nth-child(n+4):nth-child(-n+8), td.my-ticket__no-cancel) { display: none; }
+    .my-ticket__table tbody td.my-ticket__order-header { display: flex; align-items: center; gap: 12px; min-height: 40px; white-space: normal; }
+    .my-ticket .my-ticket__order-number { position: relative; display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: #fff; font-size: 14px; font-weight: 800; line-height: 22px; }
+    .my-ticket__order-number img { position: absolute; inset: 0; }
+    .my-ticket__order-number img:nth-child(2) { inset: 3px; }
+    .my-ticket__order-number span { position: relative; }
+    .my-ticket__order-summary { display: flex; flex: 1; align-items: flex-start; gap: 10px; min-width: 0; }
+    .my-ticket__order-code { flex: 1; min-width: 0; color: #222; font-size: 14px; font-weight: 700; line-height: 24px; overflow-wrap: anywhere; }
+    .my-ticket .my-ticket__order-caption { display: inline; color: var(--son-muted); font-weight: 400; }
+    .my-ticket .my-ticket__status.my-ticket__mobile { display: inline-flex; flex: none; padding: 4px 8px; font-size: 12px; font-weight: 700; line-height: 16px; }
+    .my-ticket__status--success { background: #3db65826; color: #3db658; }
+    .my-ticket__status--pending { background: #882a3b26; color: var(--son-accent); }
+    .my-ticket__status--refunded { background: #00bbff26; color: #00bbff; }
+    .my-ticket__order-info { padding: 16px; border-radius: 4px; background: #ffecd44d; }
+    .my-ticket__show-link { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; margin: 0 0 8px; padding: 0; border: 0; background: transparent; color: var(--son-text); cursor: pointer; font: 700 14px/24px 'Manrope', Arial, sans-serif; text-align: left; text-transform: uppercase; }
+    .my-ticket__show-link span { min-width: 0; overflow-wrap: anywhere; }
+    .my-ticket__show-link img { display: block; flex: none; }
+    .my-ticket__metadata { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); gap: 8px 4px; color: #222; font-size: 13px; line-height: 18px; }
+    .my-ticket__metadata > * { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+    .my-ticket__metadata img { display: block; flex: none; }
+    .my-ticket__metadata time { min-width: 0; }
+    .my-ticket__table td .my-ticket__metadata time { white-space: normal; }
+    .my-ticket__place-link { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; text-align: left; }
+    .my-ticket__row-actions { justify-content: flex-end; margin-top: 4px; }
+    .my-ticket__row-actions [data-ticket-open='detail'] { display: none; }
+    .my-ticket__row-button { min-height: 36px; padding: 8px 24px; background: var(--son-search); font-size: 12px; line-height: 20px; }
+    .my-ticket__modal { align-items: flex-start; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+    .my-ticket__modal-backdrop { position: fixed; }
+    .my-ticket__modal-dialog { width: min(600px, 100%); max-height: none; overflow: hidden; padding: 32px 24px; background: var(--son-background); }
+    .my-ticket__modal-dialog > [data-ticket-modal-content] { position: relative; z-index: 1; }
+    .my-ticket__modal-close { top: 0; right: 0; }
+    .my-ticket__modal-title { font-size: 24px; line-height: 32px; }
+    .my-ticket__detail-note { margin-top: -24px !important; color: var(--son-muted); }
+    .my-ticket__detail--used .my-ticket__detail-note { display: none; }
+    .my-ticket__detail-panel { padding: 15px 23px; border-color: var(--son-border); }
+    .my-ticket__panel-heading { font-size: 18px; }
+    .my-ticket__detail-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .my-ticket__detail-column + .my-ticket__detail-column::before, .my-ticket__detail-columns--cancel > :last-child::before { display: none; }
+    .my-ticket__detail .my-ticket__detail-panel:first-of-type, .my-ticket__cancel .my-ticket__detail-panel:first-of-type { min-height: 0; }
+    .my-ticket__detail-column h4 { background: var(--son-background); }
+    .my-ticket__definition-list { display: flex; flex-direction: column; gap: 8px; }
+    .my-ticket__definition-list > div { gap: 8px; min-height: 32px; font-size: 14px; }
+    .my-ticket__definition-list dt { flex-shrink: 1; min-width: 0; color: var(--son-muted); font-weight: 500; }
+    .my-ticket__detail .my-ticket__detail-column:first-child .my-ticket__definition-list > div:nth-child(2) { gap: 0; }
+    .my-ticket__detail .my-ticket__detail-column:first-child .my-ticket__definition-list > div:nth-child(2) dt { flex: 0 0 122px; }
+    .my-ticket__detail .my-ticket__detail-column:first-child .my-ticket__definition-list > div:nth-child(2) dd { flex: 1; }
+    .my-ticket__detail-column + .my-ticket__detail-column .my-ticket__definition-list dd { max-width: 176px; }
+    .my-ticket__cancel-deadline { background: #882a3b1a; font-size: 14px; font-weight: 500; }
+    .my-ticket .my-ticket__cancel-deadline.my-ticket__mobile { display: flex; }
+    .my-ticket__qr-panel { min-height: 0; }
+    .my-ticket__qr-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; margin-bottom: 12px; }
+    .my-ticket__qr-heading .my-ticket__panel-heading { margin-bottom: 0 !important; }
+    .my-ticket__qr-heading p { grid-column: 1 / -1; color: var(--son-accent); text-align: left; }
+    .my-ticket .my-ticket__qr-count { min-width: 54px; padding: 0 7px; border-radius: 50px; background: var(--ticket-gold-light); color: #222; font-size: 14px; font-weight: 700; line-height: 24px; text-align: center; }
+    .my-ticket .my-ticket__qr-slider { width: 100%; overflow: hidden; }
+    .my-ticket__qr-list { flex-wrap: nowrap; justify-content: flex-start; gap: 24px; }
+    .my-ticket__qr-slider.swiper-initialized .my-ticket__qr-list { gap: 0; }
+    .my-ticket__qr-slider:not(.swiper-initialized) { overflow-x: auto; scroll-snap-type: x mandatory; }
+    .my-ticket__qr-slider:not(.swiper-initialized) .my-ticket__qr-slide { scroll-snap-align: start; }
+    .my-ticket__qr-slide { height: 298px; }
+    .my-ticket__qr-ticket { background: url('../images/booking/info-result/mobile-ticket-bg.svg') center / 235px 298px no-repeat; }
+    .my-ticket__qr-ticket-top { position: absolute; top: 12px; left: 0; width: 100%; height: 56px; }
+    .my-ticket .my-ticket__qr-line { position: absolute; top: 79.125px; left: 19.625px; }
+    .my-ticket__qr-image-wrap { position: absolute; top: 94px; left: 48px; width: 140px; height: 140px; padding: 10px; background: var(--son-surface); }
+    .my-ticket__qr-image { width: 120px; height: 120px; }
+    .my-ticket__qr-ticket.is-inactive .my-ticket__qr-image { opacity: .2; }
+    .my-ticket__qr-stamp { top: 20px; left: -22.5px; height: 86px; }
+    .my-ticket__qr-seat { position: absolute; right: 0; bottom: 0; left: 0; align-items: flex-start; padding: 8px 24px; border-radius: 0 0 12px 12px; background: #e03c31; line-height: normal; }
+    .my-ticket__qr-seat strong { height: 32px; font-weight: 600; }
+    .my-ticket :is(button, a):focus-visible { outline: 2px solid var(--son-accent); outline-offset: 3px; }
+}
+@media (max-width: 420px) {
+    .my-ticket__account-tab { gap: 6px; padding-inline: 6px; font-size: 12px; }
+    .my-ticket__account-tab:first-child { flex-grow: 1.35; }
+    .my-ticket__order-summary { flex-wrap: wrap; gap: 4px 8px; }
+    .my-ticket__order-code { flex-basis: 100%; }
+    .my-ticket__metadata { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+    .my-ticket__modal-dialog { padding-inline: 16px; }
+    .my-ticket__detail-panel { padding-inline: 15px; }
+}
+@media (max-width: 360px) {
+    .my-ticket__account-tab { line-height: 20px; }
+    .my-ticket__order-info { padding: 12px; }
+    .my-ticket__metadata { grid-template-columns: minmax(0, 1fr); }
+    .my-ticket__modal-title { font-size: 22px; }
+    .my-ticket__panel-heading { font-size: 16px; }
+    .my-ticket__definition-list > div { gap: 6px; font-size: 13px; }
+    .my-ticket__definition-list dt { max-width: 45%; }
+    .my-ticket__detail-column + .my-ticket__detail-column .my-ticket__definition-list dd { max-width: 55%; }
+    .my-ticket__qr-heading { gap: 8px; }
+    .my-ticket__qr-panel { padding-inline: 8px; }
+}
+
+@media (max-width: 800px) {
+    .my-ticket__modal--cancel, .my-ticket__modal--error { align-items: safe center; }
+    .my-ticket__modal--cancel .my-ticket__modal-dialog { box-shadow: 0 8px 24px #00000026; }
+    .my-ticket__modal--cancel .my-ticket__modal-close { display: none; }
+    .my-ticket__cancel .my-ticket__modal-title { max-width: none; font-size: 24px; line-height: 32px; }
+    .my-ticket__cancel .my-ticket__detail-columns--cancel { gap: 8px; }
+    .my-ticket__cancel .my-ticket__definition-list dd { max-width: 65%; }
+    .my-ticket__cancel .my-ticket__definition-list:first-child > div:last-child dd { max-width: 176px; white-space: pre-line; }
+    .my-ticket__cancel .my-ticket__refund-amount { color: var(--son-accent); font-weight: 700; }
+    .my-ticket__cancel .my-ticket__required { color: var(--son-accent); }
+    .my-ticket__cancel .my-ticket__reason-label { display: block; }
+    .my-ticket__cancel .my-ticket__refund-edit-icon { position: relative; display: block; width: 24px; height: 24px; }
+    .my-ticket__refund-edit-icon img { position: absolute; top: 2px; left: 3px; }
+    .my-ticket__cancel .my-ticket__reason-panel textarea { min-height: 82px; padding: 11px 15px; border-color: #d4d4d4; font-size: 14px; line-height: 25.6px; resize: none; }
+    .my-ticket__reason-panel textarea::placeholder { color: var(--son-muted); opacity: 1; }
+    .my-ticket__cancel .my-ticket__cancel-actions { flex-direction: row; gap: 16px; margin-top: 32px; }
+    .my-ticket__cancel-actions button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 8px; }
+    .my-ticket__cancel-back { border-color: var(--son-accent); background: var(--son-background); color: var(--son-accent); }
+    .my-ticket__cancel-submit { background: var(--son-brand); }
+    .my-ticket__modal--error .my-ticket__error-dialog { width: min(408px, 100%); min-height: 0; padding: 32px 48px; background: var(--son-background); box-shadow: 0 8px 24px #00000026; }
+    .my-ticket__error-dialog .my-ticket__error-close { top: 0; right: 0; }
+    .my-ticket__error-dialog .my-ticket__error-close:not(:focus-visible) { clip-path: inset(50%); }
+    .my-ticket__error-dialog h2 { font-size: 24px; line-height: 32px; }
+    .my-ticket__error-dialog p { color: var(--son-muted); font-size: 14px; line-height: 24px; overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+    .my-ticket__cancel .my-ticket__modal-title { font-size: 22px; }
+    .my-ticket__cancel .my-ticket__definition-list:first-child > div:last-child dd { max-width: 65%; }
+    .my-ticket__cancel-actions button { padding-inline: 4px; font-size: 12px; line-height: 18px; }
+    .my-ticket__modal--error .my-ticket__error-dialog { padding-inline: 32px; }
+    .my-ticket__error-dialog h2 { font-size: 22px; }
+}
+
+.my-ticket__detail-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.my-ticket__btn-download {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--son-brand);
+    color: #fff;
+    cursor: pointer;
+    font: 700 14px/20px 'Manrope', Arial, sans-serif;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+}
+
+.my-ticket__btn-download:hover {
+    opacity: 0.9;
+}
+
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+    .my-ticket__modal,
+    .my-ticket__modal * {
+        visibility: visible !important;
+    }
+    .my-ticket__modal {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        padding: 0 !important;
+        background: none !important;
+    }
+    .my-ticket__modal-backdrop,
+    .my-ticket__modal-close,
+    .my-ticket__detail-actions,
+    .my-ticket__row-actions,
+    .son-header,
+    .son-footer,
+    .my-ticket__account-tabs,
+    .my-ticket__content {
+        display: none !important;
+    }
+    .my-ticket__modal-dialog {
+        position: static !important;
+        width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: var(--son-surface) !important;
+    }
+    .my-ticket__qr-list {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 16px !important;
+    }
+    .my-ticket__qr-ticket {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+}

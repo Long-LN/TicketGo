@@ -1,0 +1,227 @@
+@{
+    ViewData["Title"] = "Quản lý banner";
+    var bannerImageHint = "Gợi ý: tỷ lệ 36:13 · 1440 × 520 hoặc 2880 × 1040px";
+}
+
+<div id="MainContainer" class="banner-manage-page">
+    <section class="content">
+        <div class="container-fluid">
+    <input type="hidden" id="hfBannerImageRootUrl" value="@ViewBag.ImageRootUrl" />
+    <div class="banner-page-heading">
+        <div>
+            <h2>QUẢN LÝ BANNER THEO DANH MỤC</h2>
+            <p>Quản lý ảnh nền và nội dung banner theo danh mục.</p>
+        </div>
+
+    </div>
+
+    <div class="banner-filter-bar">
+        <div class="banner-filter-keyword">
+            <label for="bannerSearchKeyword">TÌM KIẾM DANH MỤC</label>
+            <input type="search" id="bannerSearchKeyword" class="banner-filter-control" placeholder="Tên danh mục, trang..." autocomplete="off" />
+        </div>
+        <div class="banner-filter-category">
+            <label for="bannerTypeFilter">CHỌN DANH MỤC</label>
+            <select id="bannerTypeFilter" class="banner-filter-control">
+                <option value="ALL">-- Tất cả danh mục --</option>
+                <option value="HOME">Trang chủ</option>
+                <option value="ABOUT">Về chúng tôi</option>
+                <option value="ART_PRODUCTS">Sản phẩm nghệ thuật</option>
+                <option value="SERVICES">Hệ thống dịch vụ</option>
+                <option value="NEWS">Tin tức &amp; Sự kiện</option>
+            </select>
+        </div>
+        <div class="banner-filter-status">
+            <label for="bannerStatusFilter">TRẠNG THÁI</label>
+            <select id="bannerStatusFilter" class="banner-filter-control">
+                <option value="ALL">-- Tất cả trạng thái --</option>
+                <option value="ACTIVE">Hiển thị</option>
+                <option value="HIDDEN">Ẩn</option>
+            </select>
+        </div>
+        <button type="button" class="banner-btn-gold" id="btnSearch"><i class="fas fa-search" aria-hidden="true"></i> TÌM KIẾM</button>
+    </div>
+
+    <div class="banner-table-shell table-responsive">
+        <table class="banner-category-table" id="bannerTable">
+            <thead>
+                <tr>
+                    <th class="text-center">STT</th>
+                    <th>DANH MỤC / TRANG</th>
+                    <th class="text-center">DANH SÁCH BANNER (XEM TRƯỚC)</th>
+                    <th class="text-center">SỐ LƯỢNG</th>
+                    <th class="text-center">NGÀY CẬP NHẬT</th>
+                    <th class="text-center">TRẠNG THÁI</th>
+                    <th class="text-center">CHỨC NĂNG</th>
+                </tr>
+            </thead>
+            <tbody id="bannerTableBody">
+                <tr><td colspan="7" class="banner-table-message">Đang tải danh mục banner...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="banner-pagination" aria-label="Phân trang danh mục banner">
+        <span id="bannerPageCount">0 danh mục</span>
+        <div class="banner-pagination-controls">
+            <button type="button" id="bannerPrevPage" class="banner-btn-table banner-btn-cancel" disabled>Trang trước</button>
+            <span id="bannerPageNumber" role="status" aria-live="polite">Trang 1 / 1</span>
+            <button type="button" id="bannerNextPage" class="banner-btn-table banner-btn-cancel" disabled>Trang sau</button>
+        </div>
+    </nav>
+        </div>
+    </section>
+</div>
+
+<div class="banner-modal-overlay" id="addBannerModal" role="dialog" aria-modal="true" aria-labelledby="addBannerModalTitle" hidden>
+    <div class="banner-modal-box">
+        <button type="button" class="banner-modal-close" data-banner-close="addBannerModal" aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <h3 id="addBannerModalTitle"><i class="fas fa-layer-group" aria-hidden="true"></i> QUẢN LÝ DANH SÁCH BANNER</h3>
+        <form id="formBannerBatch" data-success-code="@Lib.Utils.Enum.EResponseCode.SUCCESS.Id" data-revision-conflict-code="@Lib.Utils.Enum.EResponseCode.DATA_CHANGED.Id">
+            @Html.AntiForgeryToken()
+            <p id="bannerOperationStatus" role="status" aria-live="polite"></p>
+            <div class="banner-modal-fields">
+                <div>
+                    <label for="bInputType">DANH MỤC / TRANG HIỆN CÓ *</label>
+                    <select id="bInputType" class="banner-filter-control" required>
+                        <option value="HOME">Trang chủ</option>
+                        <option value="ABOUT">Về chúng tôi</option>
+                        <option value="ART_PRODUCTS">Sản phẩm nghệ thuật</option>
+                        <option value="SERVICES">Hệ thống dịch vụ</option>
+                        <option value="NEWS">Tin tức &amp; Sự kiện</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="bCategoryStatus">TRẠNG THÁI KHU VỰC</label>
+                    <select id="bCategoryStatus" class="banner-filter-control">
+                        <option value="ACTIVE">Hiển thị trên Web</option>
+                        <option value="HIDDEN">Tạm ẩn</option>
+                    </select>
+                </div>
+            </div>
+            <div class="banner-upload-toolbar">
+                <button type="button" class="banner-btn-gold" id="btnBannerUpload"><i class="fas fa-cloud-upload-alt" aria-hidden="true"></i> UP 1 LÚC NHIỀU ẢNH</button>
+                <input type="file" id="bBatchFileInput" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+                <p id="bHomeUploadHint"><i class="fas fa-info-circle" aria-hidden="true"></i> @bannerImageHint</p>
+                <p><i class="fas fa-info-circle" aria-hidden="true"></i> Chọn nhiều ảnh để tải tự động; kéo thả để đổi thứ tự.</p>
+            </div>
+            <div class="banner-editor-layout">
+                <div class="banner-selector-panel">
+                    <div class="banner-modal-list-header">
+                        <label for="bDraggableList"><i class="fas fa-list-ol" aria-hidden="true"></i> CHỌN BANNER ĐỂ CHỈNH</label>
+                        <span>Kéo hoặc dùng ▲ ▼ để đổi thứ tự</span>
+                    </div>
+                    <div id="bDraggableList" class="banner-draggable-list" tabindex="0"></div>
+                </div>
+                <div class="banner-editor-panel">
+                    <section class="banner-preview-section" aria-labelledby="bPreviewHeading">
+                        <div class="banner-preview-heading">
+                            <h4 id="bPreviewHeading">Xem trước banner đầu trang</h4>
+                            <span id="bPreviewPosition" aria-live="polite"></span>
+                        </div>
+                        <div class="banner-home-preview" id="bHomePreview">
+                            <img id="bPreviewImage" alt="" hidden />
+                            <div class="banner-preview-overlay" id="bPreviewOverlay" aria-hidden="true"></div>
+                            <img class="banner-preview-decoration" id="bPreviewDecoration" alt="" hidden />
+                            <div class="banner-preview-content" id="bPreviewContent" hidden>
+                                <p class="banner-preview-slogan" id="bPreviewSlogan" hidden></p>
+                                <h5 id="bPreviewTitle"><span id="bPreviewTitleMain"></span><span class="banner-preview-title-accent" id="bPreviewTitleAccent" hidden></span></h5>
+                                <p class="banner-preview-description" id="bPreviewDescription" hidden></p>
+                                <span class="banner-preview-button" id="bPreviewButton" hidden></span>
+                            </div>
+                            <p class="banner-preview-empty" id="bPreviewEmpty">Chọn một banner bên trái để xem trước.</p>
+                        </div>
+                        <p class="banner-preview-hint" id="bPreviewHint">Xem trước ảnh và nội dung đang chỉnh.</p>
+                    </section>
+                    <section class="banner-selected-editor" aria-labelledby="bEditorHeading">
+                        <h4 id="bEditorHeading">Nội dung banner đang chọn</h4>
+                        <p id="bEditorEmpty">Chọn banner để chỉnh nội dung.</p>
+                        <fieldset id="bEditorFields" disabled hidden>
+                            <div class="banner-editor-image-row">
+                                <label for="bEditorImageUrl">Ảnh nền banner</label>
+                                <div>
+                                    <input type="text" id="bEditorImageUrl" class="banner-filter-control" readonly />
+                                    <button type="button" class="banner-btn-table banner-btn-edit" id="bReplaceImage">Thay ảnh</button>
+                                    <input type="file" id="bReplaceFileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+                                </div>
+                                <p class="banner-preview-hint" id="bHomeReplaceHint">@bannerImageHint</p>
+                            </div>
+                            <div class="banner-editor-image-row banner-editor-decoration-row">
+                                <label for="bEditorDecorationUrl">Ảnh họa tiết PNG phủ toàn bộ banner</label>
+                                <div>
+                                    <input type="text" id="bEditorDecorationUrl" class="banner-filter-control" readonly />
+                                    <button type="button" class="banner-btn-table banner-btn-edit" id="bReplaceDecoration">Chọn PNG</button>
+                                    <button type="button" class="banner-btn-table banner-btn-cancel" id="bRemoveDecoration">Bỏ ảnh</button>
+                                    <input type="file" id="bDecorationFileInput" accept=".png,image/png" hidden />
+                                </div>
+                                <small>PNG trong suốt, tự co giãn theo banner.</small>
+                            </div>
+                            <div class="banner-editor-grid">
+                                <div><label for="bEditName">Tên banner *</label><input type="text" id="bEditName" class="banner-filter-control" data-banner-field=".banner-card-name" maxlength="200" placeholder="Tên dùng để quản lý banner" /></div>
+                                <div><label for="bEditTitle">Tiêu đề hiển thị</label><input type="text" id="bEditTitle" class="banner-filter-control" data-banner-field=".banner-card-heading" maxlength="255" placeholder="Để trống dùng tên banner" /><small>Dùng | để tách phần chữ màu vàng.</small></div>
+                                <div><label for="bEditSlogan">Slogan</label><input type="text" id="bEditSlogan" class="banner-filter-control" data-banner-field=".banner-card-slogan" maxlength="255" /></div>
+                                <div class="banner-editor-wide"><label for="bEditDescription">Mô tả</label><textarea id="bEditDescription" class="banner-filter-control" data-banner-field=".banner-card-description" maxlength="2000" rows="3"></textarea></div>
+                                <div><label for="bEditButtonText">Nhãn nút</label><input type="text" id="bEditButtonText" class="banner-filter-control" data-banner-field=".banner-card-button-text" maxlength="100" /></div>
+                                <div><label for="bEditRedirect">Link khi bấm banner</label><input type="text" id="bEditRedirect" class="banner-filter-control" data-banner-field=".banner-card-redirect" maxlength="2000" placeholder="/dat-ve hoặc https://..." /></div>
+                                <div><label for="bEditButtonUrl">Đường dẫn nút</label><input type="text" id="bEditButtonUrl" class="banner-filter-control" data-banner-field=".banner-card-button-url" maxlength="1000" placeholder="Để trống dùng link khi bấm banner" /></div>
+                                <div class="banner-editor-wide banner-overlay-editor" role="group" aria-labelledby="bOverlayHeading">
+                                    <label id="bOverlayHeading">Lớp phủ chuyển màu</label>
+                                    <div class="banner-overlay-controls">
+                                        <div class="banner-overlay-color">
+                                            <label for="bOverlayStart">Màu đầu</label>
+                                            <input type="color" id="bOverlayStart" data-overlay-control value="#1f132d" />
+                                        </div>
+                                        <div class="banner-overlay-color">
+                                            <label for="bOverlayEnd">Màu cuối</label>
+                                            <input type="color" id="bOverlayEnd" data-overlay-control value="#7b364b" />
+                                        </div>
+                                        <div class="banner-overlay-opacity">
+                                            <label for="bOverlayOpacity">Độ phủ <output id="bOverlayOpacityValue" for="bOverlayOpacity">0%</output></label>
+                                            <input type="range" id="bOverlayOpacity" data-overlay-control min="0" max="100" step="1" value="0" />
+                                        </div>
+                                        <button type="button" id="bClearOverlay" class="banner-btn-table banner-btn-cancel">Xóa lớp phủ</button>
+                                    </div>
+                                    <small id="bOverlayHint">Chọn hai màu và độ phủ; xem trước ngay.</small>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </section>
+                </div>
+            </div>
+            <div class="banner-modal-actions">
+                <button type="button" class="banner-btn-table banner-btn-cancel" data-banner-close="addBannerModal">HỦY BỎ</button>
+                <button type="submit" class="banner-btn-gold"><i class="fas fa-save" aria-hidden="true"></i> LƯU THỨ TỰ &amp; DANH SÁCH BANNER</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="banner-modal-overlay" id="deleteBannerModal" role="dialog" aria-modal="true" aria-labelledby="deleteBannerModalTitle" hidden>
+    <div class="banner-modal-box banner-delete-modal">
+        <button type="button" class="banner-modal-close" data-banner-close="deleteBannerModal" aria-label="Đóng"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <h3 id="deleteBannerModalTitle"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> XÁC NHẬN XÓA BANNER</h3>
+        <p id="deleteBannerModalText"></p>
+        <div class="banner-modal-actions">
+            <button type="button" class="banner-btn-table banner-btn-cancel" data-banner-close="deleteBannerModal">HỦY BỎ</button>
+            <button type="button" class="banner-btn-table banner-btn-delete" id="btnConfirmDeleteBanner">XÁC NHẬN</button>
+        </div>
+    </div>
+</div>
+    <script src="~/js/system-manage/content-media-uploads.js" asp-append-version="true"></script>
+
+<script src="~/js/system-manage/banner-manage.js" asp-append-version="true"></script>
+
+@section Scripts {
+    <script>
+        var UrlRoot = '@Url.Content("~/")';
+        $(function () { BannerManage.init(); });
+    </script>
+}
+
+@section PageActions {
+    <button type="button" id="btnAddNew" class="btn btn-success"><i class="fas fa-plus" aria-hidden="true"></i> Thêm banner</button>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="~/css/system-manage/banner-manage.css" asp-append-version="true" />
+}

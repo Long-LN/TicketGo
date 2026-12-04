@@ -1,0 +1,439 @@
+/* ==========================================================================
+   Ticket Customer Management (Quản lý khách hàng)
+   Based on prototype cms_admin (2).html (lines 450-760 & lines 3306-3485)
+   ========================================================================== */
+
+/* Hide default AdminLTE content header so custom page-heading shines */
+.content-wrapper > .content-header {
+    display: none !important;
+}
+
+:root {
+    --gold-primary: #ca8a04;
+    --gold-hover: #a16207;
+    --red-primary: #dc2626;
+    --red-hover: #b91c1c;
+    --border-gold: rgba(202, 138, 4, 0.25);
+    --border-subtle: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-muted: #64748b;
+    --bg-card: #ffffff;
+}
+
+#MainContainer {
+    padding: 15px 5px;
+    font-family: 'Times New Roman', Times, serif;
+}
+
+#MainContainer * {
+    font-family: 'Times New Roman', Times, serif;
+}
+
+#MainContainer i,
+#MainContainer .fas,
+#MainContainer .fa-solid,
+#MainContainer .fa-regular,
+#MainContainer [class*="fa-"] {
+    font-family: "Font Awesome 5 Free", "Font Awesome 6 Free", "FontAwesome" !important;
+}
+
+/* Page Heading */
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.page-heading h2 {
+    font-family: 'Times New Roman', Times, serif !important;
+    background: linear-gradient(135deg, var(--cms-accent), var(--cms-gold-text));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #dc2626;
+    font-size: 1.7rem;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.page-heading p {
+    color: var(--cms-muted);
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+/* Header Action Buttons */
+.btn-gold-sm {
+    background: var(--cms-primary-fill);
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-gold-sm:hover {
+    background: var(--cms-primary-fill); filter: brightness(0.92);
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+}
+
+.btn-batch-limit {
+    background-color: #eab308;
+    color: #000000 !important;
+    border: 1px solid #ca8a04;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(234, 179, 8, 0.2);
+}
+
+.btn-batch-limit:hover {
+    background-color: #ca8a04;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* Filter Bar Card */
+.filter-bar-card {
+    background: var(--cms-card);
+    border: 1px solid var(--cms-border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 25px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.filter-bar-card label {
+    font-size: 0.76rem !important;
+    color: var(--cms-gold-text) !important;
+    font-weight: 700 !important;
+    display: block;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.filter-control {
+    background: var(--cms-surface) !important;
+    border: 1px solid var(--cms-border);
+    color: var(--cms-text);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    outline: none;
+    height: 40px;
+    transition: all 0.2s ease;
+    box-shadow: none;
+}
+
+.filter-control:focus {
+    border-color: var(--cms-gold);
+    box-shadow: 0 0 0 2px rgba(202, 138, 4, 0.15);
+}
+
+.date-range-display-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.date-range-display-wrapper input {
+    width: 100%;
+    padding-left: 34px;
+    padding-right: 30px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.date-range-display-wrapper .fa-calendar-days,
+.date-range-display-wrapper .fa-calendar-alt {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--cms-gold-text); font-size: 0.9rem; pointer-events: none;
+}
+
+.date-range-display-wrapper .fa-chevron-down { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--cms-gold-text);
+    pointer-events: none;
+}
+
+/* Table Responsive Container */
+.table-responsive {
+    background: var(--cms-card);
+    border: 1px solid var(--cms-gold-border);
+    border-radius: 12px;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    margin-bottom: 25px;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Custom styled horizontal scrollbar */
+.table-responsive::-webkit-scrollbar {
+    height: 9px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 0 0 12px 12px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 6px;
+    border: 2px solid #fdfaf0;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: var(--cms-gold);
+}
+
+.custom-admin-table {
+    width: 100%;
+    min-width: 1280px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.88rem;
+    background: var(--cms-surface) !important;
+}
+
+.custom-admin-table th {
+    background: var(--cms-surface) !important;
+    color: var(--cms-accent) !important;
+    border-bottom: 2px solid var(--cms-gold-border) !important;
+    font-weight: 700;
+    padding: 14px 16px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    letter-spacing: 0.5px;
+}
+
+.custom-admin-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--cms-border);
+    color: var(--cms-text);
+    vertical-align: middle;
+    font-size: 0.88rem;
+}
+
+
+
+.custom-admin-table tbody tr:hover {
+    background: var(--cms-hover);
+}
+
+.cust-name {
+    font-weight: 700;
+    color: var(--cms-text);
+}
+
+.cust-phone {
+    color: var(--cms-gold);
+    font-weight: 700;
+}
+
+.badge-limit {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.badge-limit-unlimited {
+    color: var(--cms-muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
+/* Status Pills & Badges */
+.status-pill,
+.status-badge {
+    padding: 3px 12px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.status-pill.active,
+.status-badge.status-active {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid #10b981;
+}
+
+.status-pill.locked,
+.status-badge.status-locked {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+.status-pill.pending,
+.status-badge.status-inactive {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid #f59e0b;
+}
+
+/* Table Action Buttons */
+.btn-tbl-action {
+    padding: 4px 10px !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+    height: auto !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+    border: none;
+    text-decoration: none !important;
+    margin: 2px 2px;
+}
+
+.btn-tbl-view {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #1d4ed8 !important;
+}
+
+.btn-tbl-view:hover {
+    background-color: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+.btn-tbl-edit {
+    background-color: #eab308 !important;
+    color: #000000 !important;
+    border: 1px solid #ca8a04 !important;
+}
+
+.btn-tbl-edit:hover {
+    background-color: #ca8a04 !important;
+    color: #ffffff !important;
+}
+
+.btn-tbl-password {
+    background-color: #4f46e5 !important;
+    color: #ffffff !important;
+    border: 1px solid #4338ca !important;
+}
+
+.btn-tbl-password:hover {
+    background-color: #4338ca !important;
+    color: #ffffff !important;
+}
+
+.btn-tbl-lock {
+    background-color: var(--cms-action-lock) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--cms-action-lock-hover) !important;
+}
+
+.btn-tbl-lock:hover {
+    background-color: var(--cms-action-lock-hover) !important;
+    color: #ffffff !important;
+}
+
+.btn-tbl-unlock {
+    background-color: #16a34a !important;
+    color: #ffffff !important;
+    border: 1px solid #15803d !important;
+}
+
+.btn-tbl-unlock:hover {
+    background-color: #15803d !important;
+    color: #ffffff !important;
+}
+
+.btn-tbl-delete {
+    background-color: #dc2626 !important;
+    color: #ffffff !important;
+    border: 1px solid #b91c1c !important;
+}
+
+.btn-tbl-delete:hover {
+    background-color: #b91c1c !important;
+    color: #ffffff !important;
+}
+
+/* User Reset Password Input Group */
+.user-reset-password-group .input-group-append {
+    margin-left: -1px;
+}
+
+.user-reset-password-group .input-group-append .btn {
+    min-width: 44px;
+    background-color: transparent;
+    border: 1px solid #ced4da;
+    color: var(--cms-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-reset-password-group .input-group-append .btn:hover {
+    color: var(--cms-text);
+    background-color: transparent;
+}
+
+/* Pagination */
+.pagination .page-item .page-link {
+    color: var(--cms-text);
+    border: 1px solid var(--cms-border);
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--cms-primary-fill);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.filter-control::placeholder { color: var(--cms-muted); opacity: 0.8; }

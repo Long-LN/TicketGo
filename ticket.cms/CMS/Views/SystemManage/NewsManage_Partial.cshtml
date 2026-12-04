@@ -1,0 +1,133 @@
+@using static APIClient.Ticket.Admin.Models.ResponseData.ClientResponse.TicketAPIsAdmin
+@model NewsArticleGetList
+
+@* 1. Hidden inputs cho TableRenderer - Đặt trong tr ẩn để hợp lệ khi nằm trong tbody *@
+
+
+@if (Model == null || !Model.NewsArticles.Any())
+{
+    <tr hidden>
+        <td>
+            <input type="hidden" id="hdTotalRecords" value="@(ViewBag.TotalRecords ?? 0)" />
+            <input type="hidden" id="hdPageIndex" value="@(ViewBag.PageIndex ?? 1)" />
+            <input type="hidden" id="hdPageSize" value="@(ViewBag.PageSize ?? 20)" />
+        </td>
+    </tr>
+    <tr>
+        <td colspan="9" class="text-center text-muted p-4">
+            @if (!string.IsNullOrWhiteSpace(ViewBag.ErrorMessage as string))
+            {
+                @ViewBag.ErrorMessage
+            }
+            else
+            {
+                <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+                <text>Không tìm thấy bài viết nào</text>
+            }
+        </td>
+    </tr>
+    return;
+}
+
+@{
+    var pageIndex = ViewBag.PageIndex ?? 1;
+    var pageSize = ViewBag.PageSize ?? 20;
+    var startIndex = (pageIndex - 1) * pageSize;
+}
+
+@foreach (var (item, index) in Model.NewsArticles.Select((value, i) => (value, i)))
+{
+    <tr>
+        @* Cột 1: STT *@
+        <td class="text-center align-middle">
+            @if (index == 0)
+            {
+                <input type="hidden" id="hdTotalRecords" value="@ViewBag.TotalRecords" />
+                <input type="hidden" id="hdPageIndex" value="@(ViewBag.PageIndex ?? 1)" />
+                <input type="hidden" id="hdPageSize" value="@(ViewBag.PageSize ?? 20)" />
+            }
+            @(startIndex + index + 1)
+        </td>
+
+        @* Cột 2: Tiêu đề *@
+        <td class="align-middle">
+            <span class="news-item-name">@item.Title</span>
+        </td>
+
+        @* Cột 3: Danh mục *@
+        <td class="text-center align-middle">
+            @if (!string.IsNullOrWhiteSpace(item.CategoryName))
+            {
+                <span class="badge badge-pill badge-info">@item.CategoryName</span>
+            }
+            else
+            {
+                <span>—</span>
+            }
+        </td>
+
+        @* Cột 4: Tag con *@
+        <td class="text-center align-middle">@(string.IsNullOrWhiteSpace(item.SubTag) ? "—" : item.SubTag)</td>
+
+        @* Cột 5: Trạng thái *@
+        <td class="text-center align-middle">
+            @if (item.Status == "HIDDEN")
+            {
+                <span class="status-badge badge-inactive">Ẩn</span>
+            }
+            else if (item.Status == "ACTIVE")
+            {
+                <span class="status-badge badge-active">Hiển thị</span>
+            }
+            else
+            {
+                <span class="status-badge badge-secondary" title="Giá trị trạng thái chưa được hỗ trợ">@(string.IsNullOrWhiteSpace(item.Status) ? "Không xác định" : item.Status)</span>
+            }
+        </td>
+
+        @* Cột 5: Ngày đăng *@
+        <td class="text-center align-middle">
+            @(item.PublishedAt?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+        </td>
+
+        @* Cột 6: Ngày tạo *@
+        <td class="text-center align-middle">
+            @item.CreatedAt.ToString("dd/MM/yyyy")
+        </td>
+
+        @* Cột 7: Người tạo *@
+        <td class="text-center align-middle">
+            @item.CreatedBy
+        </td>
+
+        @* Cột 8: Chức năng *@
+        <td class="text-center align-middle">
+            <div class="action-buttons d-flex justify-content-center">
+                <button class="btn cms-table-action cms-action-edit btn-sm btn-outline-warning mr-1" title="Chỉnh sửa"
+                        onclick="NewsManage.loadNewsArticle(@item.ArticleID)">
+                    <i class="fas fa-edit"></i>
+                <span>Sửa</span></button>
+
+                <button class="btn cms-table-action cms-action-delete btn-sm btn-outline-danger mr-1" title="Xóa"
+                        onclick="NewsManage.newsArticleDelete(@item.ArticleID)">
+                    <i class="fas fa-trash-alt"></i>
+                <span>Xóa</span></button>
+
+                @if (item.Status == "HIDDEN")
+                {
+                    <button class="btn cms-table-action cms-action-unlock btn-sm btn-outline-success" title="Mở"
+                            onclick="NewsManage.newsArticleToggleStatus(@item.ArticleID)">
+                        <i class="fas fa-eye"></i>
+                    <span>Hiện</span></button>
+                }
+                else if (item.Status == "ACTIVE")
+                {
+                    <button class="btn cms-table-action cms-action-lock btn-sm btn-outline-secondary" title="Đóng"
+                            onclick="NewsManage.newsArticleToggleStatus(@item.ArticleID)">
+                        <i class="fas fa-eye-slash"></i>
+                    <span>Ẩn</span></button>
+                }
+            </div>
+        </td>
+    </tr>
+}

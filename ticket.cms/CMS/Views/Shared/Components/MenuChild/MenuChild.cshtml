@@ -1,0 +1,67 @@
+@using CMS.Helpers
+@using CMS.Models
+@using DataAccess.AdminAPI.DTO
+@model MenuChildModel
+@{
+    var func = Model.Func;
+    var allFunctions = Model.AllFunctions;
+    var listChild = allFunctions.FindAll(f => f.ParentID == func.FunctionID && f.IsActive == true && f.IsDisplay == true);
+    listChild.Sort((f1, f2) => f1.Order.CompareTo(f2.Order));
+
+    bool isSelfActive = IsActive(func.Url);
+    bool hasActiveChild = listChild.Any(c => IsAnyChildActive(c, allFunctions));
+    bool isOpen = hasActiveChild;
+    bool isActive = isSelfActive || hasActiveChild;
+}
+
+@functions {
+
+    bool IsActive(string url)
+    {
+        if (string.IsNullOrEmpty(url))
+            return false;
+        var currentUrl = Context.Request.Path.Value ?? "";
+        return currentUrl.TrimStart('/').TrimEnd('/').ToLower().EndsWith(url.TrimStart('/').TrimEnd('/').ToLower());
+    }
+    bool IsAnyChildActive(Functions item, List<Functions> allItems)
+    {
+        // Kiểm tra chính nó
+        if (!string.IsNullOrEmpty(item.Url) && IsActive(item.Url))
+        {
+            return true;
+        }
+
+        // Đệ quy kiểm tra các con của nó
+        var children = allItems.Where(x => x.ParentID == item.FunctionID);
+        return children.Any(c => IsAnyChildActive(c, allItems));
+    }
+}
+
+@if (listChild.Count > 0)
+{
+    <li class="nav-item @(isOpen ? "menu-open" : "")">
+        <a href="javascript:void(0)" class="nav-link @(isActive ? "active" : "")">
+            <i class="nav-icon @func.CssIcon"></i>
+            <p>
+                @func.FunctionName
+                <i class="fas fa-angle-left right"></i>
+            </p>
+        </a>
+        <ul class="nav nav-treeview">
+            @foreach (var function in listChild)
+            {
+                @await Component.InvokeAsync("MenuChild", new MenuChildModel { Func = function, AllFunctions = allFunctions })
+            }
+        </ul>
+    </li>
+}
+else
+{
+    @* var active = IsActive(func.Url); *@
+    <li class="nav-item">
+        <a href="@(Config.configuration.GetValue<bool>("Ticket:Local:Enabled") ? Url.Content("~/" + (func.Url ?? string.Empty).TrimStart('/')) : $"{Url.Root()}{func.Url}")" class="nav-link @(isSelfActive ? "active" : "")">
+            <i class="@func.CssIcon nav-icon"></i>
+            <p>@func.FunctionName</p>
+        </a>
+    </li>
+}

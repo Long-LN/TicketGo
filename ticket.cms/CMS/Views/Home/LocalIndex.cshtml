@@ -1,0 +1,25 @@
+@model List<DataAccess.AdminAPI.DTO.Functions>
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="container-fluid">
+    <p>Chọn chức năng bạn muốn sử dụng.</p>
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info" role="status">Tài khoản chưa được cấp chức năng. Vui lòng liên hệ quản trị viên.</div>
+    }
+    <div class="row">
+        @foreach (var function in Model.OrderBy(item => item.ParentID).ThenBy(item => item.Order))
+        {
+            <div class="col-md-6 col-xl-4 mb-3">
+                <a class="card h-100 mb-0" href="@Url.Content("~/" + function.Url.TrimStart('/'))">
+                    <div class="card-body">
+                        <i class="@function.CssIcon mr-2" aria-hidden="true"></i>
+                        <span>@function.FunctionName</span>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</div>

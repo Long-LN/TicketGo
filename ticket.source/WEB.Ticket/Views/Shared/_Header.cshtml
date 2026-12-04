@@ -1,0 +1,78 @@
+@using Identity.WebTicket
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var localCustomer = Configuration.GetValue<bool>("Ticket:Local:Enabled");
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHome = currentController == "Home" && currentAction == "Index";
+    var isChangePassword = (currentController == "Account" && currentAction == "ChangePassword")
+        || (!localCustomer && ViewContext.HttpContext.Request.Query["accountModal"] == "change-password");
+    var isMyTicket = currentController is "MyTicket" or "LocalOrders";
+    var memberName = localCustomer && Context.Items[typeof(Model.HomePage.LocalCustomerProfile)] is Model.HomePage.LocalCustomerProfile liveProfile
+        ? liveProfile.Fullname?.Trim() : IdentityHelper.IsAuthenticated ? IdentityHelper.CurrentAccount.Fullname?.Trim() : null;
+    if (string.IsNullOrWhiteSpace(memberName))
+    {
+        memberName = "Tài khoản";
+    }
+}
+<header class="son-header @(IdentityHelper.IsAuthenticated ? "son-header--member" : "")">
+    <div class="son-container son-header__inner">
+        <a class="son-logo" href="~/" aria-label="TicketGO – Trang chủ"><img src="~/images/ticketgo-logo.png" asp-append-version="true" alt="" width="224" height="40" /></a>
+        <button class="son-menu-toggle" type="button" aria-controls="son-navigation" aria-expanded="false" aria-label="Mở menu"><img class="son-menu-toggle__open" src="~/images/home/mobile-menu.svg" alt="" width="20" height="18" /><img class="son-menu-toggle__close" src="~/images/home/mobile-menu-close.svg" alt="" width="24" height="24" /></button>
+        <nav class="son-navigation" id="son-navigation" aria-label="Điều hướng chính">
+            <a href="~/" aria-current="@(isHome ? "page" : null)">Trang chủ</a>
+            <a href="~/san-pham-nghe-thuat" aria-current="@(currentController == "Show" ? "page" : null)">Sự kiện</a>
+            <a href="~/tin-tuc" aria-current="@(currentController == "News" ? "page" : null)">Blog</a>
+            <a href="#lien-he-tu-van">Liên hệ</a>
+            @if (!IdentityHelper.IsAuthenticated)
+            {
+                <a class="son-button son-button--brand son-navigation__login" href="#" role="button" data-login-modal-open>Đăng nhập</a>
+            }
+        </nav>
+        <div class="son-header__actions">
+            <div class="son-search" id="son-search" data-search-endpoint="@Url.Content("~/search-global")" data-success-code="@Lib.Utils.Enum.EResponseCode.SUCCESS.Id" data-fallback-image="@Url.Content("~/images/home/media-placeholder.svg")">
+                <form class="son-search__form" role="search" autocomplete="off">
+                    <label class="son-sr-only" for="son-search-input">Tìm kiếm</label>
+                    <button class="son-search-toggle" type="submit" aria-label="Mở tìm kiếm" aria-controls="son-search-input" aria-expanded="false"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/home/mobile-search.svg")" /><img src="~/images/search/1e123.svg" alt="" width="24" height="24" /></picture></button>
+                    <input id="son-search-input" name="keyword" type="search" placeholder="Tìm kiếm show diễn, tin tức, dịch vụ..." autocomplete="off" maxlength="200" tabindex="-1" aria-hidden="true" aria-controls="son-search-suggestions" aria-expanded="false" />
+                    <button class="son-search__close" type="button" aria-label="Đóng tìm kiếm" tabindex="-1" aria-hidden="true"><img src="~/images/search/4e8f6.svg" alt="" width="16" height="16" /></button>
+                </form>
+                <div class="son-search__suggestions" id="son-search-suggestions" hidden>
+                    <p class="son-search__heading">Gợi ý tìm kiếm</p>
+                    <ul data-search-results></ul>
+                    <span class="son-search__scrollbar" aria-hidden="true" hidden><span class="son-search__scrollbar-thumb"></span></span>
+                    <p class="son-search__status" role="status" data-search-status hidden></p>
+                </div>
+            </div>
+            @if (IdentityHelper.IsAuthenticated)
+            {
+                <details class="son-account">
+                    <summary title="@memberName" aria-label="Tài khoản của @memberName" aria-controls="son-account-menu" aria-expanded="false">
+                        <span class="son-account__avatar"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/home/mobile-member-avatar.png")" /><img src="~/images/home/header-member-avatar.png" alt="" width="38" height="38" /></picture></span>
+                        <span class="son-account__name">@memberName</span>
+                    </summary>
+                    <div class="son-account__menu" id="son-account-menu">
+                        <div class="son-account__mobile-heading"><span class="son-account__avatar"><img src="~/images/home/mobile-member-avatar.png" alt="" width="38" height="38" /></span><span>@memberName</span></div>
+                        <a href="~/thong-tin-tai-khoan" aria-current="@(!isChangePassword && currentController == "Account" && currentAction == "Profile" ? "page" : null)"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/home/mobile-account-info.svg")" /><img src="~/images/home/header-account-info.svg" width="20" height="20" alt="" /></picture><span>Thông tin tài khoản</span></a>
+                        <a href="~/ve-cua-toi" aria-current="@(!isChangePassword && isMyTicket ? "page" : null)"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/home/mobile-account-ticket.svg")" /><img src="~/images/home/header-account-ticket.svg" width="20" height="20" alt="" /></picture><span>Vé của tôi</span></a>
+                        <a href="~/doi-mat-khau" data-account-modal-redirect="change-password" aria-current="@(isChangePassword ? "page" : null)"><picture><source media="(max-width: 800px)" srcset="@Url.Content("~/images/home/mobile-account-key.svg")" /><img src="~/images/home/header-account-key.svg" width="20" height="20" alt="" /></picture><span>Đổi mật khẩu</span></a>
+                        <img class="son-account__divider" src="~/images/home/header-account-divider.svg" alt="" aria-hidden="true" />
+                        @if (localCustomer)
+                        {
+                            <form action="@Url.Content("~/dang-xuat")" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="son-account__logout"><img src="~/images/home/header-account-logout.svg" width="20" height="20" alt="" /><span>Đăng xuất</span></button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="son-account__logout" href="~/dang-xuat"><img src="~/images/home/header-account-logout.svg" width="20" height="20" alt="" /><span>Đăng xuất</span></a>
+                        }
+                    </div>
+                </details>
+            }
+            else { <a class="son-button son-button--brand son-login" href="javascript:void(0)" role="button" data-login-modal-open>Đăng nhập</a> }
+        </div>
+    </div>
+</header>

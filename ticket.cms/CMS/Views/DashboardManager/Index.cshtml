@@ -1,0 +1,178 @@
+@model CMS.Models.DashboardPageViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid dashboard-page">
+    <div id="dashboardAlert" class="alert alert-warning" style="display:none;" role="alert"></div>
+
+    <div class="d-flex flex-wrap mb-3" style="gap:12px;">
+        <select id="dashboardYear" class="form-control" style="min-width:120px;max-width:180px;">
+            @foreach (var option in Model.YearOptions)
+            {
+                <option value="@option.Value" selected="@(option.Value == Model.SelectedYear ? "selected" : null)">@option.Text</option>
+            }
+        </select>
+
+        <select id="dashboardMonth" class="form-control" style="min-width:120px;max-width:180px;">
+            @foreach (var option in Model.MonthOptions)
+            {
+                <option value="@option.Value" selected="@(option.Value == Model.SelectedMonth ? "selected" : null)">@option.Text</option>
+            }
+        </select>
+    </div>
+
+    <div id="dashboardManagerContainer"></div>
+</div>
+
+@section Scripts {
+    <script src="@($"{Context.Request.PathBase}/lib/admin-lte/plugins/chart.js/Chart.min.js")"></script>
+    <script>
+        var dashboardRevenueChart = null;
+        var dashboardChannelChart = null;
+
+        $(function () {
+            $('#dashboardYear, #dashboardMonth').on('change', function () {
+                dashboardLoadPartial();
+            });
+
+            dashboardLoadPartial();
+        });
+
+        function dashboardLoadPartial() {
+            var request = {
+                year: Number($('#dashboardYear').val()),
+                month: Number($('#dashboardMonth').val())
+            };
+
+            $('#dashboardAlert').hide().text('');
+            dashboardToggleLoading(true);
+
+            $.get(UrlRoot + 'Dashboard/Overview', request)
+                .done(function (html) {
+                    $('#dashboardManagerContainer').html(html);
+                    dashboardHydrateCharts();
+                })
+                .fail(function () {
+                    $('#dashboardManagerContainer').html('');
+                    dashboardDestroyCharts();
+                    $('#dashboardAlert').text('Không thể tải dữ liệu dashboard.').show();
+                })
+                .always(function () {
+                    dashboardToggleLoading(false);
+                });
+        }
+
+        function dashboardHydrateCharts() {
+            dashboardDestroyCharts();
+
+            var revenueText = $('#dashboardRevenueChartData').text();
+            var channelText = $('#dashboardChannelChartData').text();
+
+            if (revenueText) {
+                dashboardRenderRevenueChart(JSON.parse(revenueText));
+            }
+
+            if (channelText) {
+                dashboardRenderChannelChart(JSON.parse(channelText));
+            }
+        }
+
+        function dashboardDestroyCharts() {
+            if (dashboardRevenueChart) {
+                dashboardRevenueChart.destroy();
+                dashboardRevenueChart = null;
+            }
+
+            if (dashboardChannelChart) {
+                dashboardChannelChart.destroy();
+                dashboardChannelChart = null;
+            }
+        }
+
+        function dashboardRenderRevenueChart(chartData) {
+            var hasData = chartData
+                && Array.isArray(chartData.CurrentPeriodRevenue)
+                && chartData.CurrentPeriodRevenue.some(function (value) { return Number(value || 0) > 0; });
+
+            $('#revenueChartEmpty').toggle(!hasData);
+            $('#revenueChartWrap').toggle(hasData);
+            if (!hasData) {
+                return;
+            }
+
+            dashboardRevenueChart = new Chart(document.getElementById('revenueChartCanvas').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: chartData.Labels || [],
+                    datasets: [
+                        {
+                            label: chartData.CurrentPeriodLabel || 'Kỳ hiện tại',
+                            data: chartData.CurrentPeriodRevenue || [],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59,130,246,0.14)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 0
+                        },
+                        {
+                            label: chartData.PreviousPeriodLabel || 'Kỳ trước',
+                            data: chartData.PreviousPeriodRevenue || [],
+                            borderColor: '#cbd5e1',
+                            backgroundColor: 'rgba(203,213,225,0.08)',
+                            borderDash: [6, 6],
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.25,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function dashboardRenderChannelChart(channels) {
+            var hasData = Array.isArray(channels) && channels.length > 0 && channels.some(function (item) {
+                return Number(item.TicketCount || 0) > 0 || Number(item.OrderCount || 0) > 0;
+            });
+
+            $('#channelChartEmpty').toggle(!hasData);
+            $('#channelChartWrap').toggle(hasData);
+            if (!hasData) {
+                return;
+            }
+
+            dashboardChannelChart = new Chart(document.getElementById('channelChartCanvas').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: channels.map(function (item) { return item.ChannelType; }),
+                    datasets: [
+                        {
+                            data: channels.map(function (item) { return Number(item.RatioPercent || item.TicketCount || 0); }),
+                            backgroundColor: ['#1f78b4', '#ff8b22', '#38bdf8', '#f97316']
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function dashboardToggleLoading(isLoading) {
+            $('#dashboardYear, #dashboardMonth').prop('disabled', isLoading);
+            if (typeof Utils !== 'undefined') {
+                if (isLoading && typeof Utils.Loading === 'function') {
+                    Utils.Loading();
+                }
+                if (!isLoading && typeof Utils.UnLoading === 'function') {
+                    Utils.UnLoading();
+                }
+            }
+        }
+    </script>
+}

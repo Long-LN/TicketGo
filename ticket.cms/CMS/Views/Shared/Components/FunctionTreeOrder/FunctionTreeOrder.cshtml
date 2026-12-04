@@ -1,0 +1,27 @@
+@using CMS.Models
+@using DataAccess.AdminAPI.DTO;
+@model FunctionTreeModel
+
+@if (Model != null && Model.TreeFunctions.Count > 0)
+{
+    @foreach (var func in Model.TreeFunctions)
+    {
+        <li class="nested-item" data-id="@func.FuntionId">
+            <div class="sort-item-content">
+                @if (func.nodes != null && func.nodes.Count > 0)
+                {
+                    <span class="btn-toggle-node"><i class="fas fa-minus"></i></span>
+                }
+                <i class="fas fa-cog mr-2"></i> @func.text
+            </div>
+            <ul class="nested-sortable-list">
+                @if (func.nodes != null && func.nodes.Count > 0)
+                {
+                    @await Component.InvokeAsync("FunctionTreeOrder", new FunctionTreeModel { TreeFunctions = func.nodes, Level = Model.Level + 1 })
+                }
+            </ul>
+            
+        </li>
+        
+    }
+}

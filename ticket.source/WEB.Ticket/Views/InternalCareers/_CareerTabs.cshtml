@@ -1,0 +1,14 @@
+@model string
+@{
+    var isCareerPage = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "InternalCareers", StringComparison.OrdinalIgnoreCase);
+}
+<nav class="career-tabs" aria-label="Nội bộ và tuyển dụng">
+    <div class="son-container career-tabs__inner">
+        <a class="career-tabs__link @(Model == "internal" ? "is-active" : "")" href="~/hoat-dong-noi-bo" aria-current="@(Model == "internal" && isCareerPage ? "page" : null)">
+            <span class="career-tabs__icon career-tabs__icon--team" aria-hidden="true"></span><span>HOẠT ĐỘNG NỘI BỘ</span>
+        </a>
+        <a class="career-tabs__link @(Model == "recruitment" ? "is-active" : "")" href="~/tuyen-dung" aria-current="@(Model == "recruitment" && isCareerPage ? "page" : null)">
+            <span class="career-tabs__icon career-tabs__icon--job" aria-hidden="true"></span><span>TUYỂN DỤNG</span>
+        </a>
+    </div>
+</nav>
